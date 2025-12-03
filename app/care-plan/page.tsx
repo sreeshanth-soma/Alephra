@@ -356,7 +356,7 @@ export default function CarePlanPage() {
       <div className="min-h-screen bg-white dark:bg-black pt-16 pb-12 flex items-center justify-center">
         <div className="text-center max-w-md px-4">
           <Heart className="h-16 w-16 mx-auto mb-4 text-gray-400" />
-          <h2 className="text-2xl font-bold text-black dark:text-white mb-2">Sign In Required</h2>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">Sign In Required</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-6">
             Please sign in to access your health space and sync your data across devices.
           </p>
@@ -378,15 +378,15 @@ export default function CarePlanPage() {
         <div className="py-8 border-b-2 border-black dark:border-white mb-8">
           <div className="flex items-end justify-between">
             <div>
-              <h1 className="text-3xl md:text-4xl font-bold font-mono text-black dark:text-white tracking-tight">
+              <h1 className="text-3xl md:text-4xl font-bold font-mono text-gray-900 dark:text-gray-100 tracking-tight">
                 MY HEALTH SPACE
               </h1>
-              <p className="text-base font-mono text-black dark:text-white uppercase tracking-wide opacity-70 mt-2">
+              <p className="text-base font-mono text-gray-900 dark:text-gray-100 uppercase tracking-wide opacity-70 mt-2">
                 {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).toUpperCase()}
               </p>
             </div>
             {session && (
-              <div className="text-sm font-mono text-black dark:text-white opacity-60">
+              <div className="text-sm font-mono text-gray-900 dark:text-gray-100 opacity-60">
                 LAST UPDATED: {new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
               </div>
             )}
@@ -405,10 +405,10 @@ export default function CarePlanPage() {
               key={index}
               className="bg-white dark:bg-black p-6 hover:bg-gray-50 dark:hover:bg-gray-950 transition-colors"
             >
-              <div className="text-xs font-bold font-mono uppercase tracking-wider text-black dark:text-white opacity-60 mb-2">
+              <div className="text-xs font-bold font-mono uppercase tracking-wider text-gray-900 dark:text-gray-100 opacity-60 mb-2">
                 {stat.label.toUpperCase()}
               </div>
-              <div className="text-3xl font-bold text-black dark:text-white">
+              <div className="text-3xl font-bold text-gray-900 dark:text-gray-100">
                 {stat.value}
               </div>
             </div>
@@ -424,7 +424,7 @@ export default function CarePlanPage() {
                 <div className="w-8 h-8 bg-black dark:bg-white flex items-center justify-center border-2 border-black dark:border-white">
                   <Pill className="w-4 h-4 text-white dark:text-black" />
                 </div>
-                <h2 className="text-2xl font-bold font-mono text-black dark:text-white">
+                <h2 className="text-2xl font-bold font-mono text-gray-900 dark:text-gray-100">
                   TODAY&apos;S MEDICATIONS
                 </h2>
               </div>
@@ -432,7 +432,7 @@ export default function CarePlanPage() {
                 onClick={() => setShowMedicationForm(!showMedicationForm)}
                 size="sm"
                 variant="outline"
-                className="border-2 border-black dark:border-white text-black dark:text-white bg-white dark:bg-black hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black font-bold font-mono text-xs"
+                className="border-2 border-black dark:border-white text-gray-900 dark:text-gray-100 bg-white dark:bg-black hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black font-bold font-mono text-xs"
               >
                 <Plus className="w-4 h-4 mr-2" />
                 ADD NEW
@@ -441,7 +441,7 @@ export default function CarePlanPage() {
 
             {showMedicationForm && (
               <div className="p-5 bg-white dark:bg-black border-2 border-black dark:border-white mb-4">
-                <h3 className="font-bold font-mono text-black dark:text-white mb-4">ADD NEW MEDICATION</h3>
+                <h3 className="font-bold font-mono text-gray-900 dark:text-gray-100 mb-4">ADD NEW MEDICATION</h3>
                 <form onSubmit={async (e) => {
                   e.preventDefault();
                   const formData = new FormData(e.currentTarget);
@@ -464,36 +464,36 @@ export default function CarePlanPage() {
                   setShowMedicationForm(false);
                 }} className="space-y-3">
                   <div>
-                    <Label htmlFor="name" className="text-xs font-bold font-mono text-black dark:text-white uppercase">MEDICATION NAME</Label>
+                    <Label htmlFor="name" className="text-xs font-bold font-mono text-gray-900 dark:text-gray-100 uppercase">MEDICATION NAME</Label>
                     <Input id="name" name="name" required className="mt-1 border-2 border-black dark:border-white bg-white dark:bg-black font-mono" placeholder="E.G., METFORMIN" />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <Label htmlFor="dosage" className="text-xs font-bold font-mono text-black dark:text-white uppercase">DOSAGE</Label>
+                      <Label htmlFor="dosage" className="text-xs font-bold font-mono text-gray-900 dark:text-gray-100 uppercase">DOSAGE</Label>
                       <Input id="dosage" name="dosage" required className="mt-1 border-2 border-black dark:border-white bg-white dark:bg-black font-mono" placeholder="E.G., 500MG" />
                     </div>
                     <div>
-                      <Label htmlFor="frequency" className="text-xs font-bold font-mono text-black dark:text-white uppercase">FREQUENCY</Label>
+                      <Label htmlFor="frequency" className="text-xs font-bold font-mono text-gray-900 dark:text-gray-100 uppercase">FREQUENCY</Label>
                       <Input id="frequency" name="frequency" required className="mt-1 border-2 border-black dark:border-white bg-white dark:bg-black font-mono" placeholder="E.G., TWICE DAILY" />
                     </div>
                   </div>
                   <div>
-                    <Label htmlFor="time" className="text-xs font-bold font-mono text-black dark:text-white uppercase">TIME(S) - COMMA SEPARATED</Label>
+                    <Label htmlFor="time" className="text-xs font-bold font-mono text-gray-900 dark:text-gray-100 uppercase">TIME(S) - COMMA SEPARATED</Label>
                     <Input id="time" name="time" required className="mt-1 border-2 border-black dark:border-white bg-white dark:bg-black font-mono" placeholder="E.G., 08:00, 20:00" />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <Label htmlFor="startDate" className="text-xs font-bold font-mono text-black dark:text-white uppercase">START DATE</Label>
+                      <Label htmlFor="startDate" className="text-xs font-bold font-mono text-gray-900 dark:text-gray-100 uppercase">START DATE</Label>
                       <Input id="startDate" name="startDate" type="date" required className="mt-1 border-2 border-black dark:border-white bg-white dark:bg-black font-mono" />
                     </div>
                     <div>
-                      <Label htmlFor="endDate" className="text-xs font-bold font-mono text-black dark:text-white uppercase">END DATE (OPTIONAL)</Label>
+                      <Label htmlFor="endDate" className="text-xs font-bold font-mono text-gray-900 dark:text-gray-100 uppercase">END DATE (OPTIONAL)</Label>
                       <Input id="endDate" name="endDate" type="date" className="mt-1 border-2 border-black dark:border-white bg-white dark:bg-black font-mono" />
                     </div>
                   </div>
                   <div className="flex gap-2 pt-2">
                     <Button type="submit" className="flex-1 bg-black dark:bg-white text-white dark:text-black border-2 border-black dark:border-white hover:bg-white hover:text-black dark:hover:bg-black dark:hover:text-white font-bold font-mono text-xs">ADD MEDICATION</Button>
-                    <Button type="button" variant="outline" onClick={() => setShowMedicationForm(false)} className="border-2 border-black dark:border-white text-black dark:text-white bg-white dark:bg-black hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black font-bold font-mono text-xs">CANCEL</Button>
+                    <Button type="button" variant="outline" onClick={() => setShowMedicationForm(false)} className="border-2 border-black dark:border-white text-gray-900 dark:text-gray-100 bg-white dark:bg-black hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black font-bold font-mono text-xs">CANCEL</Button>
                   </div>
                 </form>
               </div>
@@ -501,7 +501,7 @@ export default function CarePlanPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {medications.length === 0 && !showMedicationForm && (
-                <div className="col-span-2 text-center py-8 text-black dark:text-white opacity-70">
+                <div className="col-span-2 text-center py-8 text-gray-900 dark:text-gray-100 opacity-70">
                   <p className="font-bold font-mono">NO MEDICATIONS ADDED YET. CLICK &quot;ADD NEW&quot; TO ADD ONE.</p>
                 </div>
               )}
@@ -512,10 +512,10 @@ export default function CarePlanPage() {
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex-1">
-                      <h3 className="font-bold font-mono text-lg text-black dark:text-white mb-1">
+                      <h3 className="font-bold font-mono text-lg text-gray-900 dark:text-gray-100 mb-1">
                         {med.name.toUpperCase()}
                       </h3>
-                      <div className="flex items-center gap-2 text-sm font-mono text-black dark:text-white opacity-60">
+                      <div className="flex items-center gap-2 text-sm font-mono text-gray-900 dark:text-gray-100 opacity-60">
                         <span>{med.dosage.toUpperCase()}</span>
                         <span>•</span>
                         <span>{med.frequency.toUpperCase()}</span>
@@ -569,7 +569,7 @@ export default function CarePlanPage() {
                       </Button>
                     </div>
                   </div>
-                  <div className="text-xs font-mono text-black dark:text-white opacity-60 flex items-center gap-1">
+                  <div className="text-xs font-mono text-gray-900 dark:text-gray-100 opacity-60 flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     {getNextDose(med).toUpperCase()}
                   </div>
@@ -579,7 +579,7 @@ export default function CarePlanPage() {
           </div>
 
           {/* Health Goals Section */}
-          <Card className="mt-6 bg-white dark:bg-black border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+          <Card className="mt-6 bg-white dark:bg-black border-2 border-black dark:border-white rounded-xl medical-shadow">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-black dark:border-white">
                   <div className="flex items-center gap-3">
@@ -587,10 +587,10 @@ export default function CarePlanPage() {
                       <Target className="w-5 h-5 text-white dark:text-black" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-bold font-mono text-black dark:text-white">
+                      <h2 className="text-xl font-bold font-mono text-gray-900 dark:text-gray-100">
                         HEALTH GOALS
                       </h2>
-                      <p className="text-sm font-mono text-black dark:text-white opacity-70 uppercase">
+                      <p className="text-sm font-mono text-gray-900 dark:text-gray-100 opacity-70 uppercase">
                         TRACK YOUR PROGRESS
                       </p>
                     </div>
@@ -607,7 +607,7 @@ export default function CarePlanPage() {
 
                 {showGoalForm && (
                   <div className="p-5 bg-white dark:bg-black border-2 border-black dark:border-white mb-4">
-                    <h3 className="font-bold font-mono text-black dark:text-white mb-4">ADD NEW HEALTH GOAL</h3>
+                    <h3 className="font-bold font-mono text-gray-900 dark:text-gray-100 mb-4">ADD NEW HEALTH GOAL</h3>
                     <form onSubmit={async (e) => {
                       e.preventDefault();
                       const formData = new FormData(e.currentTarget);
@@ -632,27 +632,27 @@ export default function CarePlanPage() {
                       setShowGoalForm(false);
                     }} className="space-y-3">
                       <div>
-                        <Label htmlFor="title" className="text-xs font-bold font-mono text-black dark:text-white uppercase">GOAL TITLE</Label>
+                        <Label htmlFor="title" className="text-xs font-bold font-mono text-gray-900 dark:text-gray-100 uppercase">GOAL TITLE</Label>
                         <Input id="title" name="title" required className="mt-1 border-2 border-black dark:border-white bg-white dark:bg-black font-mono" placeholder="E.G., REDUCE BLOOD PRESSURE" />
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <Label htmlFor="current" className="text-xs font-bold font-mono text-black dark:text-white uppercase">CURRENT VALUE</Label>
+                          <Label htmlFor="current" className="text-xs font-bold font-mono text-gray-900 dark:text-gray-100 uppercase">CURRENT VALUE</Label>
                           <Input id="current" name="current" required className="mt-1 border-2 border-black dark:border-white bg-white dark:bg-black font-mono" placeholder="E.G., 135/85 MMHG" />
                         </div>
                         <div>
-                          <Label htmlFor="target" className="text-xs font-bold font-mono text-black dark:text-white uppercase">TARGET VALUE</Label>
+                          <Label htmlFor="target" className="text-xs font-bold font-mono text-gray-900 dark:text-gray-100 uppercase">TARGET VALUE</Label>
                           <Input id="target" name="target" required className="mt-1 border-2 border-black dark:border-white bg-white dark:bg-black font-mono" placeholder="E.G., 120/80 MMHG" />
                         </div>
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <Label htmlFor="category" className="text-xs font-bold font-mono text-black dark:text-white uppercase">CATEGORY</Label>
+                          <Label htmlFor="category" className="text-xs font-bold font-mono text-gray-900 dark:text-gray-100 uppercase">CATEGORY</Label>
                           <select 
                             id="category" 
                             name="category" 
                             required 
-                            className="mt-1 w-full h-10 px-3 border-2 border-black dark:border-white bg-white dark:bg-black text-black dark:text-white font-mono"
+                            className="mt-1 w-full h-10 px-3 border-2 border-black dark:border-white bg-white dark:bg-black text-gray-900 dark:text-gray-100 font-mono"
                           >
                             <option value="vitals">VITALS</option>
                             <option value="weight">WEIGHT</option>
@@ -662,13 +662,13 @@ export default function CarePlanPage() {
                           </select>
                         </div>
                         <div>
-                          <Label htmlFor="deadline" className="text-xs font-bold font-mono text-black dark:text-white uppercase">DEADLINE</Label>
+                          <Label htmlFor="deadline" className="text-xs font-bold font-mono text-gray-900 dark:text-gray-100 uppercase">DEADLINE</Label>
                           <Input id="deadline" name="deadline" type="date" required className="mt-1 border-2 border-black dark:border-white bg-white dark:bg-black font-mono" />
                         </div>
                       </div>
                       <div className="flex gap-2 pt-2">
                         <Button type="submit" className="flex-1 bg-black dark:bg-white text-white dark:text-black border-2 border-black dark:border-white hover:bg-white hover:text-black dark:hover:bg-black dark:hover:text-white font-bold font-mono text-xs">ADD GOAL</Button>
-                        <Button type="button" variant="outline" onClick={() => setShowGoalForm(false)} className="border-2 border-black dark:border-white text-black dark:text-white bg-white dark:bg-black hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black font-bold font-mono text-xs">CANCEL</Button>
+                        <Button type="button" variant="outline" onClick={() => setShowGoalForm(false)} className="border-2 border-black dark:border-white text-gray-900 dark:text-gray-100 bg-white dark:bg-black hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black font-bold font-mono text-xs">CANCEL</Button>
                       </div>
                     </form>
                   </div>
@@ -676,7 +676,7 @@ export default function CarePlanPage() {
 
                 <div className="space-y-4">
                   {healthGoals.length === 0 && !showGoalForm && (
-                    <div className="text-center py-8 text-black dark:text-white opacity-70">
+                    <div className="text-center py-8 text-gray-900 dark:text-gray-100 opacity-70">
                       <p className="font-bold font-mono">NO HEALTH GOALS SET YET. CLICK &quot;ADD GOAL&quot; TO CREATE ONE.</p>
                     </div>
                   )}
@@ -688,14 +688,14 @@ export default function CarePlanPage() {
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-2">
-                            <h3 className="font-bold font-mono text-black dark:text-white">
+                            <h3 className="font-bold font-mono text-gray-900 dark:text-gray-100">
                               {goal.title.toUpperCase()}
                             </h3>
                             <Badge className={`${getCategoryColor(goal.category)} font-bold font-mono text-xs uppercase`}>
                               {goal.category.toUpperCase()}
                             </Badge>
                           </div>
-                          <div className="flex items-center gap-4 text-sm font-mono text-black dark:text-white opacity-70">
+                          <div className="flex items-center gap-4 text-sm font-mono text-gray-900 dark:text-gray-100 opacity-70">
                             <span>CURRENT: <strong>{goal.current.toUpperCase()}</strong></span>
                             <span>→</span>
                             <span>TARGET: <strong>{goal.target.toUpperCase()}</strong></span>
@@ -703,10 +703,10 @@ export default function CarePlanPage() {
                         </div>
                         <div className="flex items-center gap-3">
                           <div className="text-right">
-                            <div className="text-2xl font-bold font-mono text-black dark:text-white">
+                            <div className="text-2xl font-bold font-mono text-gray-900 dark:text-gray-100">
                               {Math.round(calculateProgress(goal.current, goal.target))}%
                             </div>
-                            <div className="text-xs font-mono text-black dark:text-white opacity-60">
+                            <div className="text-xs font-mono text-gray-900 dark:text-gray-100 opacity-60">
                               {getDaysUntil(goal.deadline)} DAYS LEFT
                             </div>
                           </div>
@@ -737,7 +737,7 @@ export default function CarePlanPage() {
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Upcoming Appointments */}
-            <Card className="bg-white dark:bg-black border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+            <Card className="bg-white dark:bg-black border-2 border-black dark:border-white rounded-xl medical-shadow">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-black dark:border-white">
                   <div className="flex items-center gap-3">
@@ -745,7 +745,7 @@ export default function CarePlanPage() {
                       <Calendar className="w-5 h-5 text-white dark:text-black" />
                     </div>
                     <div>
-                      <h2 className="text-lg font-bold font-mono text-black dark:text-white">
+                      <h2 className="text-lg font-bold font-mono text-gray-900 dark:text-gray-100">
                         APPOINTMENTS
                       </h2>
                     </div>
@@ -754,7 +754,7 @@ export default function CarePlanPage() {
                     onClick={() => setShowAppointmentForm(!showAppointmentForm)}
                     size="sm"
                     variant="outline"
-                    className="border-2 border-black dark:border-white text-black dark:text-white bg-white dark:bg-black hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black font-bold font-mono"
+                    className="border-2 border-black dark:border-white text-gray-900 dark:text-gray-100 bg-white dark:bg-black hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black font-bold font-mono"
                   >
                     <Plus className="w-4 h-4" />
                   </Button>
@@ -762,7 +762,7 @@ export default function CarePlanPage() {
 
                 {showAppointmentForm && (
                   <div className="p-4 bg-white dark:bg-black border-2 border-black dark:border-white mb-4">
-                    <h3 className="font-bold font-mono text-black dark:text-white mb-4">ADD NEW APPOINTMENT</h3>
+                    <h3 className="font-bold font-mono text-gray-900 dark:text-gray-100 mb-4">ADD NEW APPOINTMENT</h3>
                     <form onSubmit={async (e) => {
                       e.preventDefault();
                       const formData = new FormData(e.currentTarget);
@@ -790,34 +790,34 @@ export default function CarePlanPage() {
                       setShowAppointmentForm(false);
                     }} className="space-y-3">
                       <div>
-                        <Label htmlFor="doctor" className="text-xs font-bold font-mono text-black dark:text-white uppercase">DOCTOR NAME</Label>
+                        <Label htmlFor="doctor" className="text-xs font-bold font-mono text-gray-900 dark:text-gray-100 uppercase">DOCTOR NAME</Label>
                         <Input id="doctor" name="doctor" required className="mt-1 border-2 border-black dark:border-white bg-white dark:bg-black font-mono" placeholder="DR. JOHN SMITH" />
                       </div>
                       <div>
-                        <Label htmlFor="specialty" className="text-xs font-bold font-mono text-black dark:text-white uppercase">SPECIALTY</Label>
+                        <Label htmlFor="specialty" className="text-xs font-bold font-mono text-gray-900 dark:text-gray-100 uppercase">SPECIALTY</Label>
                         <Input id="specialty" name="specialty" required className="mt-1 border-2 border-black dark:border-white bg-white dark:bg-black font-mono" placeholder="CARDIOLOGIST" />
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <Label htmlFor="date" className="text-xs font-bold font-mono text-black dark:text-white uppercase">DATE</Label>
+                          <Label htmlFor="date" className="text-xs font-bold font-mono text-gray-900 dark:text-gray-100 uppercase">DATE</Label>
                           <Input id="date" name="date" type="date" required className="mt-1 border-2 border-black dark:border-white bg-white dark:bg-black font-mono" />
                         </div>
                         <div>
-                          <Label htmlFor="time" className="text-xs font-bold font-mono text-black dark:text-white uppercase">TIME</Label>
+                          <Label htmlFor="time" className="text-xs font-bold font-mono text-gray-900 dark:text-gray-100 uppercase">TIME</Label>
                           <Input id="time" name="time" type="time" required className="mt-1 border-2 border-black dark:border-white bg-white dark:bg-black font-mono" />
                         </div>
                       </div>
                       <div>
-                        <Label htmlFor="location" className="text-xs font-bold font-mono text-black dark:text-white uppercase">LOCATION</Label>
+                        <Label htmlFor="location" className="text-xs font-bold font-mono text-gray-900 dark:text-gray-100 uppercase">LOCATION</Label>
                         <Input id="location" name="location" required className="mt-1 border-2 border-black dark:border-white bg-white dark:bg-black font-mono" placeholder="CITY HOSPITAL, ROOM 204" />
                       </div>
                       <div>
-                        <Label htmlFor="notes" className="text-xs font-bold font-mono text-black dark:text-white uppercase">NOTES (OPTIONAL)</Label>
+                        <Label htmlFor="notes" className="text-xs font-bold font-mono text-gray-900 dark:text-gray-100 uppercase">NOTES (OPTIONAL)</Label>
                         <Input id="notes" name="notes" className="mt-1 border-2 border-black dark:border-white bg-white dark:bg-black font-mono" placeholder="FOLLOW-UP VISIT" />
                       </div>
                       <div className="flex gap-2 pt-2">
                         <Button type="submit" className="flex-1 bg-black dark:bg-white text-white dark:text-black border-2 border-black dark:border-white hover:bg-white hover:text-black dark:hover:bg-black dark:hover:text-white font-bold font-mono text-xs">ADD APPOINTMENT</Button>
-                        <Button type="button" variant="outline" onClick={() => setShowAppointmentForm(false)} className="border-2 border-black dark:border-white text-black dark:text-white bg-white dark:bg-black hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black font-bold font-mono text-xs">CANCEL</Button>
+                        <Button type="button" variant="outline" onClick={() => setShowAppointmentForm(false)} className="border-2 border-black dark:border-white text-gray-900 dark:text-gray-100 bg-white dark:bg-black hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black font-bold font-mono text-xs">CANCEL</Button>
                       </div>
                     </form>
                   </div>
@@ -825,7 +825,7 @@ export default function CarePlanPage() {
 
                 <div className="space-y-4">
                   {appointments.length === 0 && !showAppointmentForm && (
-                    <div className="text-center py-8 text-black dark:text-white opacity-70">
+                    <div className="text-center py-8 text-gray-900 dark:text-gray-100 opacity-70">
                       <p className="font-bold font-mono">NO APPOINTMENTS SCHEDULED. CLICK + TO ADD ONE.</p>
                     </div>
                   )}
@@ -836,12 +836,12 @@ export default function CarePlanPage() {
                     >
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex items-start gap-3">
-                          <Stethoscope className="w-5 h-5 text-black dark:text-white mt-0.5" strokeWidth={2.5} />
+                          <Stethoscope className="w-5 h-5 text-gray-900 dark:text-gray-100 mt-0.5" strokeWidth={2.5} />
                           <div className="flex-1">
-                            <h3 className="font-bold font-mono text-black dark:text-white">
+                            <h3 className="font-bold font-mono text-gray-900 dark:text-gray-100">
                               {apt.doctor.toUpperCase()}
                             </h3>
-                            <p className="text-sm font-mono text-black dark:text-white opacity-60">
+                            <p className="text-sm font-mono text-gray-900 dark:text-gray-100 opacity-60">
                               {apt.specialty.toUpperCase()}
                             </p>
                           </div>
@@ -888,7 +888,7 @@ export default function CarePlanPage() {
                         </div>
                       </div>
                       <div className="ml-8 space-y-1 text-sm font-mono">
-                        <div className="flex items-center gap-2 text-black dark:text-white opacity-70">
+                        <div className="flex items-center gap-2 text-gray-900 dark:text-gray-100 opacity-70">
                           <Calendar className="w-3 h-3" strokeWidth={2.5} />
                           {new Date(apt.date).toLocaleDateString('en-US', { 
                             month: 'short', 
@@ -896,7 +896,7 @@ export default function CarePlanPage() {
                             year: 'numeric'
                           })} at {apt.time}
                         </div>
-                        <div className="text-black dark:text-white opacity-60">
+                        <div className="text-gray-900 dark:text-gray-100 opacity-60">
                           📍 {apt.location}
                         </div>
                         {apt.notes && (

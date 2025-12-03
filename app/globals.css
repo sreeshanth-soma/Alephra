@@ -203,6 +203,58 @@
   .scrollbar-hide::-webkit-scrollbar {
     display: none;  /* Chrome, Safari and Opera */
   }
+  
+  /* Professional Medical Shadows */
+  .medical-shadow-sm {
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  }
+  
+  .medical-shadow {
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+  }
+  
+  .medical-shadow-md {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  }
+  
+  .medical-shadow-lg {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  }
+  
+  .medical-shadow-xl {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  }
+  
+  /* Professional Medical Cards */
+  .medical-card {
+    @apply bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg medical-shadow;
+  }
+  
+  .medical-card-hover {
+    @apply medical-card transition-shadow duration-200 hover:medical-shadow-md;
+  }
+  
+  /* Medical Status Badges */
+  .medical-badge-normal {
+    @apply bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800;
+  }
+  
+  .medical-badge-warning {
+    @apply bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800;
+  }
+  
+  .medical-badge-critical {
+    @apply bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800;
+  }
+  
+  /* Professional Medical Buttons */
+  .medical-btn-primary {
+    @apply bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg px-4 py-2 transition-colors duration-200 medical-shadow-sm;
+  }
+  
+  .medical-btn-secondary {
+    @apply bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-900 dark:text-gray-100 font-medium rounded-lg px-4 py-2 transition-colors duration-200;
+  }
 }
 
 @layer base {
@@ -210,6 +262,30 @@
     --font-inter: 'Inter', sans-serif;
     --font-poppins: 'Poppins', sans-serif;
     --font-playfair: 'Playfair Display', serif;
+    
+    /* Professional Medical Color Palette */
+    --medical-primary: 0 102 204; /* #0066CC - Medical trust blue */
+    --medical-primary-light: 230 242 255; /* #E6F2FF - Light medical blue */
+    --medical-success: 0 168 107; /* #00A86B - Medical green */
+    --medical-warning: 255 149 0; /* #FF9500 - Medical alert */
+    --medical-critical: 220 53 69; /* #DC3545 - Medical emergency */
+    --medical-text: 33 37 41; /* #212529 - Professional dark gray */
+    --medical-bg: 248 249 250; /* #F8F9FA - Clean light gray */
+    --medical-border: 233 236 239; /* #E9ECEF - Subtle border */
+    --medical-neutral: 108 117 125; /* #6C757D - Neutral gray */
+  }
+  
+  .dark {
+    /* Dark mode medical colors - adjusted for dark backgrounds */
+    --medical-primary: 51 153 255; /* Lighter blue for dark mode */
+    --medical-primary-light: 26 51 77; /* Darker blue background */
+    --medical-success: 0 200 130; /* Brighter green for dark mode */
+    --medical-warning: 255 170 51; /* Brighter amber for dark mode */
+    --medical-critical: 255 77 94; /* Brighter red for dark mode */
+    --medical-text: 248 249 250; /* Light text for dark mode */
+    --medical-bg: 18 18 18; /* Dark background */
+    --medical-border: 52 58 64; /* Dark border */
+    --medical-neutral: 173 181 189; /* Light neutral for dark mode */
   }
 }
 

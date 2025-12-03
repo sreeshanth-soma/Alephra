@@ -22,7 +22,7 @@ export default function TimelinePage() {
               {timeline.map((t, i) => (
                 <div key={i} className="flex items-center gap-3">
                   <div className="h-2 w-2 rounded-full bg-cyan-500" />
-                  <div className="text-sm text-black dark:text-white">{t.time} — {t.event}</div>
+                  <div className="text-sm text-gray-900 dark:text-gray-100">{t.time} — {t.event}</div>
                 </div>
               ))}
             </div>

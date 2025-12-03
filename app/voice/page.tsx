@@ -1133,8 +1133,8 @@ export default function VoiceAgentPage() {
           <div className="inline-block mb-2">
             <div className="h-0.5 w-12 bg-gradient-to-r from-transparent via-black to-transparent dark:via-white mx-auto mb-2"></div>
           </div>
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-black dark:text-white mb-1 tracking-tight">VOICE MEDICAL ASSISTANT</h1>
-          <p className="text-[10px] sm:text-xs md:text-sm text-neutral-600 dark:text-neutral-400 uppercase tracking-[0.2em] font-semibold">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1 tracking-tight">VOICE MEDICAL ASSISTANT</h1>
+          <p className="text-[10px] sm:text-xs md:text-sm text-neutral-600 dark:text-neutral-400  font-semibold">
             AI-Powered Multilingual Healthcare
           </p>
           <div className="inline-block mt-2">
@@ -1272,10 +1272,10 @@ export default function VoiceAgentPage() {
             {currentText && (
               <Card className="flex-shrink-0 rounded-lg border-2 border-black dark:border-white bg-white dark:bg-black shadow-[4px_4px_0px_0px_rgba(0,0,0,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,0.15)]">
                 <CardHeader className="pb-1 pt-2">
-                  <CardTitle className="text-xs md:text-sm font-bold text-black dark:text-white">You said:</CardTitle>
+                  <CardTitle className="text-xs md:text-sm font-bold text-gray-900 dark:text-gray-100">You said:</CardTitle>
                 </CardHeader>
                 <CardContent className="pt-0 pb-2">
-                  <p className="text-xs md:text-sm text-black dark:text-white line-clamp-2">{currentText}</p>
+                  <p className="text-xs md:text-sm text-gray-900 dark:text-gray-100 line-clamp-2">{currentText}</p>
                 </CardContent>
               </Card>
             )}

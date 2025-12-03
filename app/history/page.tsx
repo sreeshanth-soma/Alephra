@@ -16,7 +16,7 @@ import { ResponsiveContainer, BarChart, XAxis, YAxis, Tooltip, Bar } from 'recha
 const TabButton = ({ active, onClick, children }: { active: boolean, onClick: () => void, children: React.ReactNode }) => (
   <button 
     onClick={onClick}
-    className={`px-4 py-2 text-xs font-bold font-mono border-2 transition-all ${active ? 'bg-black dark:bg-white text-white dark:text-black border-black dark:border-white' : 'border-black dark:border-white text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black'}`}
+    className={`px-4 py-2 text-xs font-semibold border-2 transition-all ${active ? 'bg-black dark:bg-white text-white dark:text-black border-black dark:border-white' : 'border-black dark:border-white text-gray-900 dark:text-gray-100 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black'}`}
   >
     {children}
   </button>
@@ -116,15 +116,15 @@ export default function HistoryPage() {
       <div className="max-w-7xl mx-auto px-4 pt-20 pb-8">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-3xl font-bold font-mono text-black dark:text-white tracking-tight">HEALTH ANALYTICS</h1>
-            <p className="text-base font-mono text-black dark:text-white uppercase tracking-wide opacity-70 mt-2">YOUR COMPREHENSIVE HEALTH JOURNEY AND INSIGHTS</p>
+            <h1 className="text-3xl font-semibold text-gray-900 dark:text-gray-100 tracking-tight">HEALTH ANALYTICS</h1>
+            <p className="text-base font-mono text-gray-900 dark:text-gray-100 uppercase tracking-wide opacity-70 mt-2">YOUR COMPREHENSIVE HEALTH JOURNEY AND INSIGHTS</p>
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-sm font-bold font-mono border-2 border-black dark:border-white text-black dark:text-white bg-white dark:bg-black">
+            <Badge variant="outline" className="text-sm font-semibold border-2 border-black dark:border-white text-gray-900 dark:text-gray-100 bg-white dark:bg-black">
               {total} {total === 1 ? "REPORT" : "REPORTS"}
             </Badge>
             <Link href="/analysis">
-              <Button variant="outline" className="gap-2 border-2 border-black dark:border-white text-black dark:text-white bg-white dark:bg-black hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black font-bold font-mono text-xs">
+              <Button variant="outline" className="gap-2 border-2 border-black dark:border-white text-gray-900 dark:text-gray-100 bg-white dark:bg-black hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black font-semibold text-xs">
                 <Upload className="w-4 h-4" /> UPLOAD NEW
               </Button>
             </Link>
@@ -154,14 +154,14 @@ export default function HistoryPage() {
 
           <div className="lg:col-span-8 h-full">
             {selected ? (
-              <Card className="h-full flex flex-col bg-white dark:bg-black border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+              <Card className="h-full flex flex-col bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl medical-shadow">
                 <CardHeader className="flex-shrink-0 pb-4 border-b-2 border-black dark:border-white">
                     <div className="flex justify-between items-start">
                         <div>
-                            <CardTitle className="text-xl font-bold font-mono text-black dark:text-white">{selected.fileName.toUpperCase()}</CardTitle>
-                            <p className="text-sm font-mono text-black dark:text-white opacity-60 mt-1">{new Date(selected.uploadedAt).toLocaleString().toUpperCase()}</p>
+                            <CardTitle className="text-xl font-semibold text-gray-900 dark:text-gray-100">{selected.fileName.toUpperCase()}</CardTitle>
+                            <p className="text-sm font-mono text-gray-900 dark:text-gray-100 opacity-60 mt-1">{new Date(selected.uploadedAt).toLocaleString().toUpperCase()}</p>
                             <Link href={`/analysis?reportId=${selected.id}`}>
-                              <Button size="sm" className="mt-2 gap-1 border-2 border-black dark:border-white bg-black dark:bg-white text-white dark:text-black hover:bg-white hover:text-black dark:hover:bg-black dark:hover:text-white font-bold font-mono text-xs" variant="outline">
+                              <Button size="sm" className="mt-2 gap-1 border-2 border-black dark:border-white bg-black dark:bg-white text-white dark:text-black hover:bg-white hover:text-black dark:hover:bg-black dark:hover:text-white font-semibold text-xs" variant="outline">
                                 <ArrowRight className="h-3 w-3" />
                                 DISCUSS WITH AI
                               </Button>
@@ -183,9 +183,9 @@ export default function HistoryPage() {
                     {activeTab === 'overview' && (
                         <div className="space-y-6">
                             {/* Report Information Card */}
-                            <Card className="bg-white dark:bg-black border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+                            <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl medical-shadow">
                                 <CardHeader className="pb-4 border-b-2 border-black dark:border-white">
-                                    <CardTitle className="flex items-center gap-2 text-base font-bold font-mono text-black dark:text-white">
+                                    <CardTitle className="flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-100">
                                         <FileText className="h-5 w-5"/>
                                         REPORT INFORMATION
                                     </CardTitle>
@@ -194,22 +194,22 @@ export default function HistoryPage() {
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                                         <div className="space-y-3">
                                             <div>
-                                                <span className="text-black dark:text-white opacity-60 block text-xs font-bold font-mono uppercase">FILE NAME</span>
-                                                <p className="text-black dark:text-white font-bold font-mono mt-1">{selected.fileName.toUpperCase()}</p>
+                                                <span className="text-gray-900 dark:text-gray-100 opacity-60 block text-xs font-semibold uppercase">FILE NAME</span>
+                                                <p className="text-gray-900 dark:text-gray-100 font-semibold mt-1">{selected.fileName.toUpperCase()}</p>
                                             </div>
                                             <div>
-                                                <span className="text-black dark:text-white opacity-60 block text-xs font-bold font-mono uppercase">UPLOAD DATE</span>
-                                                <p className="text-black dark:text-white font-bold font-mono mt-1">{selected.uploadedAt.toLocaleDateString().toUpperCase()}</p>
+                                                <span className="text-gray-900 dark:text-gray-100 opacity-60 block text-xs font-semibold uppercase">UPLOAD DATE</span>
+                                                <p className="text-gray-900 dark:text-gray-100 font-semibold mt-1">{selected.uploadedAt.toLocaleDateString().toUpperCase()}</p>
                                             </div>
                                         </div>
                                         <div className="space-y-3">
                                             <div>
-                                                <span className="text-black dark:text-white opacity-60 block text-xs font-bold font-mono uppercase">FILE SIZE</span>
-                                                <p className="text-black dark:text-white font-bold font-mono mt-1">{Math.round(selected.reportData.length / 1024)} KB</p>
+                                                <span className="text-gray-900 dark:text-gray-100 opacity-60 block text-xs font-semibold uppercase">FILE SIZE</span>
+                                                <p className="text-gray-900 dark:text-gray-100 font-semibold mt-1">{Math.round(selected.reportData.length / 1024)} KB</p>
                                             </div>
                                             <div>
-                                                <span className="text-black dark:text-white opacity-60 block text-xs font-bold font-mono uppercase">REPORT TYPE</span>
-                                                <p className="text-black dark:text-white font-bold font-mono mt-1">MEDICAL REPORT</p>
+                                                <span className="text-gray-900 dark:text-gray-100 opacity-60 block text-xs font-semibold uppercase">REPORT TYPE</span>
+                                                <p className="text-gray-900 dark:text-gray-100 font-semibold mt-1">MEDICAL REPORT</p>
                                             </div>
                                         </div>
                                     </div>
@@ -217,9 +217,9 @@ export default function HistoryPage() {
                             </Card>
 
                             {/* AI Summary Card */}
-                            <Card className="bg-white dark:bg-black border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+                            <Card className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl medical-shadow">
                                 <CardHeader className="flex-shrink-0 pb-4 border-b-2 border-black dark:border-white">
-                                    <CardTitle className="flex items-center gap-2 text-base font-bold font-mono text-black dark:text-white">
+                                    <CardTitle className="flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-100">
                                         <Brain className="h-5 w-5"/>
                                         AI SUMMARY
                                     </CardTitle>
@@ -254,30 +254,30 @@ export default function HistoryPage() {
                                 <div className="flex items-center justify-center py-8">
                                     <div className="text-center">
                                         <div className="w-8 h-8 border-4 border-gray-300 dark:border-gray-700 border-t-black dark:border-t-white rounded-full animate-spin mx-auto mb-2"></div>
-                                        <p className="text-sm font-mono text-black dark:text-white opacity-70">Loading full report...</p>
+                                        <p className="text-sm font-mono text-gray-900 dark:text-gray-100 opacity-70">Loading full report...</p>
                                     </div>
                                 </div>
                             )}
                             <div>
                                 <div className="flex items-center gap-2 mb-4">
-                                    <FileText className="h-5 w-5 text-black dark:text-white" strokeWidth={2.5} />
-                                    <h4 className="font-bold font-mono text-black dark:text-white">FULL REPORT DATA</h4>
+                                    <FileText className="h-5 w-5 text-gray-900 dark:text-gray-100" strokeWidth={2.5} />
+                                    <h4 className="font-semibold text-gray-900 dark:text-gray-100">FULL REPORT DATA</h4>
                                 </div>
                                 {selected.reportData && selected.reportData.trim() !== '' ? (
-                                    <div className="max-h-[60vh] overflow-y-auto p-6 border-2 border-black dark:border-white bg-white dark:bg-black text-black dark:text-white custom-scrollbar font-mono text-sm">
+                                    <div className="max-h-[60vh] overflow-y-auto p-6 border-2 border-black dark:border-white bg-white dark:bg-black text-gray-900 dark:text-gray-100 custom-scrollbar font-mono text-sm">
                                         <div className="prose prose-sm max-w-none dark:prose-invert prose-headings:text-gray-900 dark:prose-headings:text-gray-100 prose-p:text-gray-700 dark:prose-p:text-gray-300 prose-strong:text-gray-900 dark:prose-strong:text-gray-100">
                                             <Markdown text={selected.reportData} />
                                         </div>
                                     </div>
                                 ) : (
                                     <div className="p-6 border-2 border-black dark:border-white bg-white dark:bg-black text-center">
-                                        <p className="text-black dark:text-white opacity-60 font-mono text-sm">
+                                        <p className="text-gray-900 dark:text-gray-100 opacity-60 font-mono text-sm">
                                             {loadingFullReport ? 'Loading full report...' : 'Full report data not available. Click to load.'}
                                         </p>
                                         {!loadingFullReport && (
                                             <Button
                                                 onClick={() => loadFullReport(selected.id)}
-                                                className="mt-4 border-2 border-black dark:border-white bg-black dark:bg-white text-white dark:text-black hover:bg-white hover:text-black dark:hover:bg-black dark:hover:text-white font-bold font-mono text-xs"
+                                                className="mt-4 border-2 border-black dark:border-white bg-black dark:bg-white text-white dark:text-black hover:bg-white hover:text-black dark:hover:bg-black dark:hover:text-white font-semibold text-xs"
                                                 variant="outline"
                                             >
                                                 Load Full Report
@@ -289,38 +289,38 @@ export default function HistoryPage() {
                             
                             {/* Report Metadata */}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="bg-white dark:bg-black border-2 border-black dark:border-white p-4">
-                                    <h5 className="font-bold font-mono text-black dark:text-white mb-2">REPORT INFORMATION</h5>
+                                <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 p-4">
+                                    <h5 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">REPORT INFORMATION</h5>
                                     <div className="space-y-1 text-sm font-mono">
                                         <div className="flex justify-between">
-                                            <span className="text-black dark:text-white opacity-60">FILE SIZE:</span>
-                                            <span className="text-black dark:text-white font-bold">{Math.round(selected.reportData.length / 1024)} KB</span>
+                                            <span className="text-gray-900 dark:text-gray-100 opacity-60">FILE SIZE:</span>
+                                            <span className="text-gray-900 dark:text-gray-100 font-bold">{Math.round(selected.reportData.length / 1024)} KB</span>
                                         </div>
                                         <div className="flex justify-between">
-                                            <span className="text-black dark:text-white opacity-60">CHARACTERS:</span>
-                                            <span className="text-black dark:text-white font-bold">{selected.reportData.length.toLocaleString()}</span>
+                                            <span className="text-gray-900 dark:text-gray-100 opacity-60">CHARACTERS:</span>
+                                            <span className="text-gray-900 dark:text-gray-100 font-bold">{selected.reportData.length.toLocaleString()}</span>
                                         </div>
                                         <div className="flex justify-between">
-                                            <span className="text-black dark:text-white opacity-60">WORDS:</span>
-                                            <span className="text-black dark:text-white font-bold">{selected.reportData.split(/\s+/).length.toLocaleString()}</span>
+                                            <span className="text-gray-900 dark:text-gray-100 opacity-60">WORDS:</span>
+                                            <span className="text-gray-900 dark:text-gray-100 font-bold">{selected.reportData.split(/\s+/).length.toLocaleString()}</span>
                                         </div>
                                     </div>
                                 </div>
                                 
-                                <div className="bg-white dark:bg-black border-2 border-black dark:border-white p-4">
-                                    <h5 className="font-bold font-mono text-black dark:text-white mb-2">PROCESSING STATUS</h5>
+                                <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 p-4">
+                                    <h5 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">PROCESSING STATUS</h5>
                                     <div className="space-y-1 text-sm font-mono">
                                         <div className="flex items-center gap-2">
-                                            <CheckCircle className="h-4 w-4 text-black dark:text-white" strokeWidth={2.5} />
-                                            <span className="text-black dark:text-white">TEXT EXTRACTION</span>
+                                            <CheckCircle className="h-4 w-4 text-gray-900 dark:text-gray-100" strokeWidth={2.5} />
+                                            <span className="text-gray-900 dark:text-gray-100">TEXT EXTRACTION</span>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                            <CheckCircle className="h-4 w-4 text-black dark:text-white" strokeWidth={2.5} />
-                                            <span className="text-black dark:text-white">AI SUMMARY GENERATED</span>
+                                            <CheckCircle className="h-4 w-4 text-gray-900 dark:text-gray-100" strokeWidth={2.5} />
+                                            <span className="text-gray-900 dark:text-gray-100">AI SUMMARY GENERATED</span>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                            <CheckCircle className="h-4 w-4 text-black dark:text-white" strokeWidth={2.5} />
-                                            <span className="text-black dark:text-white">VECTOR STORAGE</span>
+                                            <CheckCircle className="h-4 w-4 text-gray-900 dark:text-gray-100" strokeWidth={2.5} />
+                                            <span className="text-gray-900 dark:text-gray-100">VECTOR STORAGE</span>
                                         </div>
                                     </div>
                                 </div>
@@ -330,13 +330,13 @@ export default function HistoryPage() {
                 </CardContent>
               </Card>
             ) : (
-              <Card className="h-full flex items-center justify-center bg-white dark:bg-black border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
-                <div className="text-center text-black dark:text-white">
+              <Card className="h-full flex items-center justify-center bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl medical-shadow">
+                <div className="text-center text-gray-900 dark:text-gray-100">
                   <BarChart3 className="mx-auto h-12 w-12" strokeWidth={2.5} />
-                  <p className="mt-4 font-bold font-mono text-black dark:text-white">
+                  <p className="mt-4 font-semibold text-gray-900 dark:text-gray-100">
                     {total > 0 ? "SELECT A REPORT TO VIEW ANALYTICS" : "NO REPORTS AVAILABLE"}
                   </p>
-                  <p className="text-sm font-mono text-black dark:text-white opacity-70 mt-2">
+                  <p className="text-sm font-mono text-gray-900 dark:text-gray-100 opacity-70 mt-2">
                     {total === 0 && "UPLOAD A MEDICAL REPORT TO GET STARTED"}
                   </p>
                 </div>

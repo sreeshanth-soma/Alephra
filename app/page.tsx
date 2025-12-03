@@ -61,7 +61,7 @@ export default function Home() {
             }}
             className="text-center"
           >
-            <h1 className="text-5xl sm:text-6xl md:text-8xl lg:text-[12rem] xl:text-[14rem] font-extrabold tracking-tight text-black dark:text-white mb-6 sm:mb-8">
+            <h1 className="text-5xl sm:text-6xl md:text-8xl lg:text-[12rem] xl:text-[14rem] font-extrabold tracking-tight text-gray-900 dark:text-gray-100 mb-6 sm:mb-8">
               Alephra
             </h1>
             <motion.p
@@ -124,7 +124,7 @@ export default function Home() {
           <ContainerScroll
           titleComponent={
             <>
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-black dark:text-white px-4">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-gray-100 px-4">
                 Your AI-Powered <br />
                 <span className="relative inline-block text-3xl sm:text-4xl md:text-5xl lg:text-7xl xl:text-8xl font-extrabold mt-2 leading-none">
                   {/* Foreground text with gradient */}
@@ -133,7 +133,7 @@ export default function Home() {
                   </span>
                   {/* Shadow text below */}
                   <span 
-                    className="absolute top-0 left-0 text-3xl sm:text-4xl md:text-5xl lg:text-7xl xl:text-8xl font-extrabold leading-none -z-10 text-black dark:text-white"
+                    className="absolute top-0 left-0 text-3xl sm:text-4xl md:text-5xl lg:text-7xl xl:text-8xl font-extrabold leading-none -z-10 text-gray-900 dark:text-gray-100"
                     style={{
                       transform: 'translate(1px, 3px)'
                     }}
@@ -211,7 +211,7 @@ export default function Home() {
                 <Brain className="w-4 h-4 mr-2" />
                 How Alephra Works
               </Badge>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-black dark:text-white mb-4 px-4">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-gray-100 mb-4 px-4">
                 A simple flow from report to recommendations
               </h2>
               <p className="text-base sm:text-lg md:text-xl text-gray-800 dark:text-gray-200 max-w-3xl mx-auto leading-relaxed px-4">
@@ -234,7 +234,7 @@ export default function Home() {
               <Badge variant="outline" className="mb-4 text-sm font-medium">
                 What you can do
               </Badge>
-              <h3 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-black dark:text-white mb-4 px-4">
+              <h3 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-gray-100 mb-4 px-4">
                 Explore Alephra's Capabilities
               </h3>
             </div>
@@ -249,7 +249,7 @@ export default function Home() {
         {/* Call to Action Section */}
         <div className="py-24 px-4 relative z-30">
           <div className="max-w-4xl mx-auto text-center">
-            <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold text-black dark:text-white mb-6 px-4">
+            <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 dark:text-gray-100 mb-6 px-4">
               Ready to Experience AI-Powered Healthcare?
             </h3>
             <p className="text-base sm:text-lg md:text-xl text-gray-800 dark:text-gray-200 mb-10 max-w-2xl mx-auto leading-relaxed px-4">

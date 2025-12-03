@@ -582,7 +582,7 @@ const HealthMetricsChart: React.FC<HealthMetricsChartProps> = ({ vitalsData }) =
 
 const MetricCard = ({ label, value, unit, accent }: { label: string; value: string; unit?: string; accent?: string }) => (
   <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4 }} whileHover={{ y: -2 }}>
-    <Card className="bg-white dark:bg-black border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)] hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.3)] dark:hover:shadow-[8px_8px_0px_0px_rgba(255,255,255,0.3)] transition">
+    <Card className="bg-zinc-100 dark:bg-zinc-800 border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)] hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.3)] dark:hover:shadow-[8px_8px_0px_0px_rgba(255,255,255,0.3)] transition">
       <CardContent className="p-4">
   <div className="text-sm font-bold font-mono text-black dark:text-white mb-1 capitalize opacity-70">{label}</div>
         <div className="text-2xl font-semibold text-black dark:text-white">
@@ -1631,7 +1631,7 @@ export default function DashboardPage() {
         </div>
         {/* Hero banner */}
         <div className="mb-8">
-          <div className="relative overflow-hidden border-2 border-black dark:border-white bg-white dark:bg-black rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+          <div className="relative overflow-hidden border-2 border-black dark:border-white bg-zinc-100 dark:bg-zinc-800 rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
             <div className="px-6 py-8 md:px-8 md:py-10 text-center">
                 <div className="text-base font-bold font-mono text-black dark:text-white opacity-70 mb-3 capitalize tracking-wide">Welcome</div>
               <div className="text-4xl md:text-5xl lg:text-6xl font-extrabold font-mono text-black dark:text-white leading-tight capitalize tracking-tight">Your health at a glance</div>
@@ -1664,7 +1664,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Time Range Selector & Export Buttons */}
-        <div className="mb-8 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between bg-white dark:bg-black p-4 rounded-xl border-2 border-black dark:border-white shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+        <div className="mb-8 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between bg-zinc-100 dark:bg-zinc-800 p-4 rounded-xl border-2 border-black dark:border-white shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
           <TimeRangeSelector 
             selected={timeRange} 
             onChange={setTimeRange}
@@ -1786,7 +1786,7 @@ export default function DashboardPage() {
 
         {/* Vitals Input Form - Moved here for better proximity to vital metrics */}
         <div className="mb-8">
-          <Card className="bg-white dark:bg-black border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+          <Card className="bg-zinc-100 dark:bg-zinc-800 border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4 pb-4 border-b-2 border-black dark:border-white">
                 <div className="flex items-center gap-3">
@@ -1996,7 +1996,7 @@ export default function DashboardPage() {
 
         {/* Medical Reminders */}
         <div className="mb-8">
-          <Card className="bg-white dark:bg-black border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+          <Card className="bg-zinc-100 dark:bg-zinc-800 border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4 pb-4 border-b-2 border-black dark:border-white">
                 <div className="text-lg font-bold text-black dark:text-white">Medical Reminders</div>
@@ -2136,7 +2136,7 @@ export default function DashboardPage() {
 
         {/* Appointments */}
         <div className="mb-8">
-          <Card className="bg-white dark:bg-black border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+          <Card className="bg-zinc-100 dark:bg-zinc-800 border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4 pb-4 border-b-2 border-black dark:border-white">
                 <div className="text-lg font-bold text-black dark:text-white">Appointments</div>
@@ -2311,7 +2311,7 @@ export default function DashboardPage() {
 
         {/* Lipid Profile Snapshot */}
         <div className="mb-8">
-          <Card className="bg-white dark:bg-black border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+          <Card className="bg-zinc-100 dark:bg-zinc-800 border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-black dark:border-white">
                 <div className="flex items-center gap-3">
@@ -2397,7 +2397,7 @@ export default function DashboardPage() {
                     </div>
                     
         <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 mb-8">
-          <Card className="bg-white dark:bg-black border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)] xl:col-span-3">
+          <Card className="bg-zinc-100 dark:bg-zinc-800 border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)] xl:col-span-3">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4 pb-4 border-b-2 border-black dark:border-white">
                 <div className="text-lg font-bold text-black dark:text-white">Heart Rate & SpO2</div>
@@ -2411,7 +2411,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className="bg-white dark:bg-black border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+          <Card className="bg-zinc-100 dark:bg-zinc-800 border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4 pb-4 border-b-2 border-black dark:border-white">
                 <div className="text-lg font-bold text-black dark:text-white">Lab Results</div>
@@ -2655,7 +2655,7 @@ export default function DashboardPage() {
 
         {/* Medicine Categories Section */}
         <div className="mb-8">
-          <Card className="bg-white dark:bg-black border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+          <Card className="bg-zinc-100 dark:bg-zinc-800 border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-black dark:border-white">
                 <div>
@@ -2682,7 +2682,7 @@ export default function DashboardPage() {
                     placeholder="Search medicines by name, category, or use..."
                     value={medicineSearch}
                     onChange={(e) => setMedicineSearch(e.target.value)}
-                    className="w-full h-12 pl-12 pr-4 rounded-lg border-2 border-black dark:border-white bg-white dark:bg-black text-black dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black dark:focus:ring-white text-sm transition-all"
+                    className="w-full h-12 pl-12 pr-4 rounded-lg border-2 border-black dark:border-white bg-zinc-100 dark:bg-zinc-800 text-black dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black dark:focus:ring-white text-sm transition-all"
                     aria-label="Search medicines by name, category, or use"
                   />
                   <svg className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-black dark:text-white opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -3207,7 +3207,7 @@ export default function DashboardPage() {
 
         {/* Prescription Tracking Section */}
         <div className="mb-8">
-          <Card className="bg-white dark:bg-black border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+          <Card className="bg-zinc-100 dark:bg-zinc-800 border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-black dark:border-white">
                 <div>
@@ -3559,10 +3559,10 @@ export default function DashboardPage() {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="relative w-full max-w-4xl max-h-[85vh] bg-white dark:bg-black rounded-2xl shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-800"
+            className="relative w-full max-w-4xl max-h-[85vh] bg-zinc-100 dark:bg-zinc-800 rounded-2xl shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-800"
           >
             {/* Modal Header */}
-            <div className="sticky top-0 z-10 flex items-center justify-between p-6 bg-white dark:bg-black border-b border-gray-200 dark:border-gray-800">
+            <div className="sticky top-0 z-10 flex items-center justify-between p-6 bg-zinc-100 dark:bg-zinc-800 border-b border-gray-200 dark:border-gray-800">
               <div>
                 <h2 className="text-2xl font-bold font-mono text-black dark:text-white tracking-tight">ALL LAB RESULTS</h2>
                 <p className="text-sm font-mono text-black dark:text-white mt-2 capitalize opacity-70">Total: {labData.length} results</p>
@@ -3675,7 +3675,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Modal Footer - Sticky at bottom */}
-            <div className="sticky bottom-0 p-4 bg-white dark:bg-black border-t border-gray-200 dark:border-gray-800 flex justify-end gap-3">
+            <div className="sticky bottom-0 p-4 bg-zinc-100 dark:bg-zinc-800 border-t border-gray-200 dark:border-gray-800 flex justify-end gap-3">
               <button
                 onClick={() => exportLabsToCSV(labData)}
                 className="px-4 py-2 bg-black dark:bg-white text-white dark:text-black rounded-lg hover:bg-gray-800 dark:hover:bg-gray-200 transition font-medium"

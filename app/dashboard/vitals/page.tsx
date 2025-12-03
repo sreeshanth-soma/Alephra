@@ -127,13 +127,13 @@ export default function VitalsPage() {
     <div className="min-h-screen bg-gray-50 dark:bg-black">
       <div className="container mx-auto px-4 py-8">
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-black dark:text-white">Vitals</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Vitals</h1>
           <Link href="/dashboard" className="text-sm text-cyan-600">← Back to dashboard</Link>
         </div>
         <Card className="bg-white dark:bg-zinc-900 border-gray-200 dark:border-gray-800">
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-2">
-              <div className="text-sm font-medium text-black dark:text-white">Heart Rate & SpO2</div>
+              <div className="text-sm font-medium text-gray-900 dark:text-gray-100">Heart Rate & SpO2</div>
               <div className="text-xs">
                 <span className={`px-2 py-1 rounded-full ${overallTrend === 'Improving' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' : overallTrend === 'Worsening' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' : 'bg-gray-100 text-gray-700 dark:bg-zinc-800 dark:text-gray-300'}`}>{overallTrend}</span>
               </div>
@@ -162,7 +162,7 @@ export default function VitalsPage() {
         <div className="mt-6">
           <Card className="bg-white dark:bg-zinc-900 border-gray-200 dark:border-gray-800">
             <CardContent className="p-4">
-              <div className="text-sm font-medium mb-3 text-black dark:text-white">Day-to-day notes and trend</div>
+              <div className="text-sm font-medium mb-3 text-gray-900 dark:text-gray-100">Day-to-day notes and trend</div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
@@ -180,7 +180,7 @@ export default function VitalsPage() {
                     )}
                     {daily.map(row => (
                       <tr key={row.day} className="border-t border-gray-200 dark:border-gray-800">
-                        <td className="py-3 pr-4 text-black dark:text-white">{row.day}</td>
+                        <td className="py-3 pr-4 text-gray-900 dark:text-gray-100">{row.day}</td>
                         <td className="py-3 pr-4">{typeof row.hr === 'number' ? `${row.hr} bpm` : '-'}</td>
                         <td className="py-3 pr-4">{typeof row.spo2 === 'number' ? `${row.spo2}%` : '-'}</td>
                         <td className="py-3 pr-4">
@@ -217,14 +217,14 @@ export default function VitalsPage() {
             <div className="absolute inset-0 bg-black/50" onClick={() => setEditDate(null)}></div>
             <div className="relative z-10 w-full max-w-md bg-white dark:bg-zinc-900 rounded-xl border border-gray-300 dark:border-gray-700 shadow-lg p-4">
               <div className="flex items-center justify-between mb-3">
-                <div className="text-sm font-medium text-black dark:text-white">Notes for {editDate}</div>
+                <div className="text-sm font-medium text-gray-900 dark:text-gray-100">Notes for {editDate}</div>
                 <button onClick={() => setEditDate(null)} className="text-xs text-gray-600 dark:text-gray-300 hover:underline">Close</button>
               </div>
               <textarea
                 value={editText}
                 onChange={e => setEditText(e.target.value)}
                 rows={6}
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-zinc-900 p-2 text-sm text-black dark:text-white outline-none focus:ring-2 focus:ring-cyan-500"
+                className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-zinc-900 p-2 text-sm text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-cyan-500"
                 placeholder="Add notes about symptoms, exercise, sleep, etc."
               />
               <div className="mt-3 flex justify-end gap-2">

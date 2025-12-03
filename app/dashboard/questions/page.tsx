@@ -16,16 +16,16 @@ export default function QuestionsPage() {
     <div className="min-h-screen bg-gray-50 dark:bg-black">
       <div className="container mx-auto px-4 py-8">
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-black dark:text-white">Important Questions</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Important Questions</h1>
           <Link href="/dashboard" className="text-sm text-cyan-600">← Back to dashboard</Link>
         </div>
         <Card className="bg-white dark:bg-zinc-900 border-gray-200 dark:border-gray-800">
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-3">
-              <div className="text-sm font-medium text-black dark:text-white">Ask your clinician</div>
+              <div className="text-sm font-medium text-gray-900 dark:text-gray-100">Ask your clinician</div>
               <Badge variant="secondary">Guide</Badge>
             </div>
-            <ul className="space-y-2 text-sm text-black dark:text-white">
+            <ul className="space-y-2 text-sm text-gray-900 dark:text-gray-100">
               {items.map((q, i) => (
                 <li key={i} className="flex items-center justify-between rounded-lg border border-gray-200 dark:border-gray-800 p-3">
                   {q} <span className="text-xs text-gray-500">Add</span>

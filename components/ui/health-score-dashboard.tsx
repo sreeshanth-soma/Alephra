@@ -70,28 +70,28 @@ export function HealthScoreDashboard({ overallScore, metrics, className = "" }: 
   return (
     <div className={`space-y-6 ${className}`}>
       {/* Overall Health Score */}
-      <div className={`relative overflow-hidden rounded-xl border-4 ${overallScore >= 90 ? 'border-green-500' : overallScore >= 70 ? 'border-yellow-500' : 'border-red-500'} ${getScoreBgColor(overallScore)} p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[8px_8px_0px_0px_rgba(255,255,255,0.2)]`}>
+      <div className={`relative overflow-hidden rounded-xl border-2 ${overallScore >= 90 ? 'border-green-200 dark:border-green-800' : overallScore >= 70 ? 'border-amber-200 dark:border-amber-800' : 'border-red-200 dark:border-red-800'} ${getScoreBgColor(overallScore)} p-8 medical-shadow-lg`}>
         <div className="relative z-10">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-6">
             <div className="flex items-center gap-4">
-              <div className={`w-16 h-16 rounded-lg border-2 border-black dark:border-white flex items-center justify-center ${overallScore >= 90 ? 'bg-green-600 dark:bg-green-400' : overallScore >= 70 ? 'bg-yellow-600 dark:bg-yellow-400' : 'bg-red-600 dark:bg-red-400'}`}>
-                <Heart className="w-8 h-8 text-white dark:text-black" strokeWidth={2.5} />
+              <div className={`w-16 h-16 rounded-xl flex items-center justify-center medical-shadow-md ${overallScore >= 90 ? 'bg-green-600 dark:bg-green-500' : overallScore >= 70 ? 'bg-amber-500 dark:bg-amber-400' : 'bg-red-600 dark:bg-red-500'}`}>
+                <Heart className="w-8 h-8 text-white" strokeWidth={2} />
               </div>
               <div>
-                <h3 className="text-2xl font-extrabold font-mono text-black dark:text-white capitalize tracking-tight">Overall health score</h3>
-                <p className="text-sm font-mono text-black dark:text-white opacity-70 mt-1 capitalize">Based on latest vitals & labs</p>
+                <h3 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Overall Health Score</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Based on latest vitals & labs</p>
               </div>
             </div>
           </div>
 
           <div className="flex items-baseline gap-3 mb-6">
-            <span className={`text-7xl font-extrabold font-mono ${overallScore >= 90 ? 'text-green-600 dark:text-green-400' : overallScore >= 70 ? 'text-yellow-600 dark:text-yellow-400' : 'text-red-600 dark:text-red-400'}`}>{overallScore}</span>
-            <span className="text-3xl font-bold font-mono text-black dark:text-white opacity-60">/100</span>
+            <span className={`text-7xl font-bold ${overallScore >= 90 ? 'text-green-600 dark:text-green-400' : overallScore >= 70 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'}`}>{overallScore}</span>
+            <span className="text-3xl font-medium text-gray-500 dark:text-gray-400">/100</span>
           </div>
 
           <div className="mt-6 flex items-center gap-3 text-base">
-            <Activity className="w-5 h-5 text-black dark:text-white" strokeWidth={2.5} />
-            <span className="font-bold font-mono text-black dark:text-white capitalize">
+            <Activity className="w-5 h-5 text-gray-700 dark:text-gray-300" strokeWidth={2} />
+            <span className="font-medium text-gray-700 dark:text-gray-300">
               {overallScore >= 90 ? "Excellent health! Keep up the great work!" :
                overallScore >= 70 ? "Good health, continue monitoring trends" :
                "Attention needed - please consult your doctor"}
@@ -105,15 +105,15 @@ export function HealthScoreDashboard({ overallScore, metrics, className = "" }: 
         {metrics.map((metric, index) => (
           <div
             key={index}
-            className={`p-6 rounded-xl border-4 ${getMetricCardBgColor(metric.status)} ${getMetricCardBorderColor(metric.status)} shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)] hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.3)] dark:hover:shadow-[8px_8px_0px_0px_rgba(255,255,255,0.3)] transition`}
+            className={`p-6 rounded-xl border ${getMetricCardBgColor(metric.status)} ${getMetricCardBorderColor(metric.status)} medical-shadow hover:medical-shadow-md transition-shadow duration-200`}
           >
             <div className="flex items-start justify-between mb-4">
               <div>
-                <p className="text-sm font-bold font-mono text-black dark:text-white capitalize">
+                <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
                   {metric.label}
                 </p>
               </div>
-              <span className={`px-2 py-1 rounded-lg text-xs font-bold font-mono border-2 border-black dark:border-white capitalize ${getStatusColor(metric.status)}`}>
+              <span className={`px-2.5 py-1 rounded-md text-xs font-medium ${getStatusColor(metric.status)}`}>
                 {metric.status === "normal" ? "Normal" :
                  metric.status === "warning" ? "Elevated" :
                  "Critical"}
@@ -121,20 +121,20 @@ export function HealthScoreDashboard({ overallScore, metrics, className = "" }: 
             </div>
 
             <div className="flex items-baseline gap-2 mb-2">
-              <span className="text-4xl font-bold font-mono text-black dark:text-white">
+              <span className="text-4xl font-bold text-gray-900 dark:text-gray-100">
                 {metric.value}
               </span>
               {metric.unit && (
-                <span className="text-base font-bold font-mono text-black dark:text-white opacity-60">
+                <span className="text-base font-medium text-gray-500 dark:text-gray-400">
                   {metric.unit}
                 </span>
               )}
             </div>
 
             {metric.trend && metric.change && (
-              <div className="flex items-center gap-2 mt-4 pt-4 border-t-2 border-black dark:border-white">
+              <div className="flex items-center gap-2 mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
                 {getTrendIcon(metric.trend)}
-                <span className="text-xs font-bold font-mono text-black dark:text-white opacity-70 capitalize">
+                <span className="text-xs font-medium text-gray-600 dark:text-gray-400">
                   {metric.change}
                 </span>
               </div>

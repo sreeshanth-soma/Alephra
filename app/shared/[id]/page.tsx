@@ -363,7 +363,7 @@ export default function SharedHealthData() {
                 </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 mb-2 flex-wrap">
-                      <h1 className="text-2xl font-bold font-mono text-black dark:text-white tracking-tight">
+                      <h1 className="text-2xl font-bold font-mono text-gray-900 dark:text-gray-100 tracking-tight">
                         {report.fileName.toUpperCase()}
                   </h1>
                       {shareLink?.hasPassword && (
@@ -373,7 +373,7 @@ export default function SharedHealthData() {
                         </Badge>
                       )}
                     </div>
-                    <div className="flex items-center gap-4 text-sm font-mono text-black dark:text-white opacity-70 flex-wrap">
+                    <div className="flex items-center gap-4 text-sm font-mono text-gray-900 dark:text-gray-100 opacity-70 flex-wrap">
                       <div className="flex items-center gap-1.5">
                         <Calendar className="w-4 h-4" strokeWidth={2.5} />
                         <span>
@@ -408,8 +408,8 @@ export default function SharedHealthData() {
                         <Activity className="w-5 h-5 text-white dark:text-black" strokeWidth={2.5} />
                       </div>
                       <div>
-                        <h2 className="text-xl font-bold font-mono text-black dark:text-white">AI SUMMARY</h2>
-                        <p className="text-xs font-mono text-black dark:text-white opacity-60 uppercase">Key Insights & Findings</p>
+                        <h2 className="text-xl font-bold font-mono text-gray-900 dark:text-gray-100">AI SUMMARY</h2>
+                        <p className="text-xs font-mono text-gray-900 dark:text-gray-100 opacity-60 uppercase">Key Insights & Findings</p>
                       </div>
                     </div>
                     <div className="prose prose-sm max-w-none dark:prose-invert 
@@ -435,8 +435,8 @@ export default function SharedHealthData() {
                       <FileText className="w-5 h-5 text-white dark:text-black" strokeWidth={2.5} />
                     </div>
                     <div>
-                      <h2 className="text-xl font-bold font-mono text-black dark:text-white">FULL REPORT DATA</h2>
-                      <p className="text-xs font-mono text-black dark:text-white opacity-60 uppercase">Complete Medical Report Content</p>
+                      <h2 className="text-xl font-bold font-mono text-gray-900 dark:text-gray-100">FULL REPORT DATA</h2>
+                      <p className="text-xs font-mono text-gray-900 dark:text-gray-100 opacity-60 uppercase">Complete Medical Report Content</p>
                     </div>
                   </div>
                   {report.reportData && report.reportData.trim() !== '' ? (
@@ -460,8 +460,8 @@ export default function SharedHealthData() {
                     </div>
                   ) : (
                     <div className="p-12 text-center border-2 border-dashed border-black dark:border-white rounded-lg bg-white dark:bg-black">
-                      <FileText className="w-12 h-12 text-black dark:text-white mx-auto mb-3" strokeWidth={2.5} />
-                      <p className="text-black dark:text-white font-mono text-sm font-bold">REPORT DATA NOT AVAILABLE</p>
+                      <FileText className="w-12 h-12 text-gray-900 dark:text-gray-100 mx-auto mb-3" strokeWidth={2.5} />
+                      <p className="text-gray-900 dark:text-gray-100 font-mono text-sm font-bold">REPORT DATA NOT AVAILABLE</p>
                     </div>
                   )}
                 </CardContent>
@@ -473,10 +473,10 @@ export default function SharedHealthData() {
           <div className="mt-12 pt-6 border-t-2 border-black dark:border-white">
             <div className="flex flex-col md:flex-row items-center justify-between gap-4">
               <div className="text-center md:text-left">
-                <p className="text-sm font-bold font-mono text-black dark:text-white mb-1 uppercase">Alephra Healthcare Analytics</p>
-                <p className="text-xs font-mono text-black dark:text-white opacity-60 uppercase">AI-Powered Medical Report Analysis Platform</p>
+                <p className="text-sm font-bold font-mono text-gray-900 dark:text-gray-100 mb-1 uppercase">Alephra Healthcare Analytics</p>
+                <p className="text-xs font-mono text-gray-900 dark:text-gray-100 opacity-60 uppercase">AI-Powered Medical Report Analysis Platform</p>
               </div>
-              <div className="flex items-center gap-2 text-xs font-mono text-black dark:text-white opacity-60 uppercase">
+              <div className="flex items-center gap-2 text-xs font-mono text-gray-900 dark:text-gray-100 opacity-60 uppercase">
                 <Shield className="w-4 h-4" strokeWidth={2.5} />
                 <span>Encrypted • Secure</span>
               </div>
