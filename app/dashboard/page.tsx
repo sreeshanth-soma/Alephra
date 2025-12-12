@@ -207,12 +207,12 @@ const DetailCard: React.FC<{
 }> = ({ data, onClose, position }) => {
   const getHeartRateStatus = (hr: number) => {
     if (hr < 60) return { status: "Low", color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-950" };
-    if (hr > 100) return { status: "High", color: "text-red-500", bg: "bg-red-50 dark:bg-red-950" };
+    if (hr > 100) return { status: "High", color: "text-orange-500", bg: "bg-orange-50 dark:bg-orange-950" };
     return { status: "Normal", color: "text-green-500", bg: "bg-green-50 dark:bg-green-950" };
   };
 
   const getSpo2Status = (spo2: number) => {
-    if (spo2 < 95) return { status: "Low", color: "text-red-500", bg: "bg-red-50 dark:bg-red-950" };
+    if (spo2 < 95) return { status: "Low", color: "text-orange-500", bg: "bg-orange-50 dark:bg-orange-950" };
     if (spo2 >= 98) return { status: "Excellent", color: "text-green-500", bg: "bg-green-50 dark:bg-green-950" };
     return { status: "Normal", color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-950" };
   };
@@ -248,7 +248,7 @@ const DetailCard: React.FC<{
           
           <div className={cn("p-3 rounded-lg", hrStatus.bg)}>
             <div className="flex items-center gap-2 mb-1">
-              <Heart className="h-4 w-4 text-red-500" />
+              <Heart className="h-4 w-4 text-orange-500" />
               <span className="font-medium text-black dark:text-white">Heart Rate</span>
             </div>
             <div className="flex items-center justify-between">
@@ -568,7 +568,7 @@ const HealthMetricsChart: React.FC<HealthMetricsChartProps> = ({ vitalsData }) =
       {/* Legend */}
       <div className="flex items-center justify-center gap-6 text-xs text-black dark:text-white opacity-60">
         <div className="flex items-center gap-2">
-          <div className="w-3 h-0.5 bg-red-500"></div>
+          <div className="w-3 h-0.5 bg-orange-500"></div>
           <span>Heart Rate (60-100 bpm normal)</span>
         </div>
         <div className="flex items-center gap-2">
@@ -1271,7 +1271,7 @@ export default function DashboardPage() {
     
     const { systolic, diastolic } = latest.bp;
     if (systolic >= 140 || diastolic >= 90) {
-      return { value: `${systolic}/${diastolic}`, status: "High", color: "text-red-600" };
+      return { value: `${systolic}/${diastolic}`, status: "High", color: "text-orange-600" };
     } else if (systolic >= 120 || diastolic >= 80) {
       return { value: `${systolic}/${diastolic}`, status: "Elevated", color: "text-yellow-600" };
     } else if (systolic < 90 || diastolic < 60) {
@@ -1621,7 +1621,7 @@ export default function DashboardPage() {
                   setAppointments([]);
                   window.location.reload();
                 }}
-                className="px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-sm rounded-lg transition-colors"
+                className="px-3 py-2 bg-orange-600 hover:bg-orange-700 text-white text-sm rounded-lg transition-colors"
                 title="Clear all data (for testing)"
               >
                 Clear Data
@@ -1721,8 +1721,8 @@ export default function DashboardPage() {
           if (daysUntil === 0) {
             urgencyColor = "from-red-500 to-orange-500";
             urgencyText = "Today!";
-            urgencyBg = "bg-red-50 dark:bg-red-900/20";
-            urgencyBorder = "border-red-300 dark:border-red-700";
+            urgencyBg = "bg-orange-50 dark:bg-orange-900/20";
+            urgencyBorder = "border-orange-300 dark:border-orange-700";
           } else if (daysUntil === 1) {
             urgencyColor = "from-orange-500 to-yellow-500";
             urgencyText = "Tomorrow";
@@ -2003,7 +2003,7 @@ export default function DashboardPage() {
                 <div className="flex items-center gap-3 flex-wrap">
                   <button
                     onClick={clearAllReminders}
-                    className="text-xs font-bold px-3 py-2 rounded-lg border-2 border-red-600 text-red-600 hover:bg-red-600 hover:text-white transition-all"
+                    className="text-xs font-bold px-3 py-2 rounded-lg border-2 border-orange-600 text-orange-600 hover:bg-orange-600 hover:text-white transition-all"
                     aria-label="Remove all reminders"
                   >
                     Remove All
@@ -2030,7 +2030,7 @@ export default function DashboardPage() {
               >
                 <div className="flex flex-col gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex-shrink-0 w-10 h-10 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center">
+                    <div className="flex-shrink-0 w-10 h-10 bg-orange-100 dark:bg-orange-900/20 rounded-full flex items-center justify-center">
                       <AlertTriangle className="h-5 w-5 text-rose-600 dark:text-rose-400" />
                     </div>
                     <div>
@@ -2107,7 +2107,7 @@ export default function DashboardPage() {
                 <div className="flex items-center gap-3">
                 <button
                   onClick={clearAllReminders}
-                  className="text-xs text-red-700 hover:text-red-800 dark:text-red-600 dark:hover:text-red-500 hover:underline transition-colors duration-200"
+                  className="text-xs text-orange-700 hover:text-orange-800 dark:text-orange-600 dark:hover:text-orange-500 hover:underline transition-colors duration-200"
                 >
                   Remove all
                 </button>
@@ -2143,7 +2143,7 @@ export default function DashboardPage() {
                 <div className="flex items-center gap-3 flex-wrap">
                   <button
                     onClick={() => setShowAppointmentsConfirm(true)}
-                    className="text-xs font-bold px-3 py-2 rounded-lg border-2 border-red-600 text-red-600 hover:bg-red-600 hover:text-white transition-all"
+                    className="text-xs font-bold px-3 py-2 rounded-lg border-2 border-orange-600 text-orange-600 hover:bg-orange-600 hover:text-white transition-all"
                     aria-label="Remove all appointments"
                   >
                     Remove All
@@ -2170,7 +2170,7 @@ export default function DashboardPage() {
               >
                 <div className="flex flex-col gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex-shrink-0 w-10 h-10 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center">
+                    <div className="flex-shrink-0 w-10 h-10 bg-orange-100 dark:bg-orange-900/20 rounded-full flex items-center justify-center">
                       <AlertTriangle className="h-5 w-5 text-rose-600 dark:text-rose-400" />
                     </div>
                     <div>
@@ -2293,7 +2293,7 @@ export default function DashboardPage() {
                             </button>
                             <button
                               onClick={() => removeAppointment(appointment.id)}
-                              className="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 text-xs px-2 py-1 rounded hover:bg-red-50 dark:hover:bg-red-900/20 transition-all"
+                              className="text-orange-500 hover:text-orange-700 dark:text-orange-400 dark:hover:text-orange-300 text-xs px-2 py-1 rounded hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-all"
                               title="Remove appointment"
                             >
                               ✕
@@ -2348,19 +2348,19 @@ export default function DashboardPage() {
                     <div key={lipidType} className={`p-4 rounded-lg border-2 transition-all hover:shadow-md ${
                       isNormal 
                         ? 'border-gray-300 dark:border-gray-700 bg-green-50 dark:bg-green-900/20' 
-                        : 'border-gray-300 dark:border-gray-700 bg-red-50 dark:bg-red-900/20'
+                        : 'border-gray-300 dark:border-gray-700 bg-orange-50 dark:bg-orange-900/20'
                     }`}>
                       <div className="flex items-center justify-between mb-2">
                         <div className="text-sm font-semibold text-black dark:text-white">{lipidType}</div>
                         <div className={`w-3 h-3 rounded-full ${
-                          isNormal ? 'bg-green-500' : 'bg-red-500'
+                          isNormal ? 'bg-green-500' : 'bg-orange-500'
                         }`}></div>
                         </div>
                       <div className="text-2xl font-bold text-black dark:text-white mb-1">
                         {lipidData.value} <span className="text-sm text-black dark:text-white opacity-60">{lipidData.unit}</span>
                       </div>
                       <div className={`text-xs font-medium ${
-                        isNormal ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
+                        isNormal ? 'text-green-600 dark:text-green-400' : 'text-orange-600 dark:text-orange-400'
                       }`}>
                         {isNormal ? '✓ Normal' : '⚠ Abnormal'}
                       </div>
@@ -2437,7 +2437,7 @@ export default function DashboardPage() {
               
               
               {/* Lab Values with Enhanced Status Indicators - Show only 3 by default */}
-              <div className="space-y-2 mb-4">
+              <div className="space-y-2 mb-4 max-h-[400px] overflow-y-auto">
                 {labData.slice(0, 3).map((lab) => {
                   const status = getLabStatus(lab);
                   const isNormal = status === "normal";
@@ -2447,13 +2447,13 @@ export default function DashboardPage() {
                     <div key={lab.id} className={`group flex items-center justify-between p-3 rounded-lg border transition-all duration-200 hover:shadow-sm ${
                       isNormal 
                         ? 'border-gray-300 dark:border-gray-700 bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/30' 
-                        : 'border-gray-300 dark:border-gray-700 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30'
+                        : 'border-gray-300 dark:border-gray-700 bg-orange-50 dark:bg-orange-900/20 hover:bg-orange-100 dark:hover:bg-orange-900/30'
                     } ${isLipid ? 'ring-1 ring-blue-100 dark:ring-blue-900/30' : ''}`}>
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
                           <div className="flex items-center gap-1.5">
                             <div className={`w-2 h-2 rounded-full ${
-                              isNormal ? 'bg-green-500' : 'bg-red-500'
+                              isNormal ? 'bg-green-500' : 'bg-orange-500'
                             }`}></div>
                             <div className="text-xs font-semibold text-black dark:text-white">{lab.name}</div>
                             {isLipid && (
@@ -2465,7 +2465,7 @@ export default function DashboardPage() {
                           <div className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                             isNormal 
                               ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' 
-                              : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+                              : 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300'
                           }`}>
                             {isNormal ? '✓ Normal' : '⚠ Abnormal'}
                           </div>
@@ -2483,13 +2483,13 @@ export default function DashboardPage() {
                           <div className="text-sm font-bold text-black dark:text-white">
                             {lab.value} <span className="text-xs text-black dark:text-white opacity-60 font-normal">{lab.unit}</span>
                           </div>
-                          <div className="text-xs text-black dark:text-white opacity-60">
+                          {/* <div className="text-xs text-black dark:text-white opacity-60">
                             Range: {lab.normalRange.min}-{lab.normalRange.max}
-                          </div>
+                          </div> */}
                         </div>
                         <button
                           onClick={() => removeLabEntry(lab.id)}
-                          className="opacity-0 group-hover:opacity-100 text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 text-sm p-1 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-all duration-200"
+                          className="opacity-0 group-hover:opacity-100 text-orange-500 hover:text-orange-700 dark:text-orange-400 dark:hover:text-orange-300 text-sm p-1 hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded transition-all duration-200"
                           title="Remove this lab result"
                         >
                           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2502,7 +2502,7 @@ export default function DashboardPage() {
                 })}
                 
                 {/* More results indicator */}
-                {labData.length > 3 && !showAllLabs && (
+                {/* {labData.length > 3 && !showAllLabs && (
                   <div className="text-center py-2 border border-dashed border-gray-300 dark:border-gray-700 rounded-lg hover:border-cyan-400 dark:hover:border-cyan-500 transition-colors cursor-pointer"
                        onClick={() => setShowAllLabs(true)}>
                     <div className="text-black dark:text-white opacity-60 text-xs">
@@ -2512,7 +2512,7 @@ export default function DashboardPage() {
                       Click to view all
                     </div>
                   </div>
-                )}
+                )} */}
                 
                 {labData.length === 0 && (
                   <div className="text-center py-12 text-black dark:text-white opacity-60">
@@ -2767,7 +2767,7 @@ export default function DashboardPage() {
                                 </button>
                                 <button 
                                   onClick={() => removeFromCart(index)}
-                                  className="text-red-600 hover:text-red-800 dark:hover:text-red-400 transition-colors"
+                                  className="text-orange-600 hover:text-orange-800 dark:hover:text-orange-400 transition-colors"
                                   title="Remove from list"
                                 >
                                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2894,7 +2894,7 @@ export default function DashboardPage() {
                                       className={`text-xs px-2 py-0.5 rounded-full cursor-pointer hover:scale-105 transition-transform ${
                                         (medicineStock[medicine.name]?.status || medicine.stock) === 'In Stock' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
                                         (medicineStock[medicine.name]?.status || medicine.stock) === 'Low Stock' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
-                                        'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                                        'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
                                       }`}
                                       title="Click to update stock status"
                                     >
@@ -3139,7 +3139,7 @@ export default function DashboardPage() {
                             <span className={`text-sm px-3 py-1 rounded-full ${
                               (medicineStock[selectedMedicine.name]?.status || selectedMedicine.stock) === 'In Stock' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
                               (medicineStock[selectedMedicine.name]?.status || selectedMedicine.stock) === 'Low Stock' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
-                              'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                              'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
                             }`}>
                               {medicineStock[selectedMedicine.name]?.status || selectedMedicine.stock}
                               {medicineStock[selectedMedicine.name]?.quantity !== undefined && ` (${medicineStock[selectedMedicine.name].quantity} pills)`}
@@ -3307,7 +3307,7 @@ export default function DashboardPage() {
                               }
                             }}
                             disabled={deletingPrescriptionId === prescription.id}
-                            className="text-black dark:text-white opacity-50 hover:text-red-600 transition-colors p-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="text-black dark:text-white opacity-50 hover:text-orange-600 transition-colors p-1 disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             {deletingPrescriptionId === prescription.id ? (
                               <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -3591,13 +3591,13 @@ export default function DashboardPage() {
                       className={`p-4 rounded-lg border transition-all duration-200 hover:shadow-lg ${
                         isNormal 
                           ? 'border-gray-300 dark:border-gray-700 bg-green-50 dark:bg-green-950/30 hover:bg-green-100 dark:hover:bg-green-950/40' 
-                          : 'border-gray-400 dark:border-gray-600 bg-red-50 dark:bg-red-950/30 hover:bg-red-100 dark:hover:bg-red-950/40'
+                          : 'border-gray-400 dark:border-gray-600 bg-orange-50 dark:bg-orange-950/30 hover:bg-orange-100 dark:hover:bg-orange-950/40'
                       }`}
                     >
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-center gap-2 flex-1">
                           <div className={`w-3 h-3 rounded-full flex-shrink-0 ${
-                            isNormal ? 'bg-green-500' : 'bg-red-500'
+                            isNormal ? 'bg-green-500' : 'bg-orange-500'
                           }`}></div>
                           <div className="font-bold text-base text-black dark:text-white">{lab.name}</div>
                           {isLipid && (
@@ -3632,7 +3632,7 @@ export default function DashboardPage() {
                               }
                             }
                           }}
-                          className="text-black dark:text-white opacity-50 hover:text-red-500 dark:hover:text-red-400 p-1 hover:bg-gray-200 dark:hover:bg-gray-800 rounded transition flex-shrink-0"
+                          className="text-black dark:text-white opacity-50 hover:text-orange-500 dark:hover:text-orange-400 p-1 hover:bg-gray-200 dark:hover:bg-gray-800 rounded transition flex-shrink-0"
                           title="Delete lab result"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -3832,7 +3832,7 @@ export default function DashboardPage() {
                             <td className="p-1">
                               <button
                                 onClick={() => setCurrentMedicines(currentMedicines.filter(m => m.id !== med.id))}
-                                className="text-red-600 hover:text-red-800 font-bold"
+                                className="text-orange-600 hover:text-orange-800 font-bold"
                               >
                                 ×
                               </button>

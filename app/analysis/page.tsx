@@ -20,6 +20,7 @@ import { ReportTimeline } from "@/components/ui/report-timeline";
 import { ReportCategories, ReportTemplate } from "@/components/ui/report-categories";
 import { CollaborativeSharing } from "@/components/ui/collaborative-sharing";
 import BasicModal from "@/components/ui/modal";
+import { SchemesComponent } from "@/components/SchemesComponent";
 import { 
   extractMetricsFromReport, 
   calculateHealthScore, 
@@ -455,6 +456,11 @@ const AnalysisPage = () => {
                 <span className="sm:hidden">Reports</span>
               </HoverButton>
             </a>
+            
+            <SchemesComponent 
+              reportText={reportData} 
+              disabled={!reportData}
+            />
           </div>
         </div>
         
@@ -473,7 +479,7 @@ const AnalysisPage = () => {
                 </div>
                 <button
                   onClick={() => document.getElementById('share-section')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 font-mono text-[10px] rounded-lg border-2 border-black dark:border-white transition-colors whitespace-nowrap"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-black dark:bg-white text-white dark:text-black hover:bg-amber-900 dark:hover:bg-amber-100 font-mono text-[10px] rounded-lg border-2 border-black dark:border-white transition-colors whitespace-nowrap"
                 >
                   <BarChart3 className="h-3 w-3" />
                   REPORTS
@@ -603,7 +609,7 @@ const AnalysisPage = () => {
                       });
                     }
                   }}
-                  className="w-full md:w-auto md:ml-auto px-4 py-2 bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 font-mono text-xs md:text-sm rounded-lg border-2 border-black dark:border-white transition-colors"
+                  className="w-full md:w-auto md:ml-auto px-4 py-2 bg-black dark:bg-white text-white dark:text-black hover:bg-amber-900 dark:hover:bg-amber-100 font-mono text-xs md:text-sm rounded-lg border-2 border-black dark:border-white transition-colors"
                 >
                   {selectedPrescriptionId ? 'SHARE SELECTED REPORT' : 'SHARE A REPORT'}
                 </button>
@@ -682,7 +688,7 @@ const AnalysisPage = () => {
                           className={`group p-4 md:p-5 cursor-pointer transition-all duration-300 border-2 rounded-lg ${
                             selectedPrescriptionId === prescription.id 
                               ? 'bg-slate-900 dark:bg-white text-white dark:text-black border-slate-900 dark:border-white shadow-lg scale-[1.02]' 
-                              : 'border-black dark:border-white hover:bg-slate-50 dark:hover:bg-slate-900 hover:shadow-md hover:scale-[1.01] hover:border-black dark:hover:border-white'
+                              : 'border-black dark:border-white hover:shadow-md hover:scale-[1.01] hover:border-black dark:hover:border-white'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-3">
@@ -793,8 +799,8 @@ const AnalysisPage = () => {
                                 }}
                                 className={`p-2 rounded-lg border-2 transition-all ${
                                   selectedPrescriptionId === prescription.id
-                                    ? 'border-white/20 dark:border-black/20 hover:bg-red-600 hover:text-white dark:hover:bg-red-500 dark:hover:text-white'
-                                    : 'border-slate-200 dark:border-slate-700 hover:bg-red-50 hover:border-red-200 hover:text-red-600 dark:hover:bg-slate-800 dark:hover:border-slate-600 dark:hover:text-red-400'
+                                    ? 'border-white/20 dark:border-black/20 hover:bg-orange-600 hover:text-white dark:hover:bg-orange-500 dark:hover:text-white'
+                                    : 'border-slate-200 dark:border-slate-700 hover:bg-orange-50 hover:border-orange-200 hover:text-orange-600 dark:hover:bg-slate-800 dark:hover:border-slate-600 dark:hover:text-orange-400'
                                 }`}
                                 title="Delete report"
                               >
@@ -829,7 +835,7 @@ const AnalysisPage = () => {
       {/* Collaborative Sharing Modal */}
       {showSharing && reportToShare && (
         <CollaborativeSharing
-          prescription={reportToShare}
+          prescription={reportToShare!}
           onClose={() => {
             setShowSharing(false);
             setReportToShare(null);

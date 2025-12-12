@@ -51,3 +51,6 @@ next-env.d.ts
 /prisma/*.db
 /prisma/*.db-journal
 /prisma/dev.db*
+
+
+TeamHackTag (1).pdf
