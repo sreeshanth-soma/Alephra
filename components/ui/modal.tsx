@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { X } from "lucide-react"
 import { AnimatePresence, motion } from "framer-motion"
 
 interface BasicModalProps {
@@ -10,15 +9,17 @@ interface BasicModalProps {
   onClose: () => void
   title?: string
   children: React.ReactNode
-  size?: "sm" | "md" | "lg" | "xl" | "full"
+  size?: "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full"
 }
 
 const modalSizes = {
   sm: "max-w-sm",
   md: "max-w-lg",
-  lg: "max-w-xl",
-  xl: "max-w-2xl",
-  full: "max-w-4xl",
+  lg: "max-w-2xl",
+  xl: "max-w-3xl",
+  "2xl": "max-w-4xl",
+  "3xl": "max-w-5xl",
+  full: "max-w-6xl",
 }
 
 export default function BasicModal({
@@ -85,7 +86,7 @@ export default function BasicModal({
 
           {/* Modal container */}
           <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto px-4 py-6 sm:p-0"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto px-4 py-6 sm:p-6"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -95,20 +96,20 @@ export default function BasicModal({
               role="dialog"
               aria-modal="true"
               aria-labelledby={title ? "basic-modal-title" : undefined}
-              className={`${modalSizes[size]} relative mx-auto w-full rounded-xl border border-gray-200 dark:border-gray-400 bg-white dark:bg-black p-4 text-gray-900 dark:text-white shadow-xl ring-1 ring-gray-200 dark:ring-gray-700 sm:p-6`}
+              className={`${modalSizes[size]} relative mx-auto w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-950 p-6 text-gray-900 dark:text-white shadow-2xl`}
               initial={{ scale: 0.96, y: 16, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.98, y: 8, opacity: 0, transition: { duration: 0.15 } }}
               transition={{ type: "spring", damping: 24, stiffness: 300 }}
             >
               {/* Header */}
-              <div className="mb-4 flex items-center justify-between gap-2">
-                {title && (
+              {title && (
+                <div className="mb-4 flex items-center justify-between gap-2">
                   <h3 id="basic-modal-title" className="text-xl font-medium leading-6">
                     {title}
                   </h3>
-                )}
-              </div>
+                </div>
+              )}
 
               {/* Content */}
               <div className="relative">{children}</div>

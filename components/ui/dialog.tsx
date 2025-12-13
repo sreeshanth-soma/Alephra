@@ -1,23 +1,7 @@
 "use client";
 
-import { ReactNode, useEffect, HTMLAttributes, forwardRef } from "react";
+import { ReactNode, HTMLAttributes, forwardRef, createContext, useContext } from "react";
 import BasicModal from "@/components/ui/modal";
-
-interface DialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  children: ReactNode;
-}
-
-export function Dialog({ open, onOpenChange, children }: DialogProps) {
-  return (
-    <DialogContext.Provider value={{ open, onOpenChange }}>
-      {children}
-    </DialogContext.Provider>
-  );
-}
-
-import { createContext, useContext } from "react";
 
 interface DialogContextType {
   open: boolean;
@@ -34,6 +18,20 @@ function useDialogContext() {
   return context;
 }
 
+interface DialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  children: ReactNode;
+}
+
+export function Dialog({ open, onOpenChange, children }: DialogProps) {
+  return (
+    <DialogContext.Provider value={{ open, onOpenChange }}>
+      {children}
+    </DialogContext.Provider>
+  );
+}
+
 interface DialogTriggerProps {
   children: ReactNode;
   asChild?: boolean;
@@ -43,7 +41,6 @@ export function DialogTrigger({ children, asChild }: DialogTriggerProps) {
   const { onOpenChange } = useDialogContext();
   
   if (asChild) {
-    // Clone child and add onClick
     return (
       <span onClick={() => onOpenChange(true)} style={{ display: "contents" }}>
         {children}
@@ -69,7 +66,7 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
     if (!open) return null;
     
     return (
-      <BasicModal isOpen={open} onClose={() => onOpenChange(false)} size="lg">
+      <BasicModal isOpen={open} onClose={() => onOpenChange(false)} size="xl">
         <div ref={ref} className={className} {...props}>
           {children}
         </div>
@@ -100,7 +97,7 @@ interface DialogTitleProps extends HTMLAttributes<HTMLHeadingElement> {
 
 export const DialogTitle = forwardRef<HTMLHeadingElement, DialogTitleProps>(
   ({ children, className, ...props }, ref) => (
-    <h2 ref={ref} className={`text-xl font-semibold ${className || ""}`} {...props}>
+    <h2 ref={ref} className={`text-2xl font-semibold text-gray-900 dark:text-white ${className || ""}`} {...props}>
       {children}
     </h2>
   )
@@ -114,7 +111,7 @@ interface DialogDescriptionProps extends HTMLAttributes<HTMLParagraphElement> {
 
 export const DialogDescription = forwardRef<HTMLParagraphElement, DialogDescriptionProps>(
   ({ children, className, ...props }, ref) => (
-    <p ref={ref} className={`text-sm text-muted-foreground ${className || ""}`} {...props}>
+    <p ref={ref} className={`text-base text-gray-600 dark:text-gray-300 ${className || ""}`} {...props}>
       {children}
     </p>
   )

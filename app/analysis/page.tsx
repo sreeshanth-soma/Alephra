@@ -21,6 +21,7 @@ import { ReportCategories, ReportTemplate } from "@/components/ui/report-categor
 import { CollaborativeSharing } from "@/components/ui/collaborative-sharing";
 import BasicModal from "@/components/ui/modal";
 import { SchemesComponent } from "@/components/SchemesComponent";
+import { PredictiveInsightsComponent } from "@/components/PredictiveInsightsComponent";
 import { 
   extractMetricsFromReport, 
   calculateHealthScore, 
@@ -458,6 +459,11 @@ const AnalysisPage = () => {
             </a>
             
             <SchemesComponent 
+              reportText={reportData} 
+              disabled={!reportData}
+            />
+            
+            <PredictiveInsightsComponent 
               reportText={reportData} 
               disabled={!reportData}
             />
