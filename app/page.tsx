@@ -62,7 +62,7 @@ export default function Home() {
             className="text-center"
           >
             <h1 className="text-5xl sm:text-6xl md:text-8xl lg:text-[12rem] xl:text-[14rem] font-extrabold tracking-tight text-gray-900 dark:text-gray-100 mb-6 sm:mb-8">
-              Alephra
+              MedScan
             </h1>
             <motion.p
               initial={{ opacity: 0 }}

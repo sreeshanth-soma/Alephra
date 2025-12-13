@@ -61,7 +61,7 @@ export default function SignInPageContent() {
       {/* Full-width header above card */}
       <div className="pointer-events-none absolute top-40 left-0 right-0 z-20 flex items-center justify-center px-6">
         <WordPullUp
-          words="Welcome to Alephra"
+          words="Welcome to MedScan"
           className="whitespace-nowrap text-6xl md:text-7xl lg:text-8xl leading-none text-neutral-900 dark:text-white tracking-tight"
           wrapperFramerProps={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.12 } } }}
         />
@@ -125,7 +125,7 @@ export default function SignInPageContent() {
                   <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-blue-500/5 via-cyan-500/5 to-transparent pointer-events-none" />
                   <h3 className="font-bold text-gray-900 dark:text-white text-base flex items-center gap-2">
                     <Shield className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                    Why sign in with Alephra?
+                    Why sign in with MedScan?
                   </h3>
                   <div className="space-y-3">
                     <div className="flex items-start space-x-3 group">

@@ -26,7 +26,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "Alephra",
+  title: "MedScan",
   description: "AI-powered medical report analysis and insights",
   manifest: "/manifest.json",
   icons: {

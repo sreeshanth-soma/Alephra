@@ -1594,7 +1594,7 @@ export default function DashboardPage() {
                 </svg>
               </div>
               <div>
-                <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-black dark:text-white"><span className="bg-black dark:bg-white text-white dark:text-black px-2 py-1">Alephra</span> My Health Space</h1>
+                <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-black dark:text-white"><span className="bg-black dark:bg-white text-white dark:text-black px-2 py-1">MedScan</span> My Health Space</h1>
                 <p className="text-base font-mono text-black dark:text-white mt-2 capitalize tracking-wide opacity-70">Overview of vitals, labs, meds, and care timeline</p>
               </div>
             </div>

@@ -148,7 +148,7 @@ const Messages = ({ messages, isLoading, data }: Props) => {
             <span className="w-2 h-2 bg-white dark:bg-black animate-pulse"></span>
             <span className="w-2 h-2 bg-white dark:bg-black animate-pulse [animation-delay:200ms]"></span>
             <span className="w-2 h-2 bg-white dark:bg-black animate-pulse [animation-delay:400ms]"></span>
-            <span className="ml-2">ALEPHRA IS THINKING...</span>
+            <span className="ml-2">MedScan IS THINKING...</span>
           </div>
         </motion.div>
       )}
