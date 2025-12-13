@@ -55,6 +55,12 @@ const Navbar = () => {
       href: '/voice',
       description: 'AI voice assistant',
       gradient: 'from-gray-800 to-black'
+    },
+    {
+      name: '🏥 Hospitals',
+      href: '/hospitals',
+      description: 'Find nearby hospitals',
+      gradient: 'from-orange-600 to-orange-800'
     }
   ];
 
