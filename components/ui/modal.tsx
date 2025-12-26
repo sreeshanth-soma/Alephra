@@ -10,7 +10,7 @@ interface BasicModalProps {
   onClose: () => void
   title?: string
   children: React.ReactNode
-  size?: "sm" | "md" | "lg" | "xl" | "full"
+  size?: "sm" | "md" | "lg" | "xl" | "full" | "upload"
 }
 
 const modalSizes = {
@@ -19,6 +19,7 @@ const modalSizes = {
   lg: "max-w-xl",
   xl: "max-w-2xl",
   full: "max-w-4xl",
+  upload: "max-w-4xl",
 }
 
 export default function BasicModal({
@@ -95,14 +96,14 @@ export default function BasicModal({
               role="dialog"
               aria-modal="true"
               aria-labelledby={title ? "basic-modal-title" : undefined}
-              className={`${modalSizes[size]} relative mx-auto w-full rounded-xl border border-gray-200 dark:border-gray-400 bg-white dark:bg-black p-4 text-gray-900 dark:text-white shadow-xl ring-1 ring-gray-200 dark:ring-gray-700 sm:p-6`}
+              className={`${modalSizes[size]} relative mx-auto w-full rounded-xl border border-gray-200 dark:border-gray-400 bg-white dark:bg-black text-gray-900 dark:text-white shadow-xl ring-1 ring-gray-200 dark:ring-gray-700 flex flex-col ${size === 'upload' ? 'h-[70vh]' : ''}`}
               initial={{ scale: 0.96, y: 16, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.98, y: 8, opacity: 0, transition: { duration: 0.15 } }}
               transition={{ type: "spring", damping: 24, stiffness: 300 }}
             >
               {/* Header */}
-              <div className="mb-4 flex items-center justify-between gap-2">
+              <div className="p-4 sm:p-6 pb-3 flex items-center justify-between gap-2 shrink-0">
                 {title && (
                   <h3 id="basic-modal-title" className="text-xl font-medium leading-6">
                     {title}
@@ -110,8 +111,8 @@ export default function BasicModal({
                 )}
               </div>
 
-              {/* Content */}
-              <div className="relative">{children}</div>
+              {/* Content - Scrollable */}
+              <div className={`relative px-4 sm:px-6 pb-4 sm:pb-6 ${size === 'upload' ? 'flex-1 overflow-y-auto' : ''}`}>{children}</div>
             </motion.div>
           </motion.div>
         </>
