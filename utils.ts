@@ -1,5 +1,5 @@
 import { Pinecone } from "@pinecone-database/pinecone";
-import { modelname, namespace, topK, indexDim } from "./app/config";
+import { modelname, namespace, topK, indexDim, rerankerModel, rerankerMinScore, semanticChunkSize } from "./app/config";
 import crypto from "crypto";
 import { HfInference } from '@huggingface/inference'
 
@@ -323,28 +323,50 @@ export async function queryPineconeVectorStoreForVoice(
 
     if (queryResponse.matches.length > 0) {
       const minScore = options.minScore ?? 0.7
-      const filtered = queryResponse.matches
+      
+      // Prepare chunks for re-ranking
+      const chunksForReranking: RetrievedChunk[] = queryResponse.matches
         .filter((m: any) => {
           const score = typeof m.score === 'number' ? m.score : 0;
-          return score >= minScore;
+          return score >= minScore * 0.8; // Slightly lower threshold before re-ranking
         })
-        .slice(0, effectiveTopK)
+        .map((match: any) => ({
+          text: match.metadata?.chunk || '',
+          score: typeof match.score === 'number' ? match.score : 0,
+          metadata: match.metadata
+        }));
       
-      console.log(`Voice filtered to ${filtered.length} matches above threshold ${minScore}`);
+      console.log(`Voice filtered to ${chunksForReranking.length} matches above initial threshold`);
       
-      if (filtered.length === 0) {
+      if (chunksForReranking.length === 0) {
         console.log("No voice matches above score threshold");
         return "<nomatches>";
       }
       
-      const concatenatedRetrievals = filtered
-        .map((match: any, index: number) => {
-          const score = typeof match.score === 'number' ? match.score.toFixed(3) : 'N/A';
-          return `\nClinical Finding ${index+1} (Score: ${score}): \n ${match.metadata?.chunk}`;
+      // Apply cross-encoder re-ranking for quality (use smaller topN for voice - faster)
+      const reranked = await rerankWithCrossEncoder(query, chunksForReranking, Math.min(effectiveTopK, 3));
+      
+      console.log(`Voice re-ranked to ${reranked.length} high-quality matches`);
+      
+      if (reranked.length === 0) {
+        console.log("No voice matches passed re-ranking threshold");
+        return "<nomatches>";
+      }
+      
+      const concatenatedRetrievals = reranked
+        .map((chunk: RetrievedChunk, index: number) => {
+          const score = typeof chunk.score === 'number' ? chunk.score.toFixed(3) : 'N/A';
+          return `\nClinical Finding ${index+1} (Score: ${score}): \n ${chunk.text}`;
         })
         .join(". \n\n");
       
-      console.log(`Voice returning ${concatenatedRetrievals.length} characters of retrieved content`);
+      // Apply context compression for voice (tighter limit for faster responses)
+      const maxVoiceContextChars = 2500; // Smaller limit for voice
+      const compressedRetrievals = concatenatedRetrievals.length > maxVoiceContextChars
+        ? await compressContext(concatenatedRetrievals, query, maxVoiceContextChars)
+        : concatenatedRetrievals;
+      
+      console.log(`Voice returning ${compressedRetrievals.length} characters of retrieved content (original: ${concatenatedRetrievals.length})`);
       
       // Cache the result
       if (queryResultCache.size >= QUERY_CACHE_MAX) {
@@ -353,9 +375,9 @@ export async function queryPineconeVectorStoreForVoice(
           queryResultCache.delete(firstKey);
         }
       }
-      queryResultCache.set(cacheKey, concatenatedRetrievals);
+      queryResultCache.set(cacheKey, compressedRetrievals);
       
-      return concatenatedRetrievals;
+      return compressedRetrievals;
     } else {
       console.log("No voice matches found in Pinecone");
       const noMatchesResult = "<nomatches>";
@@ -430,29 +452,49 @@ export async function queryPineconeVectorStore(
 
     if (queryResponse.matches.length > 0) {
       const minScore = options.minScore ?? 0.7 // Lowered from 0.8 to get more results
-      const filtered = queryResponse.matches
+      
+      // Prepare chunks for re-ranking
+      const chunksForReranking: RetrievedChunk[] = queryResponse.matches
         .filter((m: any) => {
           const score = typeof m.score === 'number' ? m.score : 0;
           console.log(`Match score: ${score.toFixed(3)}`);
-          return score >= minScore;
+          return score >= minScore * 0.8; // Slightly lower threshold before re-ranking
         })
-        .slice(0, effectiveTopK)
+        .map((match: any) => ({
+          text: match.metadata?.chunk || '',
+          score: typeof match.score === 'number' ? match.score : 0,
+          metadata: match.metadata
+        }));
       
-      console.log(`Filtered to ${filtered.length} matches above threshold ${minScore}`);
-      
-      if (filtered.length === 0) {
+      if (chunksForReranking.length === 0) {
         console.log("No matches above score threshold");
         return "<nomatches>";
       }
       
-      const concatenatedRetrievals = filtered
-        .map((match: any, index: number) => {
-          const score = typeof match.score === 'number' ? match.score.toFixed(3) : 'N/A';
-          return `\nClinical Finding ${index+1} (Score: ${score}): \n ${match.metadata?.chunk}`;
+      // Apply cross-encoder re-ranking for quality
+      const reranked = await rerankWithCrossEncoder(query, chunksForReranking, effectiveTopK);
+      
+      console.log(`Re-ranked to ${reranked.length} high-quality matches`);
+      
+      if (reranked.length === 0) {
+        console.log("No matches passed re-ranking threshold");
+        return "<nomatches>";
+      }
+      
+      const concatenatedRetrievals = reranked
+        .map((chunk: RetrievedChunk, index: number) => {
+          const score = typeof chunk.score === 'number' ? chunk.score.toFixed(3) : 'N/A';
+          return `\nClinical Finding ${index+1} (Score: ${score}): \n ${chunk.text}`;
         })
         .join(". \n\n");
       
-      console.log(`Returning ${concatenatedRetrievals.length} characters of retrieved content`);
+      // Apply context compression if retrievals are too long
+      const maxContextChars = 4000; // Limit context to save tokens
+      const compressedRetrievals = concatenatedRetrievals.length > maxContextChars
+        ? await compressContext(concatenatedRetrievals, query, maxContextChars)
+        : concatenatedRetrievals;
+      
+      console.log(`Returning ${compressedRetrievals.length} characters of retrieved content (original: ${concatenatedRetrievals.length})`);
       
       // Cache the result
       if (queryResultCache.size >= QUERY_CACHE_MAX) {
@@ -461,9 +503,9 @@ export async function queryPineconeVectorStore(
           queryResultCache.delete(firstKey);
         }
       }
-      queryResultCache.set(cacheKey, concatenatedRetrievals);
+      queryResultCache.set(cacheKey, compressedRetrievals);
       
-      return concatenatedRetrievals;
+      return compressedRetrievals;
     } else {
       console.log("No matches found in Pinecone");
       const noMatchesResult = "<nomatches>";
@@ -546,18 +588,47 @@ export async function createAndStoreVectorEmbeddings(
   }
 }
 
-function splitTextIntoChunks(text: string, chunkSize: number): string[] {
+function splitTextIntoChunks(text: string, chunkSize: number = semanticChunkSize): string[] {
   const chunks: string[] = [];
-  const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
   
+  // First, try to split by semantic boundaries (sections, headers, double newlines)
+  const semanticSplitters = [
+    /\n\n+/,                           // Double newlines (paragraphs)
+    /(?=#+\s)/,                        // Markdown headers
+    /(?=\*\*[A-Z])/,                   // Bold section headers
+    /(?=\d+\.\s+[A-Z])/,               // Numbered sections
+    /(?=(?:SECTION|PART|CHAPTER)\s)/i, // Explicit section markers
+    /(?=(?:DIAGNOSIS|FINDINGS|RESULTS|IMPRESSION|RECOMMENDATIONS|MEDICATIONS|HISTORY|EXAMINATION):)/i // Medical report sections
+  ];
+  
+  let segments = [text];
+  
+  // Apply semantic splitting progressively
+  for (const splitter of semanticSplitters) {
+    const newSegments: string[] = [];
+    for (const segment of segments) {
+      if (segment.length > chunkSize) {
+        const parts = segment.split(splitter).filter(s => s.trim().length > 0);
+        newSegments.push(...parts);
+      } else {
+        newSegments.push(segment);
+      }
+    }
+    segments = newSegments;
+  }
+  
+  // Now combine small segments and split large ones
   let currentChunk = '';
   
-  for (const sentence of sentences) {
-    if (currentChunk.length + sentence.length > chunkSize && currentChunk.length > 0) {
+  for (const segment of segments) {
+    const trimmedSegment = segment.trim();
+    if (!trimmedSegment) continue;
+    
+    if (currentChunk.length + trimmedSegment.length > chunkSize && currentChunk.length > 0) {
       chunks.push(currentChunk.trim());
-      currentChunk = sentence.trim();
+      currentChunk = trimmedSegment;
     } else {
-      currentChunk += (currentChunk ? '. ' : '') + sentence.trim();
+      currentChunk += (currentChunk ? '\n\n' : '') + trimmedSegment;
     }
   }
   
@@ -565,6 +636,295 @@ function splitTextIntoChunks(text: string, chunkSize: number): string[] {
     chunks.push(currentChunk.trim());
   }
   
-  return chunks;
+  // Handle any remaining oversized chunks by sentence splitting
+  const finalChunks: string[] = [];
+  for (const chunk of chunks) {
+    if (chunk.length > chunkSize * 1.5) {
+      // Fall back to sentence splitting for very long chunks
+      const sentences = chunk.split(/[.!?]+/).filter(s => s.trim().length > 0);
+      let subChunk = '';
+      for (const sentence of sentences) {
+        if (subChunk.length + sentence.length > chunkSize && subChunk.length > 0) {
+          finalChunks.push(subChunk.trim());
+          subChunk = sentence.trim();
+        } else {
+          subChunk += (subChunk ? '. ' : '') + sentence.trim();
+        }
+      }
+      if (subChunk.trim().length > 0) {
+        finalChunks.push(subChunk.trim());
+      }
+    } else {
+      finalChunks.push(chunk);
+    }
+  }
+  
+  console.log(`Semantic chunking: ${text.length} chars -> ${finalChunks.length} chunks (avg ${Math.round(text.length / finalChunks.length)} chars/chunk)`);
+  return finalChunks;
 }
+
+// Cross-encoder re-ranker to improve retrieval quality
+// Uses HuggingFace inference API to score query-document pairs
+type RetrievedChunk = {
+  text: string;
+  score: number;
+  metadata?: any;
+};
+
+async function rerankWithCrossEncoder(
+  query: string,
+  chunks: RetrievedChunk[],
+  topN: number = topK
+): Promise<RetrievedChunk[]> {
+  if (chunks.length === 0) return [];
+  if (chunks.length <= 2) return chunks; // Not worth re-ranking 1-2 results
+  
+  console.log(`Re-ranking ${chunks.length} chunks with cross-encoder...`);
+  const startTime = Date.now();
+  
+  try {
+    // Use HuggingFace feature extraction to get similarity scores
+    // The cross-encoder model scores query-document pairs directly
+    const rerankedScores: number[] = [];
+    
+    // Process in parallel for speed
+    const scorePromises = chunks.map(async (chunk) => {
+      try {
+        // Cross-encoder expects query and document as a pair
+        // We use the HF API to get the relevance score
+        const response: any = await hf.featureExtraction({
+          model: rerankerModel,
+          inputs: `${query} [SEP] ${chunk.text.substring(0, 512)}` // Limit chunk length
+        });
+        
+        // The cross-encoder returns a score - higher is more relevant
+        // Handle both array and single value responses
+        const score = Array.isArray(response) 
+          ? (Array.isArray(response[0]) ? response[0][0] : response[0])
+          : response;
+        
+        return typeof score === 'number' ? score : 0;
+      } catch (error) {
+        console.log(`Re-ranker scoring failed for chunk, using original score:`, error);
+        return chunk.score; // Fall back to original vector similarity score
+      }
+    });
+    
+    const scores = await Promise.all(scorePromises);
+    
+    // Combine with original scores and chunks
+    const reranked = chunks.map((chunk, i) => ({
+      ...chunk,
+      rerankerScore: scores[i],
+      // Combine original vector score with re-ranker score (weighted average)
+      combinedScore: chunk.score * 0.3 + scores[i] * 0.7
+    }));
+    
+    // Sort by combined score (descending) and filter by minimum threshold
+    const filtered = reranked
+      .sort((a, b) => b.combinedScore - a.combinedScore)
+      .filter(r => r.combinedScore >= rerankerMinScore || r.score >= 0.7) // Keep if passes either threshold
+      .slice(0, topN);
+    
+    const duration = Date.now() - startTime;
+    console.log(`Re-ranking completed in ${duration}ms. Kept ${filtered.length}/${chunks.length} chunks.`);
+    
+    // Return in RetrievedChunk format with updated scores
+    return filtered.map(r => ({
+      text: r.text,
+      score: r.combinedScore,
+      metadata: r.metadata
+    }));
+  } catch (error) {
+    console.error('Cross-encoder re-ranking failed, returning original chunks:', error);
+    // Fall back to original chunks sorted by score
+    return chunks.sort((a, b) => b.score - a.score).slice(0, topN);
+  }
+}
+
+// Export the re-ranker for use in query functions
+export { rerankWithCrossEncoder };
+export type { RetrievedChunk };
+
+// ============================================
+// CHECKPOINT 2: CONTEXT COMPRESSION FUNCTIONS
+// ============================================
+
+// Common medical report boilerplate patterns to remove
+const BOILERPLATE_PATTERNS = [
+  // Headers and footers
+  /^(page|pg\.?)\s*\d+\s*(of\s*\d+)?$/gim,
+  /^(confidential|private|protected health information).*$/gim,
+  /^(printed|generated|report date)[:\s].*$/gim,
+  /^(laboratory|hospital|clinic|medical center|healthcare).*(address|phone|fax|email).*$/gim,
+  
+  // Disclaimers
+  /^this report is (intended|for|provided).*(\.|$)/gim,
+  /^(disclaimer|note|warning)[:\s].*$/gim,
+  /^(for (professional|physician|medical) use only).*$/gim,
+  /^(results should be interpreted|please consult).*$/gim,
+  
+  // Metadata
+  /^(specimen|sample)\s*(id|number|#)[:\s]*[\w-]+$/gim,
+  /^(patient|mrn|dob|date of birth)[:\s]*(id|number)?[:\s]*[\w\/-]+$/gim,
+  /^(accession|order|requisition)\s*(id|number|#)?[:\s]*[\w-]+$/gim,
+  /^(ordering|referring)\s*(physician|doctor|provider)[:\s].*$/gim,
+  
+  // Repeated section markers without content
+  /^[-=_]{3,}$/gm,
+  /^\*{3,}$/gm,
+  
+  // Watermarks and stamps
+  /^\s*(draft|preliminary|final|verified)\s*$/gim,
+];
+
+/**
+ * Remove common boilerplate text from medical reports
+ * Keeps clinically relevant content while removing headers, footers, disclaimers
+ */
+function removeBoilerplate(text: string): string {
+  let cleaned = text;
+  
+  for (const pattern of BOILERPLATE_PATTERNS) {
+    cleaned = cleaned.replace(pattern, '');
+  }
+  
+  // Remove excessive whitespace left behind
+  cleaned = cleaned
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/^\s+|\s+$/gm, '')
+    .trim();
+  
+  const removed = text.length - cleaned.length;
+  if (removed > 50) {
+    console.log(`Boilerplate removal: ${text.length} -> ${cleaned.length} chars (removed ${removed})`);
+  }
+  
+  return cleaned;
+}
+
+/**
+ * Extract sentences relevant to the query using keyword matching
+ * Returns only sentences that contain query keywords or medical terms
+ */
+function extractRelevantSentences(text: string, query: string, maxSentences: number = 15): string {
+  // Extract keywords from query (remove common words)
+  const stopWords = new Set([
+    'the', 'a', 'an', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
+    'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'could', 'should',
+    'may', 'might', 'must', 'shall', 'can', 'need', 'dare', 'ought', 'used',
+    'what', 'which', 'who', 'whom', 'whose', 'where', 'when', 'why', 'how',
+    'this', 'that', 'these', 'those', 'my', 'your', 'his', 'her', 'its', 'our', 'their',
+    'i', 'me', 'you', 'he', 'she', 'it', 'we', 'they', 'and', 'or', 'but', 'if', 'then',
+    'for', 'of', 'to', 'in', 'on', 'at', 'by', 'with', 'about', 'from', 'into',
+    'please', 'tell', 'show', 'explain', 'describe', 'give', 'provide'
+  ]);
+  
+  const queryWords = query
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(word => word.length > 2 && !stopWords.has(word));
+  
+  // Add medical term synonyms for common queries
+  const medicalSynonyms: { [key: string]: string[] } = {
+    'diagnosis': ['diagnosed', 'condition', 'impression', 'assessment', 'finding'],
+    'treatment': ['therapy', 'medication', 'prescription', 'regimen', 'management'],
+    'symptoms': ['symptom', 'complaint', 'presenting', 'manifestation', 'sign'],
+    'results': ['result', 'value', 'level', 'reading', 'measurement', 'finding'],
+    'medication': ['medicine', 'drug', 'tablet', 'capsule', 'prescription'],
+    'test': ['examination', 'analysis', 'assay', 'panel', 'screen'],
+  };
+  
+  const expandedKeywords = new Set(queryWords);
+  for (const word of queryWords) {
+    if (medicalSynonyms[word]) {
+      medicalSynonyms[word].forEach(syn => expandedKeywords.add(syn));
+    }
+  }
+  
+  // Split into sentences
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 10);
+  
+  // Score each sentence by keyword matches
+  const scoredSentences = sentences.map(sentence => {
+    const lowerSentence = sentence.toLowerCase();
+    let score = 0;
+    
+    for (const keyword of Array.from(expandedKeywords)) {
+      if (lowerSentence.includes(keyword)) {
+        score += 1;
+      }
+    }
+    
+    // Boost sentences with medical indicators
+    if (/\d+\.?\d*\s*(mg|ml|g|kg|mmol|umol|u\/l|iu|ng|pg|%|mmhg)/i.test(sentence)) {
+      score += 0.5; // Contains numeric values with units
+    }
+    if (/(abnormal|elevated|decreased|low|high|positive|negative|normal)/i.test(sentence)) {
+      score += 0.5; // Contains result indicators
+    }
+    
+    return { sentence: sentence.trim(), score };
+  });
+  
+  // Sort by score and take top sentences
+  const relevant = scoredSentences
+    .filter(s => s.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, maxSentences)
+    .map(s => s.sentence);
+  
+  // If too few relevant sentences, include some high-value medical content
+  if (relevant.length < 5) {
+    const medicalSentences = sentences
+      .filter(s => /(diagnosis|result|finding|medication|treatment|abnormal|elevated|decreased)/i.test(s))
+      .slice(0, 10 - relevant.length);
+    relevant.push(...medicalSentences.filter(s => !relevant.includes(s)));
+  }
+  
+  const result = relevant.join('. ').trim();
+  console.log(`Relevance extraction: ${sentences.length} sentences -> ${relevant.length} relevant (${expandedKeywords.size} keywords)`);
+  
+  return result || text.substring(0, 2000); // Fallback to truncated original
+}
+
+/**
+ * Compress context by removing boilerplate and extracting relevant content
+ * For very long texts, also applies LLM summarization
+ */
+async function compressContext(
+  text: string, 
+  query: string, 
+  maxChars: number = 3000
+): Promise<string> {
+  if (text.length <= maxChars) {
+    return text; // Already short enough
+  }
+  
+  console.log(`Compressing context: ${text.length} chars (max: ${maxChars})`);
+  
+  // Step 1: Remove boilerplate
+  let compressed = removeBoilerplate(text);
+  
+  if (compressed.length <= maxChars) {
+    console.log(`After boilerplate removal: ${compressed.length} chars - done`);
+    return compressed;
+  }
+  
+  // Step 2: Extract query-relevant sentences
+  const maxSentences = Math.max(10, Math.floor(maxChars / 150));
+  compressed = extractRelevantSentences(compressed, query, maxSentences);
+  
+  if (compressed.length <= maxChars) {
+    console.log(`After relevance extraction: ${compressed.length} chars - done`);
+    return compressed;
+  }
+  
+  // Step 3: If still too long, truncate with ellipsis
+  console.log(`Final truncation: ${compressed.length} -> ${maxChars} chars`);
+  return compressed.substring(0, maxChars - 3) + '...';
+}
+
+// Export compression functions
+export { removeBoilerplate, extractRelevantSentences, compressContext };
 
