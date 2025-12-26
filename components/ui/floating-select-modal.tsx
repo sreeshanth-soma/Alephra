@@ -114,40 +114,40 @@ export function FloatingSelectModal({
             <motion.div
               ref={modalRef}
               className={cn(
-                "relative w-full max-w-xl bg-white dark:bg-black border-2 border-black dark:border-white rounded-xl shadow-[8px_8px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[8px_8px_0px_0px_rgba(255,255,255,0.2)] pointer-events-auto",
+                "relative w-full max-w-xl bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg pointer-events-auto",
                 className
               )}
-              initial={{ scale: 0.9, y: 20, opacity: 0 }}
+              initial={{ scale: 0.95, y: 20, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
-              exit={{ scale: 0.9, y: 20, opacity: 0 }}
+              exit={{ scale: 0.95, y: 20, opacity: 0 }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
             >
               {/* Header */}
-              <div className="flex items-center justify-between p-6 border-b-2 border-black dark:border-white">
-                <h3 className="text-xl font-bold text-black dark:text-white">
+              <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
+                <h3 className="text-2xl font-semibold text-gray-900 dark:text-white">
                   {title}
                 </h3>
                 <button
                   onClick={onClose}
-                  className="p-2 rounded-lg border-2 border-black dark:border-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black dark:focus:ring-white"
+                  className="p-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-emerald-500 dark:hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
                   aria-label="Close modal"
                 >
-                  <X className="w-5 h-5 text-black dark:text-white" strokeWidth={2.5} />
+                  <X className="w-5 h-5 text-gray-600 dark:text-gray-300" strokeWidth={2} />
                 </button>
               </div>
 
               {/* Search Input */}
               {searchable && options.length > 5 && (
-                <div className="p-4 border-b border-gray-200 dark:border-gray-800">
+                <div className="p-4 border-b border-gray-200 dark:border-gray-700">
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-emerald-600 dark:text-emerald-500" />
                     <input
                       ref={searchInputRef}
                       type="text"
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       placeholder="Search options..."
-                      className="w-full pl-10 pr-4 py-4 text-base rounded-lg border-2 border-black dark:border-white bg-white dark:bg-black text-black dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black dark:focus:ring-white transition-all"
+                      className="w-full pl-10 pr-4 py-3 text-base rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
                       aria-label="Search options"
                     />
                   </div>
@@ -163,10 +163,10 @@ export function FloatingSelectModal({
                       type="button"
                       onClick={() => handleSelect(option.value)}
                       className={cn(
-                        "w-full px-6 py-5 flex items-center justify-between gap-3 transition-all duration-200 border-b-2 border-black dark:border-white last:border-b-0 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black dark:focus:ring-white",
+                        "w-full px-6 py-4 flex items-center justify-between gap-3 transition-all duration-200 border-b border-gray-100 dark:border-gray-800 last:border-b-0 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-emerald-500",
                         option.value === value 
-                          ? "bg-black dark:bg-white text-white dark:text-black" 
-                          : "hover:bg-gray-100 dark:hover:bg-gray-900 text-black dark:text-white"
+                          ? "bg-emerald-50 dark:bg-emerald-900/20 text-gray-900 dark:text-gray-100 border-emerald-200 dark:border-emerald-800" 
+                          : "hover:bg-gray-50 dark:hover:bg-gray-900/50 text-gray-900 dark:text-gray-100"
                       )}
                       aria-label={`Select ${option.label}`}
                       aria-pressed={option.value === value}
@@ -188,10 +188,10 @@ export function FloatingSelectModal({
                         )}
                         <div className="flex flex-col flex-1">
                           <span className={cn(
-                            "text-base font-semibold",
+                            "text-base font-medium",
                             option.value === value 
-                              ? "text-white dark:text-black" 
-                              : "text-black dark:text-white"
+                              ? "text-emerald-700 dark:text-emerald-400" 
+                              : "text-gray-900 dark:text-gray-100"
                           )}>
                             {option.label}
                           </span>
@@ -199,8 +199,8 @@ export function FloatingSelectModal({
                             <span className={cn(
                               "text-sm mt-1",
                               option.value === value 
-                                ? "text-white/80 dark:text-black/80" 
-                                : "text-gray-600 dark:text-gray-400"
+                                ? "text-emerald-600 dark:text-emerald-500" 
+                                : "text-gray-500 dark:text-gray-400"
                             )}>
                               {option.description}
                             </span>
@@ -208,7 +208,7 @@ export function FloatingSelectModal({
                         </div>
                       </div>
                       {option.value === value && (
-                        <Check className="w-5 h-5 text-white dark:text-black flex-shrink-0" strokeWidth={2.5} />
+                        <Check className="w-5 h-5 text-emerald-600 dark:text-emerald-500 flex-shrink-0" strokeWidth={2} />
                       )}
                     </motion.button>
                   ))
@@ -222,7 +222,7 @@ export function FloatingSelectModal({
               </div>
 
               {/* Footer */}
-              <div className="p-4 border-t border-gray-200 dark:border-gray-800">
+              <div className="p-4 border-t border-gray-200 dark:border-gray-700">
                 <div className="text-sm text-gray-500 dark:text-gray-400 text-center">
                   {filteredOptions.length} of {options.length} options
                 </div>

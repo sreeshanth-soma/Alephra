@@ -111,10 +111,10 @@ export const SignInPromptModal: React.FC<SignInPromptModalProps> = ({ isOpen, on
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: feature.delay }}
-                        className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 dark:bg-zinc-800/50 border border-gray-200 dark:border-gray-700"
+                        className="flex items-center gap-3 p-3 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800"
                       >
-                        <div className="flex-shrink-0 w-10 h-10 rounded-full bg-black dark:bg-white flex items-center justify-center">
-                          <feature.icon className="w-5 h-5 text-white dark:text-black" />
+                        <div className="flex-shrink-0 w-10 h-10 rounded-full bg-emerald-600 dark:bg-emerald-500 flex items-center justify-center">
+                          <feature.icon className="w-5 h-5 text-white" />
                         </div>
                         <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
                           {feature.text}
@@ -132,10 +132,10 @@ export const SignInPromptModal: React.FC<SignInPromptModalProps> = ({ isOpen, on
                   >
                     <Button
                       onClick={handleSignIn}
-                      className="w-full h-12 text-base font-semibold bg-black hover:bg-zinc-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-black shadow-lg hover:shadow-xl transition-all duration-200 relative overflow-hidden group"
+                      className="w-full h-12 text-base font-semibold bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white shadow-lg hover:shadow-xl transition-all duration-200 relative overflow-hidden group"
                     >
                       <motion.div
-                        className="absolute inset-0 bg-gradient-to-r from-pink-500/10 to-pink-600/10 opacity-0 group-hover:opacity-100"
+                        className="absolute inset-0 bg-gradient-to-r from-white/10 to-white/20 opacity-0 group-hover:opacity-100"
                         animate={{
                           x: ['-100%', '100%'],
                         }}

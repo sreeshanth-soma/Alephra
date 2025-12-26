@@ -194,10 +194,10 @@ export function VoiceChatInteractive({
     return "Tap to speak";
   };
   const getStatusColor = () => {
-    if (actualIsListening) return "text-blue-400";
-    if (actualIsProcessing) return "text-yellow-400";
-    if (actualIsSpeaking) return "text-green-400";
-    return "text-muted-foreground";
+    if (actualIsListening) return "text-emerald-400";
+    if (actualIsProcessing) return "text-amber-400";
+    if (actualIsSpeaking) return "text-emerald-500";
+    return "text-gray-500 dark:text-gray-400";
   };
   return (
     <div className={cn("relative w-full h-full overflow-hidden", className)}>
@@ -241,16 +241,16 @@ export function VoiceChatInteractive({
           <motion.button
             onClick={handleToggleListening}
             className={cn(
-              "relative w-40 h-40 rounded-full flex items-center justify-center transition-all duration-300",
-              "bg-white/95 backdrop-blur-sm border-2 shadow-lg",
-              actualIsListening ? "border-blue-500 shadow-blue-500/25" :
-              actualIsProcessing ? "border-yellow-500 shadow-yellow-500/25" :
-              actualIsSpeaking ? "border-green-500 shadow-green-500/25" :
-              "border-gray-600 hover:border-primary/50"
+              "relative w-32 h-32 rounded-full flex items-center justify-center transition-all duration-300",
+              "bg-white/95 dark:bg-gray-950/95 backdrop-blur-sm border shadow-lg",
+              actualIsListening ? "border-emerald-500 shadow-emerald-500/25" :
+              actualIsProcessing ? "border-amber-500 shadow-amber-500/25" :
+              actualIsSpeaking ? "border-emerald-600 shadow-emerald-600/25" :
+              "border-gray-300 dark:border-gray-600 hover:border-emerald-400"
             )}
             animate={{
               boxShadow: actualIsListening 
-                ? ["0 0 0 0 rgba(59, 130, 246, 0.4)", "0 0 0 20px rgba(59, 130, 246, 0)"]
+                ? ["0 0 0 0 rgba(16, 185, 129, 0.4)", "0 0 0 20px rgba(16, 185, 129, 0)"]
                 : undefined
             }}
             transition={{
@@ -266,7 +266,7 @@ export function VoiceChatInteractive({
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.8 }}
                 >
-                  <Loader2 className="w-16 h-16 text-yellow-500 animate-spin" />
+                  <Loader2 className="w-12 h-12 text-amber-500 dark:text-amber-400 animate-spin" />
                 </motion.div>
               ) : actualIsSpeaking ? (
                 <motion.div
@@ -275,7 +275,7 @@ export function VoiceChatInteractive({
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.8 }}
                 >
-                  <Volume2 className="w-16 h-16 text-green-500" />
+                  <Volume2 className="w-12 h-12 text-emerald-600 dark:text-emerald-500" />
                 </motion.div>
               ) : actualIsListening ? (
                 <motion.div
@@ -284,7 +284,7 @@ export function VoiceChatInteractive({
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.8 }}
                 >
-                  <Mic className="w-16 h-16 text-blue-500" />
+                  <Mic className="w-12 h-12 text-emerald-500" />
                 </motion.div>
               ) : (
                 <motion.div
@@ -293,7 +293,7 @@ export function VoiceChatInteractive({
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.8 }}
                 >
-                  <Mic className="w-16 h-16 text-gray-600" />
+                  <Mic className="w-12 h-12 text-gray-500 dark:text-gray-400" />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -320,7 +320,7 @@ export function VoiceChatInteractive({
             {actualIsListening && (
               <>
                 <motion.div
-                  className="absolute inset-0 rounded-full border-2 border-blue-500/30"
+                  className="absolute inset-0 rounded-full border-2 border-emerald-500/30"
                   initial={{ scale: 1, opacity: 0.6 }}
                   animate={{ scale: 1.5, opacity: 0 }}
                   transition={{
@@ -330,7 +330,7 @@ export function VoiceChatInteractive({
                   }}
                 />
                 <motion.div
-                  className="absolute inset-0 rounded-full border-2 border-blue-500/20"
+                  className="absolute inset-0 rounded-full border-2 border-emerald-500/20"
                   initial={{ scale: 1, opacity: 0.4 }}
                   animate={{ scale: 2, opacity: 0 }}
                   transition={{
@@ -348,7 +348,7 @@ export function VoiceChatInteractive({
         {!actualIsListening && !actualIsProcessing && !actualIsSpeaking && (
           <motion.p
             key="idle-status-text"
-            className="absolute left-full ml-4 top-1/2 transform -translate-y-1/2 text-base font-semibold px-4 py-2 rounded-full whitespace-nowrap bg-blue-600 text-white shadow-md"
+            className="absolute left-full ml-4 top-1/2 transform -translate-y-1/2 text-base font-medium px-4 py-2 rounded-full whitespace-nowrap bg-emerald-600 dark:bg-emerald-500 text-white shadow-md"
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -10 }}
@@ -386,10 +386,10 @@ export function VoiceChatInteractive({
             key={index}
             className={cn(
               "w-1 rounded-full transition-colors duration-300",
-              actualIsListening ? "bg-blue-500" :
-              actualIsProcessing ? "bg-yellow-500" :
-              actualIsSpeaking ? "bg-green-500" :
-              "bg-gray-400"
+              actualIsListening ? "bg-emerald-500" :
+              actualIsProcessing ? "bg-amber-500" :
+              actualIsSpeaking ? "bg-emerald-600" :
+              "bg-gray-400 dark:bg-gray-600"
             )}
             animate={{
               height: `${Math.max(4, height * 0.6)}px`,
@@ -404,8 +404,7 @@ export function VoiceChatInteractive({
       </div>
       {/* AI indicator - positioned at bottom right */}
       <motion.div
-        className="absolute bottom-4 right-4 flex items-center space-x-2 text-xs text-white bg-black px-3 py-2 rounded-lg shadow-lg border border-gray-700"
-        style={{ backgroundColor: 'rgba(0, 0, 0, 1)' }}
+        className="absolute bottom-4 right-4 flex items-center space-x-2 text-xs text-white bg-gray-900 dark:bg-black px-3 py-2 rounded-lg shadow-lg border border-gray-700 dark:border-gray-600"
         animate={{ opacity: [0.9, 1, 0.9] }}
         transition={{
           duration: 3,
@@ -413,7 +412,7 @@ export function VoiceChatInteractive({
           ease: "easeInOut"
         }}
       >
-        <Sparkles className="w-3 h-3 text-yellow-400" />
+        <Sparkles className="w-3 h-3 text-emerald-400" />
         <span className="font-medium">AI Voice Assistant</span>
       </motion.div>
     </div>
