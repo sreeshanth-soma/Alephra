@@ -96,23 +96,29 @@ export default function BasicModal({
               role="dialog"
               aria-modal="true"
               aria-labelledby={title ? "basic-modal-title" : undefined}
-              className={`${modalSizes[size]} relative mx-auto w-full rounded-xl border border-gray-200 dark:border-gray-400 bg-white dark:bg-black text-gray-900 dark:text-white shadow-xl ring-1 ring-gray-200 dark:ring-gray-700 flex flex-col ${size === 'upload' ? 'h-[70vh]' : ''}`}
+              className={`${modalSizes[size]} relative mx-auto w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white shadow-xl flex flex-col ${size === 'upload' ? 'h-[80vh]' : ''}`}
               initial={{ scale: 0.96, y: 16, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.98, y: 8, opacity: 0, transition: { duration: 0.15 } }}
               transition={{ type: "spring", damping: 24, stiffness: 300 }}
             >
               {/* Header */}
-              <div className="p-4 sm:p-6 pb-3 flex items-center justify-between gap-2 shrink-0">
-                {title && (
-                  <h3 id="basic-modal-title" className="text-xl font-medium leading-6">
+              {title && (
+                <div className="p-6 pb-0 flex items-center justify-between gap-2 shrink-0">
+                  <h3 id="basic-modal-title" className="text-xl font-semibold leading-6">
                     {title}
                   </h3>
-                )}
-              </div>
+                  <button
+                    onClick={onClose}
+                    className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+              )}
 
               {/* Content - Scrollable */}
-              <div className={`relative px-4 sm:px-6 pb-4 sm:pb-6 ${size === 'upload' ? 'flex-1 overflow-y-auto' : ''}`}>{children}</div>
+              <div className={`relative px-6 pb-6 ${title ? 'pt-4' : 'pt-6'} ${size === 'upload' ? 'flex-1 overflow-y-auto' : ''}`}>{children}</div>
             </motion.div>
           </motion.div>
         </>

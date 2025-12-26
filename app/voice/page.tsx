@@ -1126,23 +1126,23 @@ export default function VoiceAgentPage() {
 
   return (
     <>
-    <div className="fixed inset-0 bg-white dark:bg-gray-950 pt-14 pb-16 md:pb-4">
-      <div className="w-full h-full flex flex-col px-3 md:px-6 py-4 md:py-6 gap-3 md:gap-4 overflow-hidden">
+    <div className="fixed inset-0 bg-white dark:bg-gray-950 pt-14 pb-20 md:pb-4">
+      <div className="w-full h-full flex flex-col px-4 md:px-6 py-3 md:py-6 gap-2 md:gap-4 overflow-hidden">
         {/* Premium Header Section - Nivaran Style */}
         <div className="flex-shrink-0 text-center mb-2">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-3 tracking-tight leading-tight">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-2 md:mb-3 tracking-tight leading-tight">
             Your Voice Medical
             <span className="block text-emerald-600 dark:text-emerald-500 mt-1">Assistant</span>
           </h1>
-          <p className="text-sm sm:text-base md:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-xs sm:text-sm md:text-base lg:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
             Talk naturally about your health. Get instant insights in your language.
           </p>
         </div>
 
         {/* Language / Voice Controls - Clean Design */}
         <Card className="flex-shrink-0 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 shadow-sm">
-          <CardContent className="p-3 md:p-4">
-            <div className="flex flex-col gap-3 md:gap-4">
+          <CardContent className="p-2 md:p-4">
+            <div className="flex flex-col gap-2 md:gap-4">
               {/* Report Selector Row */}
               {availableReports.length > 0 && (
                 <div className="pb-3 md:pb-4 border-b border-gray-100 dark:border-gray-800">

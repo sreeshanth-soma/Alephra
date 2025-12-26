@@ -453,7 +453,7 @@ const HealthMetricsChart: React.FC<HealthMetricsChartProps> = ({ vitalsData }) =
                   ? '🔄 Click to return to your real data' 
                   : '⚡ Preview with sample health data'}
               </div>
-              <div className="text-xs text-black dark:text-white opacity-40 dark:text-black dark:text-white opacity-50">
+              <div className="text-xs text-gray-600 dark:text-gray-400">
                 {isDemoMode 
                   ? 'Your real data is safely preserved' 
                   : 'Your real data will be preserved'}
@@ -1548,31 +1548,10 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-black relative overflow-hidden pt-16">
-      {/* Noise Background */}
-      <div className="absolute inset-0 z-0">
-        <Noise
-          patternSize={75}
-          patternScaleX={1}
-          patternScaleY={1}
-          patternRefreshInterval={2}
-          patternAlpha={35}
-          className="w-full h-full"
-        />
-      </div>
-      
-      {/* Subtle grid background */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.08] dark:opacity-[0.15] z-5 text-black dark:text-white opacity-50 dark:text-black dark:text-white opacity-70"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",
-          backgroundSize: "24px 24px",
-        }}
-      />
-      {/* Ambient gradient glows */}
-      <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-cyan-500/20 blur-3xl z-5" />
-      <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-emerald-500/20 blur-3xl z-5" />
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-emerald-50/30 dark:from-gray-950 dark:via-black dark:to-emerald-950/20 relative overflow-hidden pt-16">
+      {/* Subtle ambient gradient glows */}
+      <div className="pointer-events-none absolute top-0 left-1/4 h-96 w-96 rounded-full bg-emerald-500/5 dark:bg-emerald-500/10 blur-3xl z-0" />
+      <div className="pointer-events-none absolute bottom-1/4 right-1/4 h-96 w-96 rounded-full bg-teal-500/5 dark:bg-teal-500/10 blur-3xl z-0" />
       <div className="w-full px-6 py-10 relative z-10">
         <div className="mb-8">
           <div className="flex items-center justify-between">
@@ -1594,8 +1573,12 @@ export default function DashboardPage() {
                 </svg>
               </div>
               <div>
-                <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-black dark:text-white"><span className="bg-black dark:bg-white text-white dark:text-black px-2 py-1">Alephra</span> My Health Space</h1>
-                <p className="text-base font-mono text-black dark:text-white mt-2 capitalize tracking-wide opacity-70">Overview of vitals, labs, meds, and care timeline</p>
+                <div className="flex items-baseline gap-3 mb-2">
+                  <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">Alephra</h1>
+                  <span className="text-lg md:text-xl text-gray-400 dark:text-gray-500">.</span>
+                  <h2 className="text-xl md:text-2xl font-semibold text-emerald-600 dark:text-emerald-500">My Health Space</h2>
+                </div>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Overview of vitals, labs, medications, and care timeline</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -1631,11 +1614,11 @@ export default function DashboardPage() {
         </div>
         {/* Hero banner */}
         <div className="mb-8">
-          <div className="relative overflow-hidden border-2 border-black dark:border-white bg-zinc-100 dark:bg-zinc-800 rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+          <div className="relative overflow-hidden border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-950 rounded-xl shadow-lg">
             <div className="px-6 py-8 md:px-8 md:py-10 text-center">
-                <div className="text-base font-bold font-mono text-black dark:text-white opacity-70 mb-3 capitalize tracking-wide">Welcome</div>
-              <div className="text-4xl md:text-5xl lg:text-6xl font-extrabold font-mono text-black dark:text-white leading-tight capitalize tracking-tight">Your health at a glance</div>
-              <div className="mt-4 text-base md:text-lg font-mono text-black dark:text-white opacity-70 capitalize tracking-wide">Track vitals, labs and care progress in one place.</div>
+                <div className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">Welcome back</div>
+              <div className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white leading-tight">Your <span className="text-emerald-600 dark:text-emerald-500">Health</span> at a Glance</div>
+              <div className="mt-4 text-base md:text-lg text-gray-600 dark:text-gray-400">Track vitals, labs and care progress in one place.</div>
             </div>
           </div>
         </div>
@@ -1643,20 +1626,20 @@ export default function DashboardPage() {
         {/* Quick actions */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
           {[
-            { label: "Upload Report", description: "Simple upload & chat", classes: "text-white bg-[#009688]/85 hover:bg-[#009688]/95 dark:text-white dark:bg-[#1565C0]/85 dark:hover:bg-[#1565C0]/95", href: "/report" },
-            { label: "Health Analytics", description: "View health insights", classes: "text-white bg-[#00897B]/85 hover:bg-[#00897B]/95 dark:text-white dark:bg-[#388E3C]/85 dark:hover:bg-[#388E3C]/95", href: "/history" },
-            { label: "Voice Assistant", description: "Talk to AI assistant", classes: "text-white bg-[#3949AB]/85 hover:bg-[#3949AB]/95 dark:text-white dark:bg-[#8E24AA]/85 dark:hover:bg-[#8E24AA]/95", href: "/voice" },
-            { label: "My Health Space", description: "Medications & appointments", classes: "text-white bg-[#455A64]/85 hover:bg-[#455A64]/95 dark:text-white dark:bg-[#F57C00]/85 dark:hover:bg-[#F57C00]/95", href: "/care-plan" },
+            { label: "Upload Report", description: "Simple upload & chat", classes: "bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600", href: "/report" },
+            { label: "Health Analytics", description: "View health insights", classes: "bg-teal-600 hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-600", href: "/history" },
+            { label: "Voice Assistant", description: "Talk to AI assistant", classes: "bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600", href: "/voice" },
+            { label: "My Health Space", description: "Medications & appointments", classes: "bg-slate-600 hover:bg-slate-700 dark:bg-slate-500 dark:hover:bg-slate-600", href: "/care-plan" },
           ].map((b, i) => (
             <a key={i} href={b.href} className="block relative group">
               <motion.button 
-                className={`relative w-full h-16 rounded-xl font-bold border-2 border-black dark:border-white shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)] hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.3)] dark:hover:shadow-[8px_8px_0px_0px_rgba(255,255,255,0.3)] transition px-6 overflow-hidden ${b.classes}`} 
+                className={`relative w-full h-16 rounded-xl font-semibold border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all px-6 overflow-hidden text-white ${b.classes}`} 
                 whileHover={{ scale: 1.02 }} 
                 whileTap={{ scale: 0.98 }}
               >
                 <div className="relative z-10 text-center">
-                  <div className="font-bold capitalize text-sm">{b.label}</div>
-                  <div className="text-xs capitalize opacity-90 mt-1">{b.description}</div>
+                  <div className="font-semibold text-sm">{b.label}</div>
+                  <div className="text-xs opacity-90 mt-1">{b.description}</div>
                 </div>
               </motion.button>
             </a>
@@ -1664,7 +1647,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Time Range Selector & Export Buttons */}
-        <div className="mb-8 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between bg-zinc-100 dark:bg-zinc-800 p-4 rounded-xl border-2 border-black dark:border-white shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+        <div className="mb-8 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between bg-white dark:bg-gray-950 p-4 rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg">
           <TimeRangeSelector 
             selected={timeRange} 
             onChange={setTimeRange}
@@ -1786,16 +1769,16 @@ export default function DashboardPage() {
 
         {/* Vitals Input Form - Moved here for better proximity to vital metrics */}
         <div className="mb-8">
-          <Card className="bg-zinc-100 dark:bg-zinc-800 border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+          <Card className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg">
             <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4 pb-4 border-b-2 border-black dark:border-white">
+              <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-200 dark:border-gray-700">
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center w-10 h-10 bg-black dark:bg-white border-2 border-black dark:border-white">
-                    <Heart className="h-5 w-5 text-white dark:text-black" />
+                  <div className="flex items-center justify-center w-10 h-10 bg-emerald-600 dark:bg-emerald-500 rounded-lg">
+                    <Heart className="h-5 w-5 text-white" />
                   </div>
                   <div>
-                    <div className="text-lg font-bold text-black dark:text-white">Record Vitals</div>
-                    <div className="text-sm font-mono text-black dark:text-white capitalize opacity-70">Track your health metrics</div>
+                    <div className="text-lg font-semibold text-gray-900 dark:text-white">Record Vitals</div>
+                    <div className="text-sm text-gray-600 dark:text-gray-400">Track your health metrics</div>
                   </div>
                 </div>
                 <button
@@ -1812,10 +1795,10 @@ export default function DashboardPage() {
                     }
                   }}
                   className={`
-                    px-5 py-2.5 text-sm font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105
+                    px-5 py-2.5 text-sm font-semibold rounded-lg shadow-sm hover:shadow-md transition-all duration-200
                     ${showVitalsForm 
-                      ? 'bg-gray-100 dark:bg-gray-800 text-black dark:text-white opacity-80 hover:bg-gray-200 dark:hover:bg-gray-700' 
-                      : 'bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white'
+                      ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700' 
+                      : 'bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white'
                     }
                     flex items-center gap-2
                   `}
@@ -1876,7 +1859,7 @@ export default function DashboardPage() {
                           yesterday.setDate(yesterday.getDate() - 1);
                           setNewHrDate(yesterday.toISOString().split('T')[0]);
                         }}
-                        className="text-xs text-black dark:text-white opacity-70 hover:text-gray-800 dark:text-black dark:text-white opacity-50 dark:hover:text-black dark:text-white opacity-40 px-2 py-1 rounded border border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                        className="text-xs text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-300 px-2 py-1 rounded border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                       >
                         Yesterday
                       </button>
@@ -1996,14 +1979,14 @@ export default function DashboardPage() {
 
         {/* Medical Reminders */}
         <div className="mb-8">
-          <Card className="bg-zinc-100 dark:bg-zinc-800 border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+          <Card className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg">
             <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4 pb-4 border-b-2 border-black dark:border-white">
-                <div className="text-lg font-bold text-black dark:text-white">Medical Reminders</div>
+              <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-200 dark:border-gray-700">
+                <div className="text-lg font-semibold text-gray-900 dark:text-white">Medical Reminders</div>
                 <div className="flex items-center gap-3 flex-wrap">
                   <button
                     onClick={clearAllReminders}
-                    className="text-xs font-bold px-3 py-2 rounded-lg border-2 border-red-600 text-red-600 hover:bg-red-600 hover:text-white transition-all"
+                    className="text-xs font-medium px-3 py-2 rounded-lg border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all"
                     aria-label="Remove all reminders"
                   >
                     Remove All
@@ -2067,7 +2050,7 @@ export default function DashboardPage() {
                   onChange={e => setNewTime(e.target.value)}
                   className="md:col-span-1"
                 />
-                <button onClick={addReminder} className="h-11 px-4 rounded-lg bg-black dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-200 text-white dark:text-black text-sm font-medium shadow-lg hover:shadow-xl transition">📅 Add</button>
+                <button onClick={addReminder} className="h-11 px-4 rounded-lg bg-emerald-600 dark:bg-emerald-500 hover:bg-emerald-700 dark:hover:bg-emerald-600 text-white text-sm font-medium shadow-sm hover:shadow-md transition">📅 Add</button>
               </div>
 
               <div className="space-y-2">
@@ -2136,14 +2119,14 @@ export default function DashboardPage() {
 
         {/* Appointments */}
         <div className="mb-8">
-          <Card className="bg-zinc-100 dark:bg-zinc-800 border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+          <Card className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg">
             <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4 pb-4 border-b-2 border-black dark:border-white">
-                <div className="text-lg font-bold text-black dark:text-white">Appointments</div>
+              <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-200 dark:border-gray-700">
+                <div className="text-lg font-semibold text-gray-900 dark:text-white">Appointments</div>
                 <div className="flex items-center gap-3 flex-wrap">
                   <button
                     onClick={() => setShowAppointmentsConfirm(true)}
-                    className="text-xs font-bold px-3 py-2 rounded-lg border-2 border-red-600 text-red-600 hover:bg-red-600 hover:text-white transition-all"
+                    className="text-xs font-medium px-3 py-2 rounded-lg border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all"
                     aria-label="Remove all appointments"
                   >
                     Remove All
@@ -2311,20 +2294,20 @@ export default function DashboardPage() {
 
         {/* Lipid Profile Snapshot */}
         <div className="mb-8">
-          <Card className="bg-zinc-100 dark:bg-zinc-800 border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+          <Card className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg">
             <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-black dark:border-white">
+              <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-black dark:bg-white border-2 border-black dark:border-white flex items-center justify-center">
-                    <Heart className="w-5 h-5 text-white dark:text-black" />
+                  <div className="w-10 h-10 bg-emerald-600 dark:bg-emerald-500 rounded-lg flex items-center justify-center">
+                    <Heart className="w-5 h-5 text-white" />
                 </div>
                   <div>
-                    <h3 className="text-lg font-bold text-black dark:text-white">Lipid Profile Snapshot</h3>
-                    <p className="text-sm font-mono text-black dark:text-white capitalize opacity-70">Latest cholesterol and triglyceride levels</p>
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Lipid Profile Snapshot</h3>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Latest cholesterol and triglyceride levels</p>
               </div>
                 </div>
-                <div className="text-sm font-mono text-black dark:text-white opacity-60">
-                  LAST UPDATED: {labData.length > 0 ? new Date(labData[0].date).toLocaleDateString() : 'NO DATA'}
+                <div className="text-sm text-gray-600 dark:text-gray-400">
+                  Last updated: {labData.length > 0 ? new Date(labData[0].date).toLocaleDateString() : 'No data'}
               </div>
                   </div>
                   
@@ -2387,7 +2370,7 @@ export default function DashboardPage() {
                       setNewLabDate(new Date().toISOString().split('T')[0]);
                     }
                   }}
-                  className="px-6 py-3 bg-black dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-200 text-white dark:text-black font-medium rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
+                  className="px-6 py-3 bg-emerald-600 dark:bg-emerald-500 hover:bg-emerald-700 dark:hover:bg-emerald-600 text-white font-medium rounded-lg transition-all duration-200 shadow-sm hover:shadow-md"
                 >
                   + Add Data
                           </button>
@@ -2397,10 +2380,10 @@ export default function DashboardPage() {
                     </div>
                     
         <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 mb-8">
-          <Card className="bg-zinc-100 dark:bg-zinc-800 border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)] xl:col-span-3">
+          <Card className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg xl:col-span-3">
             <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4 pb-4 border-b-2 border-black dark:border-white">
-                <div className="text-lg font-bold text-black dark:text-white">Heart Rate & SpO2</div>
+              <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-200 dark:border-gray-700">
+                <div className="text-lg font-semibold text-gray-900 dark:text-white">Heart Rate & SpO2</div>
                 <div className="flex items-center gap-2">
                   {/* <a href="/dashboard/vitals" className="text-xs text-cyan-600">View details →</a> */}
                     </div>
@@ -2411,24 +2394,24 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className="bg-zinc-100 dark:bg-zinc-800 border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+          <Card className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg">
             <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4 pb-4 border-b-2 border-black dark:border-white">
-                <div className="text-lg font-bold text-black dark:text-white">Lab Results</div>
+              <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-200 dark:border-gray-700">
+                <div className="text-lg font-semibold text-gray-900 dark:text-white">Lab Results</div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => exportLabsToCSV(labData)}
-                    className="px-3 py-1.5 text-xs font-bold font-mono bg-black dark:bg-white text-white dark:text-black border-2 border-black dark:border-white hover:bg-white hover:text-black dark:hover:bg-black dark:hover:text-white transition"
+                    className="px-3 py-1.5 text-xs font-medium bg-emerald-600 dark:bg-emerald-500 text-white border border-emerald-600 dark:border-emerald-500 hover:bg-emerald-700 dark:hover:bg-emerald-600 transition rounded-lg"
                     title="Export labs to CSV"
                   >
-                    EXPORT
+                    Export
                   </button>
                   {labData.length > 3 && (
                       <button
                       onClick={() => setShowLabsModal(true)}
-                      className="text-xs font-bold font-mono text-black dark:text-white hover:underline"
+                      className="text-xs font-medium text-emerald-600 dark:text-emerald-500 hover:underline"
                     >
-                      VIEW ALL ({labData.length})
+                      View All ({labData.length})
                       </button>
                   )}
                   {/* <a href="/dashboard/labs" className="text-xs text-cyan-600">View details →</a> */}
@@ -2655,18 +2638,18 @@ export default function DashboardPage() {
 
         {/* Medicine Categories Section */}
         <div className="mb-8">
-          <Card className="bg-zinc-100 dark:bg-zinc-800 border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+          <Card className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg">
             <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-black dark:border-white">
+              <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">
                 <div>
-                <div className="text-lg font-bold text-black dark:text-white">Medicine Categories</div>
-                  <div className="text-sm font-mono text-black dark:text-white mt-1 capitalize opacity-70">Browse and manage your medicines</div>
+                <div className="text-lg font-semibold text-gray-900 dark:text-white">Medicine Categories</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">Browse and manage your medicines</div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium text-black dark:text-white opacity-70">Selected: {cartItems.length} {cartItems.length === 1 ? 'item' : 'items'}</span>
+                  <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Selected: {cartItems.length} {cartItems.length === 1 ? 'item' : 'items'}</span>
                   <button 
                     onClick={() => setShowCart(!showCart)}
-                    className="h-8 px-3 rounded-lg bg-black dark:bg-white text-white dark:text-black text-xs font-bold hover:bg-white hover:text-black dark:hover:bg-black dark:hover:text-white transition border-2 border-black dark:border-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black dark:focus:ring-white"
+                    className="h-8 px-3 rounded-lg bg-emerald-600 dark:bg-emerald-500 text-white text-xs font-medium hover:bg-emerald-700 dark:hover:bg-emerald-600 transition border border-emerald-600 dark:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
                     aria-label="View selected medicines list"
                   >
                     View List
@@ -2682,7 +2665,7 @@ export default function DashboardPage() {
                     placeholder="Search medicines by name, category, or use..."
                     value={medicineSearch}
                     onChange={(e) => setMedicineSearch(e.target.value)}
-                    className="w-full h-12 pl-12 pr-4 rounded-lg border-2 border-black dark:border-white bg-zinc-100 dark:bg-zinc-800 text-black dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black dark:focus:ring-white text-sm transition-all"
+                    className="w-full h-12 pl-12 pr-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-emerald-500 focus:border-emerald-500 text-sm transition-all"
                     aria-label="Search medicines by name, category, or use"
                   />
                   <svg className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-black dark:text-white opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -3207,19 +3190,19 @@ export default function DashboardPage() {
 
         {/* Prescription Tracking Section */}
         <div className="mb-8">
-          <Card className="bg-zinc-100 dark:bg-zinc-800 border-2 border-black dark:border-white rounded-xl shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]">
+          <Card className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg">
             <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-black dark:border-white">
+              <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">
                 <div>
-                  <div className="text-lg font-bold text-black dark:text-white">My Prescriptions</div>
-                  <div className="text-sm font-mono text-black dark:text-white mt-1 capitalize opacity-70">Track your medications and dosage schedule</div>
+                  <div className="text-lg font-semibold text-gray-900 dark:text-white">My Prescriptions</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">Track your medications and dosage schedule</div>
                 </div>
                 <div className="flex gap-2">
                   {session?.user?.email && (
                     <button 
                       onClick={syncFromCloud}
                       disabled={isSyncing}
-                      className="h-10 px-4 bg-black dark:bg-white text-white dark:text-black text-xs font-bold font-mono hover:bg-white hover:text-black dark:hover:bg-black dark:hover:text-white transition border-2 border-black dark:border-white disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="h-10 px-4 bg-emerald-600 dark:bg-emerald-500 text-white text-xs font-medium hover:bg-emerald-700 dark:hover:bg-emerald-600 transition border border-emerald-600 dark:border-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg"
                       title="Sync from cloud"
                     >
                       {isSyncing ? (
@@ -3247,7 +3230,7 @@ export default function DashboardPage() {
                       setNewMedicine({ name: '', dosage: '', frequency: '2 times daily', duration: '', instructions: '' });
                       setNewPrescription({ doctorName: '', reason: '', prescriptionDate: new Date().toISOString().split('T')[0], reportId: '', comments: '' });
                     }}
-                    className="h-10 px-4 bg-black dark:bg-white text-white dark:text-black text-xs font-bold font-mono hover:bg-white hover:text-black dark:hover:bg-black dark:hover:text-white transition border-2 border-black dark:border-white"
+                    className="h-10 px-4 bg-emerald-600 dark:bg-emerald-500 text-white text-xs font-medium hover:bg-emerald-700 dark:hover:bg-emerald-600 transition border border-emerald-600 dark:border-emerald-500 rounded-lg"
                   >
                     + ADD PRESCRIPTION
                   </button>
