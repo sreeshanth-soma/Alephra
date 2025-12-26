@@ -2,11 +2,12 @@ import { queryPineconeVectorStore } from "@/utils";
 import { Pinecone } from "@pinecone-database/pinecone";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { indexName, namespace } from "@/app/config";
+import { MEDICAL_CHAT_PROMPT, CASUAL_PROMPT, isIdentityQuery, IDENTITY_RESPONSE } from "@/lib/prompts";
+import { classifyQuery, getCachedAnswer, cacheAnswer, getModelForQuery, MODELS } from "@/lib/query-router";
 
 // Allow streaming responses up to 60 seconds for vector search operations
 export const maxDuration = 60;
 // Note: Using Node.js runtime because utils.ts requires crypto module
-// export const runtime = 'edge';
 export const preferredRegion = 'bom1';
 
 const pinecone = new Pinecone({
@@ -14,22 +15,18 @@ const pinecone = new Pinecone({
 });
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY ?? "");
-const model = genAI.getGenerativeModel({ model: "gemini-flash-lite-latest" });
 
 export async function POST(req: Request, res: Response) {
     try {
         const t0 = Date.now();
         const reqBody = await req.json();
-        console.log(reqBody);
 
         const messages: any[] = Array.isArray(reqBody?.messages) ? reqBody.messages : [];
         
-        // Extract user question from the last message (handle both content and parts structure)
+        // Extract user question from the last message
         let userQuestion = '';
         if (messages.length > 0) {
             const lastMessage = messages[messages.length - 1];
-            console.log('Last message:', lastMessage);
-            
             if (lastMessage?.content) {
                 userQuestion = lastMessage.content;
             } else if (lastMessage?.parts && lastMessage.parts.length > 0) {
@@ -37,88 +34,85 @@ export async function POST(req: Request, res: Response) {
             }
         }
         
-        console.log('Extracted user question:', userQuestion);
+        console.log('User question:', userQuestion);
 
         const reportData: string = (reqBody?.data?.reportData) ?? reqBody?.reportData ?? '';
-        const query = reportData
-            ? `Represent this for searching relevant passages: patient medical report says: \n${reportData}. \n\n${userQuestion}`
-            : `Represent this for searching relevant passages: user question: ${userQuestion}`;
+        
+        // Handle identity questions with branded response
+        if (isIdentityQuery(userQuestion)) {
+            console.log('Identity query detected - returning branded response');
+            return new Response(JSON.stringify({ 
+                text: IDENTITY_RESPONSE, 
+                retrievals: '<identity>',
+                timings: { totalMs: Date.now() - t0 },
+                vectorSearchStatus: 'identity',
+                hasVectorData: false
+            }), {
+                headers: { "Content-Type": "application/json" }
+            });
+        }
+        
+        // Check cache first for fast responses
+        const cachedAnswer = getCachedAnswer(userQuestion, reportData);
+        if (cachedAnswer) {
+            console.log('Returning cached answer');
+            return new Response(JSON.stringify({ 
+                text: cachedAnswer, 
+                retrievals: '<cached>',
+                timings: { totalMs: Date.now() - t0, cached: true },
+                vectorSearchStatus: 'cached',
+                hasVectorData: false,
+                usedCache: true
+            }), {
+                headers: { "Content-Type": "application/json" }
+            });
+        }
 
+        // Smart model selection based on query complexity
+        const queryComplexity = classifyQuery(userQuestion);
+        const modelName = getModelForQuery(userQuestion);
+        const model = genAI.getGenerativeModel({ model: modelName });
+        console.log(`Query complexity: ${queryComplexity}, Model: ${modelName}`);
+
+        // OPTIMIZATION: Skip vector search for queries that can be answered from report directly
+        const skipVectorSearch = reportData && (
+            /^(what|tell me|show|summarize|give).*(in|about|from)?.*(the|my|this)?\s*(report|diagnosis|medication|tablet|medicine|prescription|result|finding)/i.test(userQuestion) ||
+            /^(what is|what are|what's).*(my|the)?\s*(diagnosis|medication|tablet|medicine|prescription|result|finding)/i.test(userQuestion) ||
+            /^summarize/i.test(userQuestion) ||
+            /^(list|show).*(medication|tablet|medicine)/i.test(userQuestion) ||
+            queryComplexity === 'simple' && userQuestion.length < 50
+        );
+        
         const tPineconeStart = Date.now();
         let retrievals = "<nomatches>";
         
-        if (reportData) {
+        if (reportData && !skipVectorSearch) {
             try {
-                // Add timeout for Pinecone query (30 seconds)
-                const pineconeController = new AbortController();
-                const pineconeTimeoutId = setTimeout(() => pineconeController.abort(), 30000);
-                
+                const query = `Represent this for searching relevant passages: patient medical report says: \n${reportData}. \n\n${userQuestion}`;
                 retrievals = await queryPineconeVectorStore(pinecone, indexName, namespace, query);
-                clearTimeout(pineconeTimeoutId);
-                
-                console.log("Pinecone query successful, retrievals:", retrievals.substring(0, 200) + "...");
+                console.log("Pinecone query successful, retrievals length:", retrievals.length);
             } catch (error) {
                 console.error("Pinecone query failed:", error);
-                retrievals = "<nomatches>";
-                // Continue with Gemini even if Pinecone fails
             }
+        } else if (skipVectorSearch) {
+            console.log("Skipping vector search - query can be answered from report directly");
         }
         const tPineconeEnd = Date.now();
 
-        // Check if the query is a casual conversation (not a medical question)
+        // Use centralized prompts
         const isCasualQuery = /^(thank you|thanks|bye|goodbye|hello|hi|ok|okay|yes|no)$/i.test(userQuestion.trim());
+        const hasMultipleReports = reportData.includes('**Report 1') && reportData.includes('**Report 2');
         
-        let finalPrompt;
+        const finalPrompt = isCasualQuery 
+            ? CASUAL_PROMPT(userQuestion)
+            : MEDICAL_CHAT_PROMPT(reportData, userQuestion, retrievals, hasMultipleReports);
+
+        console.log("Prompt length:", finalPrompt.length);
         
-        if (isCasualQuery) {
-            // Handle casual conversation naturally
-            finalPrompt = `The user said: "${userQuestion}"
-            
-            Respond naturally and conversationally. If they're thanking you, just say "You're welcome!" or similar. Keep it brief and friendly.`;
-        } else {
-            const isMedicationContext = /(medicine|medication|tablet|drug|dose|what is .* (for|used)|what are those)/i.test(userQuestion);
-
-            // Detect if multiple reports are present
-            const hasMultipleReports = reportData.includes('**Report 1') && reportData.includes('**Report 2');
-            
-            // Handle medical questions
-            finalPrompt = `You are a medical assistant. Answer the user's question about their clinical report${hasMultipleReports ? 's' : ''} concisely and directly.
-
-**IMPORTANT:** Keep your response brief (2-4 sentences maximum). Focus only on what the user asked. Do not provide lengthy explanations or detailed medication analysis unless specifically requested.
-
-${hasMultipleReports ? `**MULTIPLE REPORTS DETECTED:** The patient has provided multiple medical reports. 
-
-**CRITICAL INSTRUCTIONS FOR MULTIPLE REPORTS:**
-1. When asked "what reports are there?" - List ALL report names/files that are present
-2. When asked "what are in those?" or "what's in the reports?" - Extract and provide ANY available information from each report's data section, even if minimal
-3. Look carefully at the report data between the "**Report X (filename):**" markers - there may be extracted text, medical data, or findings
-4. DO NOT say "content pending extraction" or "not yet extracted" - instead, look for ANY text after the report header and summarize it
-5. If a report truly has no data after its header (completely empty), ONLY THEN say "no extracted content available"
-6. DO NOT focus on only one report when multiple are present - cover ALL reports
-
-` : ''}${reportData ? `**Patient's Clinical Report${hasMultipleReports ? 's' : ''}:** 
-${reportData}
-` : ''}
-**User Question:** ${userQuestion}
-
-${retrievals !== "<nomatches>" ? `**Reference Information:**\n${retrievals}\n` : ''}
-
-${hasMultipleReports ? `**Response Format for Multiple Reports:**
-- If asked "what reports?": List each report name (e.g., "You have 3 reports: Report 1 (hand2.png), Report 2 (hand.png), Report 3 (malaria report.png)")
-- If asked "what's in them?": For EACH report, extract and summarize ANY text/data found after the report header. Even partial data should be mentioned.
-- ALWAYS acknowledge ALL reports and provide whatever information is available for each
-
-` : ''}Provide a brief, direct answer. If the question is about concerns or issues, mention only the key points (2-3 main concerns max).
-
-${isMedicationContext ? `If the user is asking what a medication is "generally used for", you may mention common high-level indications (e.g., "Vomilast is typically used to control nausea"). Make sure to clearly state that this is informational and remind them to follow their doctor's prescription.
-` : ""}
-**Answer:**`;
-        }
-
-        console.log("Final Prompt:", finalPrompt);
-        // Add a 45s timeout for Gemini (increased from 15s to allow for vector search context)
+        // Generate response with appropriate model
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 45000);
+        const timeoutMs = queryComplexity === 'complex' ? 45000 : 30000;
+        const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
         const tGeminiStart = Date.now();
         
         let result;
@@ -126,22 +120,25 @@ ${isMedicationContext ? `If the user is asking what a medication is "generally u
             result = await model.generateContent(finalPrompt, { signal: controller.signal } as any);
         } catch (error) {
             clearTimeout(timeoutId);
-            console.error("Gemini API error:", error);
             throw error;
         }
         
         const tGeminiEnd = Date.now();
         clearTimeout(timeoutId);
-        console.log("Gemini Response Result:", result);
+        
         const text = result.response.text();
-        console.log("Extracted Text:", text);
         const tEnd = Date.now();
+
+        // Cache the answer for future requests
+        const cacheTtl = isCasualQuery ? 60000 : 300000; // 1 min for casual, 5 min for medical
+        cacheAnswer(userQuestion, reportData, text, cacheTtl);
 
         const timings = {
             totalMs: tEnd - t0,
             pineconeMs: reportData ? (tPineconeEnd - tPineconeStart) : 0,
             geminiMs: tGeminiEnd - tGeminiStart,
-            parsingMs: 0
+            modelUsed: modelName,
+            queryComplexity
         };
 
         const serverTiming = [
@@ -150,7 +147,6 @@ ${isMedicationContext ? `If the user is asking what a medication is "generally u
             `gemini;dur=${timings.geminiMs}`
         ].filter(Boolean).join(", ");
 
-        // Include vector search status in response
         const vectorSearchStatus = retrievals === "<nomatches>" ? "no_matches" : "success";
         const hasVectorData = retrievals !== "<nomatches>" && retrievals.length > 50;
 
@@ -186,4 +182,3 @@ ${isMedicationContext ? `If the user is asking what a medication is "generally u
         });
     }
 }
-

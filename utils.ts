@@ -322,51 +322,37 @@ export async function queryPineconeVectorStoreForVoice(
     console.log(`Voice Pinecone query completed in ${queryTime}ms, found ${queryResponse.matches.length} matches`);
 
     if (queryResponse.matches.length > 0) {
-      const minScore = options.minScore ?? 0.7
+      const minScore = options.minScore ?? 0.7;
       
-      // Prepare chunks for re-ranking
-      const chunksForReranking: RetrievedChunk[] = queryResponse.matches
+      // Simple score-based filtering (removed broken re-ranker for faster response)
+      const filtered = queryResponse.matches
         .filter((m: any) => {
           const score = typeof m.score === 'number' ? m.score : 0;
-          return score >= minScore * 0.8; // Slightly lower threshold before re-ranking
+          return score >= minScore;
         })
-        .map((match: any) => ({
-          text: match.metadata?.chunk || '',
-          score: typeof match.score === 'number' ? match.score : 0,
-          metadata: match.metadata
-        }));
+        .slice(0, Math.min(effectiveTopK, 3)); // Limit for voice
       
-      console.log(`Voice filtered to ${chunksForReranking.length} matches above initial threshold`);
+      console.log(`Voice filtered to ${filtered.length} matches above ${minScore}`);
       
-      if (chunksForReranking.length === 0) {
+      if (filtered.length === 0) {
         console.log("No voice matches above score threshold");
         return "<nomatches>";
       }
       
-      // Apply cross-encoder re-ranking for quality (use smaller topN for voice - faster)
-      const reranked = await rerankWithCrossEncoder(query, chunksForReranking, Math.min(effectiveTopK, 3));
-      
-      console.log(`Voice re-ranked to ${reranked.length} high-quality matches`);
-      
-      if (reranked.length === 0) {
-        console.log("No voice matches passed re-ranking threshold");
-        return "<nomatches>";
-      }
-      
-      const concatenatedRetrievals = reranked
-        .map((chunk: RetrievedChunk, index: number) => {
-          const score = typeof chunk.score === 'number' ? chunk.score.toFixed(3) : 'N/A';
-          return `\nClinical Finding ${index+1} (Score: ${score}): \n ${chunk.text}`;
+      const concatenatedRetrievals = filtered
+        .map((match: any, index: number) => {
+          const score = typeof match.score === 'number' ? match.score.toFixed(3) : 'N/A';
+          return `\nClinical Finding ${index+1} (Score: ${score}): \n ${match.metadata?.chunk || ''}`;
         })
         .join(". \n\n");
       
-      // Apply context compression for voice (tighter limit for faster responses)
-      const maxVoiceContextChars = 2500; // Smaller limit for voice
+      // Apply context compression for voice (smaller limit)
+      const maxVoiceContextChars = 2500;
       const compressedRetrievals = concatenatedRetrievals.length > maxVoiceContextChars
         ? await compressContext(concatenatedRetrievals, query, maxVoiceContextChars)
         : concatenatedRetrievals;
       
-      console.log(`Voice returning ${compressedRetrievals.length} characters of retrieved content (original: ${concatenatedRetrievals.length})`);
+      console.log(`Voice returning ${compressedRetrievals.length} characters`);
       
       // Cache the result
       if (queryResultCache.size >= QUERY_CACHE_MAX) {
@@ -451,50 +437,38 @@ export async function queryPineconeVectorStore(
     console.log(`Pinecone query completed in ${queryTime}ms, found ${queryResponse.matches.length} matches`);
 
     if (queryResponse.matches.length > 0) {
-      const minScore = options.minScore ?? 0.7 // Lowered from 0.8 to get more results
+      const minScore = options.minScore ?? 0.7;
       
-      // Prepare chunks for re-ranking
-      const chunksForReranking: RetrievedChunk[] = queryResponse.matches
+      // Simple score-based filtering (removed broken re-ranker for faster response)
+      const filtered = queryResponse.matches
         .filter((m: any) => {
           const score = typeof m.score === 'number' ? m.score : 0;
           console.log(`Match score: ${score.toFixed(3)}`);
-          return score >= minScore * 0.8; // Slightly lower threshold before re-ranking
+          return score >= minScore;
         })
-        .map((match: any) => ({
-          text: match.metadata?.chunk || '',
-          score: typeof match.score === 'number' ? match.score : 0,
-          metadata: match.metadata
-        }));
+        .slice(0, effectiveTopK);
       
-      if (chunksForReranking.length === 0) {
+      console.log(`Filtered to ${filtered.length} matches above ${minScore} threshold`);
+      
+      if (filtered.length === 0) {
         console.log("No matches above score threshold");
         return "<nomatches>";
       }
       
-      // Apply cross-encoder re-ranking for quality
-      const reranked = await rerankWithCrossEncoder(query, chunksForReranking, effectiveTopK);
-      
-      console.log(`Re-ranked to ${reranked.length} high-quality matches`);
-      
-      if (reranked.length === 0) {
-        console.log("No matches passed re-ranking threshold");
-        return "<nomatches>";
-      }
-      
-      const concatenatedRetrievals = reranked
-        .map((chunk: RetrievedChunk, index: number) => {
-          const score = typeof chunk.score === 'number' ? chunk.score.toFixed(3) : 'N/A';
-          return `\nClinical Finding ${index+1} (Score: ${score}): \n ${chunk.text}`;
+      const concatenatedRetrievals = filtered
+        .map((match: any, index: number) => {
+          const score = typeof match.score === 'number' ? match.score.toFixed(3) : 'N/A';
+          return `\nClinical Finding ${index+1} (Score: ${score}): \n ${match.metadata?.chunk || ''}`;
         })
         .join(". \n\n");
       
       // Apply context compression if retrievals are too long
-      const maxContextChars = 4000; // Limit context to save tokens
+      const maxContextChars = 4000;
       const compressedRetrievals = concatenatedRetrievals.length > maxContextChars
         ? await compressContext(concatenatedRetrievals, query, maxContextChars)
         : concatenatedRetrievals;
       
-      console.log(`Returning ${compressedRetrievals.length} characters of retrieved content (original: ${concatenatedRetrievals.length})`);
+      console.log(`Returning ${compressedRetrievals.length} characters (original: ${concatenatedRetrievals.length})`);
       
       // Cache the result
       if (queryResultCache.size >= QUERY_CACHE_MAX) {

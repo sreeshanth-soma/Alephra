@@ -1,7 +1,7 @@
 # Multi-Device Data Sync - Implementation Guide
 
 ## 🎯 Overview
-This update enables your MedScan data to sync across all devices! Users can sign in from any device and access their vitals, labs, and appointments.
+This update enables your Alephra data to sync across all devices! Users can sign in from any device and access their vitals, labs, and appointments.
 
 ## ✅ What's Been Done
 
@@ -27,7 +27,7 @@ Added two new models:
 
 ### Step 1: Push Schema to Database
 ```bash
-cd /Users/somasreeshanth/Downloads/MedScan-phase1
+cd /Users/somasreeshanth/Downloads/Alephra-phase1
 npx prisma db push
 ```
 When prompted, type `y` and press Enter.

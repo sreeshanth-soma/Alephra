@@ -163,7 +163,7 @@ export default function ImpactPage() {
             </h2>
             <div className="space-y-6 text-lg text-gray-300">
               <p>
-                MedScan doesn&apos;t just translate words; it translates care. It gives our elders the power to understand their own health, 
+                Alephra doesn&apos;t just translate words; it translates care. It gives our elders the power to understand their own health, 
                 in their own voice, on their own terms.
               </p>
               <ul className="space-y-4 mt-6">

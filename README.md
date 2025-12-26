@@ -42,7 +42,7 @@ In a world where healthcare data is complex and overwhelming, **Alephra** stands
 <td width="50%">
 
 ### **Our Solution**
-- MedScan's AI translates reports into 10+ languages, provides voice-based health
+- Alephra's AI translates reports into 10+ languages, provides voice-based health
 assistance, tracks medications, and offers 24/7 medical insights—all from a
 smartphone.
 

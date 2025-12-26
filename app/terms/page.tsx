@@ -59,7 +59,7 @@ export default function TermsOfService() {
                 If you do not agree, do not use the Service. You may only use Alephra where doing so is lawful.
               </p>
               <p className="text-gray-700 dark:text-gray-300">
-                These Terms are between you and the Alephra maintainers (currently the MedScan Phase 1 team). We may update them from time to time following the process described below.
+                These Terms are between you and the Alephra maintainers (currently the Alephra Phase 1 team). We may update them from time to time following the process described below.
               </p>
             </CardContent>
           </Card>

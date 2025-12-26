@@ -74,7 +74,7 @@ export const SignInPromptModal: React.FC<SignInPromptModalProps> = ({ isOpen, on
                     >
                       <Image 
                         src="/logo.jpg" 
-                        alt="MedScan Logo" 
+                        alt="Alephra Logo" 
                         width={56} 
                         height={56} 
                         className="object-contain rounded-full"

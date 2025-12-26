@@ -1671,7 +1671,7 @@ export default function DashboardPage() {
           />
           <ExportButton
             variant="compact"
-            onExportPDF={() => exportToPDF('health-dashboard-content', 'MedScan-Health-Report.pdf')}
+            onExportPDF={() => exportToPDF('health-dashboard-content', 'Alephra-Health-Report.pdf')}
             onExportCSV={() => exportHealthSummary(vitals, labData, meds)}
           />
         </div>
