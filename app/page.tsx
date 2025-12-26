@@ -17,6 +17,7 @@ import { motion } from "framer-motion";
 import { HoverButton } from "@/components/ui/hover-button";
 // import { useSession } from "next-auth/react";
 import Waves from "@/components/Waves";
+import Snowfall from "react-snowfall";
 
 export default function Home() {
   const { theme, resolvedTheme } = useTheme();
@@ -30,6 +31,18 @@ export default function Home() {
   
   return (
     <>
+      {/* Snowfall Effect */}
+      <Snowfall
+        color="#dee4fd"
+        snowflakeCount={200}
+        style={{
+          position: 'fixed',
+          width: '100vw',
+          height: '100vh',
+          zIndex: 5,
+        }}
+      />
+      
       {/* Fixed background with Waves animation */}
       <div className="fixed inset-0 z-0 bg-white dark:bg-black">
         <Waves
