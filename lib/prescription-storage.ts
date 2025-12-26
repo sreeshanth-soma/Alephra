@@ -15,7 +15,7 @@ class PrescriptionStorage {
   private readonly STORAGE_KEY = 'alephra_prescriptions';
   private cache: PrescriptionRecord[] | null = null;
   private cacheTimestamp: number = 0;
-  private readonly CACHE_DURATION = 30000; // 30 seconds cache
+  private readonly CACHE_DURATION = 86400000; // 24 hours cache
   private pendingRequest: Promise<PrescriptionRecord[]> | null = null;
 
   // Save prescription (with server sync if user is logged in)

@@ -157,7 +157,14 @@ export async function GET(req: NextRequest) {
       accessLog: JSON.parse(link.accessLog || '[]')
     }));
 
-    return NextResponse.json({ shareLinks: formattedLinks });
+    return NextResponse.json(
+      { shareLinks: formattedLinks },
+      {
+        headers: {
+          'Cache-Control': 'private, max-age=86400, stale-while-revalidate=3600', // Cache 24h
+        }
+      }
+    );
   } catch (error) {
     console.error("Error fetching share links:", error);
     return NextResponse.json(

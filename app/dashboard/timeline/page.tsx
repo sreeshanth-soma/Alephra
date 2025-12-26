@@ -13,7 +13,6 @@ export default function TimelinePage() {
   useEffect(() => {
     const loadPrescriptions = async () => {
       try {
-        prescriptionStorage.invalidateCache();
         const all = await prescriptionStorage.getAllPrescriptions();
         const sorted = all.sort((a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime());
         setPrescriptions(sorted);

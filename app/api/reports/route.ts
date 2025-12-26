@@ -58,7 +58,14 @@ export async function GET(req: NextRequest) {
       status: report.status || "processed",
     }));
 
-    return NextResponse.json({ reports: formattedReports });
+    return NextResponse.json(
+      { reports: formattedReports },
+      {
+        headers: {
+          'Cache-Control': 'private, max-age=86400, stale-while-revalidate=3600', // Cache 24h, serve stale for 1h while refreshing
+        }
+      }
+    );
   } catch (error) {
     console.error("Error fetching reports:", error);
     return NextResponse.json(

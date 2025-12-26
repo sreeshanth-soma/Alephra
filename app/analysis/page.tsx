@@ -60,11 +60,11 @@ const AnalysisPage = () => {
   const [shareStats, setShareStats] = useState<ShareStatsMap>({});
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [showUploadModal, setShowUploadModal] = useState(false);
+  const [shareStatsLoaded, setShareStatsLoaded] = useState(false);
 
-  // Load prescriptions on component mount
+  // Load prescriptions on component mount (using cache)
   useEffect(() => {
     const loadPrescriptions = async () => {
-      prescriptionStorage.invalidateCache();
       const all = await prescriptionStorage.getAllPrescriptions();
       const sorted = all.sort((a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime());
       setPrescriptions(sorted);
@@ -85,6 +85,8 @@ const AnalysisPage = () => {
   }, [searchParams, prescriptions]);
 
   const refreshShareStats = useCallback(async () => {
+    if (shareStatsLoaded) return; // Prevent redundant calls
+    
     try {
       const response = await fetch('/api/share-links');
       if (response.ok) {
@@ -101,25 +103,31 @@ const AnalysisPage = () => {
           }
         });
         setShareStats(stats);
+        setShareStatsLoaded(true);
       }
     } catch (error) {
       console.error('Failed to load share stats:', error);
     }
-  }, []);
+  }, [shareStatsLoaded]);
 
+  // Load share stats only once on mount
   useEffect(() => {
-    refreshShareStats();
-  }, [refreshShareStats]);
+    if (!shareStatsLoaded) {
+      refreshShareStats();
+    }
+  }, []); // Empty dependency array - only run once
 
   const onReportConfirmation = async (data: string) => {
     setreportData(data);
-    prescriptionStorage.invalidateCache();
+    // Fetch with cache - will only hit DB if cache expired
     const all = await prescriptionStorage.getAllPrescriptions();
     const sorted = all.sort((a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime());
     setPrescriptions(sorted);
     if (sorted.length > 0) {
       setSelectedPrescriptionId(sorted[0].id);
     }
+    // Refresh share stats after new report
+    setShareStatsLoaded(false);
   };
 
   const handleLoadingChange = (isLoading: boolean) => {
