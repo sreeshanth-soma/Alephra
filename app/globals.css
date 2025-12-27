@@ -194,6 +194,20 @@
     animation: gentle-bounce 2s ease-in-out infinite;
   }
 
+  /* Professional shimmer animation for highlighting */
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  .animate-shimmer {
+    animation: shimmer 1.5s ease-in-out infinite;
+  }
+
   /* Hide scrollbar while maintaining scroll functionality */
   .scrollbar-hide {
     -ms-overflow-style: none;  /* IE and Edge */

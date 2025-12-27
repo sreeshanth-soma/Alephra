@@ -17,9 +17,10 @@ type Props = {
   reportData?: string
   selectedReportId?: string
   allPrescriptions?: any[]
+  onChangeReport?: () => void
 }
 
-const ChatComponent = ({ reportData, selectedReportId, allPrescriptions }: Props) => {
+const ChatComponent = ({ reportData, selectedReportId, allPrescriptions, onChangeReport }: Props) => {
   const { data: session } = useSession();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState<string>("");
@@ -148,7 +149,13 @@ const ChatComponent = ({ reportData, selectedReportId, allPrescriptions }: Props
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <Button 
             variant="outline" 
-            onClick={() => document.getElementById('history')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            onClick={() => {
+              if (onChangeReport) {
+                onChangeReport();
+              } else {
+                document.getElementById('report-history')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
+            }}
             className="h-8 sm:h-9 px-2 sm:px-4 border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black font-bold font-mono text-xs uppercase tracking-wide shadow-sm hover:shadow-md active:translate-y-[1px] transition-all"
           >
             <RefreshCw className="w-3.5 h-3.5 sm:mr-2" />

@@ -61,6 +61,7 @@ const AnalysisPage = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false); // Start closed on mobile
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [shareStatsLoaded, setShareStatsLoaded] = useState(false);
+  const [highlightReports, setHighlightReports] = useState(false);
 
   // Set sidebar open on desktop by default
   useEffect(() => {
@@ -207,13 +208,13 @@ const AnalysisPage = () => {
       {/* LEFT SIDEBAR - Clean Nivaran Style */}
       <aside className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 w-64 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-800 flex flex-col h-full transition-transform duration-300 fixed lg:relative z-40 lg:z-0`}>
         {/* Sidebar Header */}
-        <div className="p-4 border-b border-gray-200 dark:border-gray-800">
+        <div className="p-4 border-b border-black dark:border-white">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">Alephra</h2>
           <p className="text-[11px] text-gray-500 dark:text-gray-500 mt-0.5 font-medium tracking-wide">Medical Reports</p>
         </div>
 
         {/* Upload Button */}
-        <div className="p-4 border-b border-gray-200 dark:border-gray-800">
+        <div className="p-4 border-b border-black dark:border-white">
           <button
             onClick={() => setShowUploadModal(true)}
             className="w-full flex items-center justify-center gap-2.5 px-4 py-3 bg-emerald-600 dark:bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 dark:hover:bg-emerald-700 transition-all text-[13px] font-semibold tracking-wide"
@@ -224,11 +225,16 @@ const AnalysisPage = () => {
         </div>
 
         {/* Reports List */}
-        <div className="flex-1 overflow-y-auto">
-          <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-900">
-            <p className="text-[10px] font-bold text-black-400 dark:text-white-600 uppercase tracking-[0.1em] letter-spacing-wider">
+        <div id="report-history" className="flex-1 overflow-y-auto">
+          <div className="px-4 py-3 border-b border-black dark:border-white">
+            <p className="text-[13px] font-bold text-black-400 dark:text-white uppercase tracking-[0.1em] letter-spacing-wider">
               Report History
             </p>
+            {highlightReports && (
+              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-2 font-medium tracking-wide">
+                Select a report to continue
+              </p>
+            )}
           </div>
           
           {prescriptions.length === 0 ? (
@@ -240,7 +246,19 @@ const AnalysisPage = () => {
               <p className="text-[11px] text-gray-300 dark:text-gray-700 mt-1">Upload your first report to get started</p>
             </div>
           ) : (
-            <div className="px-3 py-2">
+            <div className={`px-3 py-2 relative transition-all duration-500 ${
+              highlightReports 
+                ? 'bg-gradient-to-r from-emerald-50/50 via-emerald-100/30 to-emerald-50/50 dark:from-emerald-950/30 dark:via-emerald-900/20 dark:to-emerald-950/30 rounded-xl border-l-4 border-emerald-500 dark:border-emerald-400 shadow-lg' 
+                : ''
+            }`}>
+              {highlightReports && (
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 dark:via-white/10 to-transparent animate-shimmer rounded-xl pointer-events-none" 
+                     style={{
+                       backgroundSize: '200% 100%',
+                       animation: 'shimmer 1.5s ease-in-out infinite'
+                     }}
+                />
+              )}
               {prescriptions.map((prescription) => (
                 <div
                   key={prescription.id}
@@ -251,14 +269,14 @@ const AnalysisPage = () => {
                     className={`w-full text-left px-3 py-3 rounded-lg transition-all duration-200 border-2 ${
                       selectedPrescriptionId === prescription.id
                         ? 'bg-emerald-100 dark:bg-emerald-900/40 border-emerald-300 dark:border-emerald-700'
-                        : 'bg-transparent border-transparent hover:bg-gray-50 dark:hover:bg-gray-900/50 hover:border-gray-200 dark:hover:border-gray-800'
+                        : 'bg-transparent border-transparent hover:bg-green-200 dark:hover:bg-green-900/50 hover:border-black dark:hover:border-white'
                     }`}
                   >
                     <div className="flex items-start gap-3">
                       <div className={`flex-shrink-0 mt-0.5 ${
                         selectedPrescriptionId === prescription.id
                           ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-gray-700 dark:text-gray-400'
+                          : 'text-black dark:text-white'
                       }`}>
                         <FileStack className="h-4 w-4 stroke-[2]" />
                       </div>
@@ -294,7 +312,7 @@ const AnalysisPage = () => {
         </div>
 
         {/* Action Buttons Section - Professional Design */}
-        <div className="p-4 space-y-3 border-t border-gray-200 dark:border-gray-800">
+        <div className="p-4 space-y-3 border-t border-black dark:border-white">
           {/* Share Report Button */}
           <button
             onClick={() => {
@@ -343,7 +361,7 @@ const AnalysisPage = () => {
             onClick={() => window.location.href = '/history'}
             className="w-full group relative overflow-hidden"
           >
-            <div className="relative px-4 py-4 rounded-xl border-2 border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 hover:border-emerald-300 dark:hover:border-emerald-700 transition-all duration-300 shadow-sm hover:shadow-md">
+            <div className="relative px-4 py-4 rounded-xl border-2 border-black dark:border-white bg-white dark:bg-gray-950 hover:border-emerald-500 dark:hover:border-emerald-500 transition-all duration-300 shadow-sm hover:shadow-md">
               <div className="absolute inset-0 bg-gradient-to-r from-emerald-50/30 to-transparent dark:from-emerald-950/20 dark:to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
               <div className="relative flex items-center gap-3">
                 <div className="p-2.5 rounded-lg bg-gray-100 dark:bg-gray-900 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/30 group-hover:scale-110 transition-all duration-300">
@@ -365,7 +383,7 @@ const AnalysisPage = () => {
             onClick={() => window.location.href = '/dashboard/timeline'}
             className="w-full group relative overflow-hidden"
           >
-            <div className="relative px-4 py-4 rounded-xl border-2 border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 hover:border-emerald-300 dark:hover:border-emerald-700 transition-all duration-300 shadow-sm hover:shadow-md">
+            <div className="relative px-4 py-4 rounded-xl border-2 border-black dark:border-white bg-white dark:bg-gray-950 hover:border-emerald-500 dark:hover:border-emerald-500 transition-all duration-300 shadow-sm hover:shadow-md">
               <div className="absolute inset-0 bg-gradient-to-r from-emerald-50/30 to-transparent dark:from-emerald-950/20 dark:to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
               <div className="relative flex items-center gap-3">
                 <div className="p-2.5 rounded-lg bg-gray-100 dark:bg-gray-900 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/30 group-hover:scale-110 transition-all duration-300">
@@ -387,10 +405,10 @@ const AnalysisPage = () => {
 
         {/* Sidebar Footer */}
         {prescriptions.length > 0 && (
-          <div className="p-4 border-t border-gray-200 dark:border-gray-800">
+          <div className="p-4 border-t-2 border-black dark:border-white">
             <button
               onClick={() => setShowClearModal(true)}
-              className="w-full text-[11px] font-semibold text-gray-400 dark:text-gray-600 hover:text-red-500 dark:hover:text-red-500 transition-colors py-2 tracking-wide"
+              className="w-full text-[13px] font-semibold text-gray-600 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors py-2.5 tracking-wide rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30"
             >
               Clear all reports
             </button>
@@ -416,6 +434,22 @@ const AnalysisPage = () => {
             reportData={reportData} 
             selectedReportId={selectedPrescriptionId}
             allPrescriptions={prescriptions}
+            onChangeReport={() => {
+              // On mobile, open the sidebar
+              if (window.innerWidth < 1024) {
+                setSidebarOpen(true);
+              }
+              // Trigger highlight animation
+              setHighlightReports(true);
+              // Scroll to report history
+              setTimeout(() => {
+                document.getElementById('report-history')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }, 100);
+              // Remove highlight after animation
+              setTimeout(() => {
+                setHighlightReports(false);
+              }, 2500);
+            }}
           />
         </div>
       </main>
