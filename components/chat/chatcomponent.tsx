@@ -31,15 +31,7 @@ const ChatComponent = ({ reportData, selectedReportId, allPrescriptions }: Props
   const [showSignInPrompt, setShowSignInPrompt] = useState<boolean>(false);
   const [selectedReportName, setSelectedReportName] = useState<string>("");
 
-  // Debug log when props change
-  useEffect(() => {
-    console.log('ChatComponent props updated:', {
-      hasReportData: !!reportData,
-      reportDataLength: reportData?.length || 0,
-      selectedReportId,
-      allPrescriptionsCount: allPrescriptions?.length || 0
-    });
-  }, [reportData, selectedReportId, allPrescriptions]);
+
 
   // Load chat history from localStorage on component mount
   useEffect(() => {
@@ -215,14 +207,6 @@ const ChatComponent = ({ reportData, selectedReportId, allPrescriptions }: Props
             
             // Get the effective report data to send
             const effectiveReportData = reportData || allReportsData;
-            console.log('Sending to API:', {
-              hasReportData: !!reportData,
-              reportDataLength: reportData?.length || 0,
-              hasAllReportsData: !!allReportsData,
-              allReportsDataLength: allReportsData?.length || 0,
-              effectiveDataLength: effectiveReportData?.length || 0,
-              selectedReportName
-            });
             
             fetch('/api/medichatgemini', {
               method: 'POST',

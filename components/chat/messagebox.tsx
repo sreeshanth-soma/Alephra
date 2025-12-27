@@ -45,6 +45,7 @@ const MessageBox = ({ role, content }: Props) => {
                  src="/logo.jpg" 
                  alt="Bot" 
                  fill
+                 sizes="32px"
                  className="object-cover"
                />
             </div>

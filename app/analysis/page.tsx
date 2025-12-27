@@ -102,7 +102,8 @@ const AnalysisPage = () => {
     try {
       const response = await fetch('/api/share-links');
       if (response.ok) {
-        const links = await response.json();
+        const data = await response.json();
+        const links = data.shareLinks || []; // Extract shareLinks array from response
         const stats: ShareStatsMap = {};
         links.forEach((link: { reportId: string; createdAt: string }) => {
           if (!stats[link.reportId]) {
