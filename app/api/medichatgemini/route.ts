@@ -6,6 +6,7 @@ import { MEDICAL_CHAT_PROMPT, CASUAL_PROMPT, isIdentityQuery, IDENTITY_RESPONSE 
 import { classifyQuery, getCachedAnswer, cacheAnswer, getModelForQuery, MODELS } from "@/lib/query-router";
 import { validateMedicalResponse } from "@/lib/medical/quality-gates";
 import { validateMedicalOutput } from "@/lib/medical/validators";
+import { isReferenceQuery, extractKeyItems, createReferenceResolutionResponse, type ConversationContext } from "@/lib/medical/conversation-context";
 
 // Allow streaming responses up to 60 seconds for vector search operations
 export const maxDuration = 60;
@@ -48,6 +49,38 @@ export async function POST(req: Request, res: Response) {
                 retrievals: '<identity>',
                 timings: { totalMs: Date.now() - t0 },
                 vectorSearchStatus: 'identity',
+                hasVectorData: false
+            }), {
+                headers: { "Content-Type": "application/json" }
+            });
+        }
+        
+        // CRITICAL: Handle reference queries ("What are those?", "What is that?")
+        // Extract context from previous bot response in conversation history
+        if (isReferenceQuery(userQuestion)) {
+            console.log('Reference query detected');
+            
+            // Extract last bot response from messages
+            let lastBotResponse = '';
+            for (let i = messages.length - 2; i >= 0; i--) {
+                if (messages[i]?.role === 'model' || messages[i]?.role === 'assistant') {
+                    lastBotResponse = messages[i]?.content || 
+                                     messages[i]?.parts?.map((p: any) => p.text || '').join('') || '';
+                    break;
+                }
+            }
+            
+            const context: ConversationContext = {
+                lastAnswerSummary: extractKeyItems(lastBotResponse)
+            };
+            
+            const referenceResponse = createReferenceResolutionResponse(context);
+            
+            return new Response(JSON.stringify({
+                text: referenceResponse,
+                retrievals: '<reference>',
+                timings: { totalMs: Date.now() - t0 },
+                vectorSearchStatus: 'reference_resolved',
                 hasVectorData: false
             }), {
                 headers: { "Content-Type": "application/json" }
@@ -264,10 +297,11 @@ export async function POST(req: Request, res: Response) {
 function getSafeRefusalResponse(question: string): string {
     const lowerQ = question.toLowerCase();
     
-    // Recommendation questions should be answered by restating report recommendations
+    // Recommendation questions should enumerate specific report recommendations
+    // NOT abstract to "follow your doctor's advice"
     if (lowerQ.includes('recommend') || lowerQ.includes('what should') ||
         lowerQ.includes('what would you')) {
-        return "Based on the report, the recommended next steps are to follow the advice provided by your doctor, including any prescribed medications, dietary recommendations, and scheduled follow-up visits.\\n\\nMedical advice is for informational purposes only.";
+        return "Based on the report, the recommended next steps are:\n• Take the medications listed in the report as prescribed by your doctor\n• Follow the dietary advice mentioned in the report\n• Follow any activity recommendations (such as bed rest if advised)\n• Attend the scheduled follow-up visits on the mentioned dates\n\nThese steps are part of the care plan outlined in the report.\n\nMedical advice is for informational purposes only.";
     }
     
     // Next-steps questions should be answered, not refused
