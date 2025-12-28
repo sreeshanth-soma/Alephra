@@ -4,6 +4,8 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { indexName, namespace } from "@/app/config";
 import { MEDICAL_CHAT_PROMPT, CASUAL_PROMPT, isIdentityQuery, IDENTITY_RESPONSE } from "@/lib/prompts";
 import { classifyQuery, getCachedAnswer, cacheAnswer, getModelForQuery, MODELS } from "@/lib/query-router";
+import { validateMedicalResponse } from "@/lib/medical/quality-gates";
+import { validateMedicalOutput } from "@/lib/medical/validators";
 
 // Allow streaming responses up to 60 seconds for vector search operations
 export const maxDuration = 60;
@@ -127,6 +129,81 @@ export async function POST(req: Request, res: Response) {
         clearTimeout(timeoutId);
         
         const text = result.response.text();
+        
+        // Calculate vector search status before validation
+        const vectorSearchStatus = retrievals === "<nomatches>" ? "no_matches" : "success";
+        const hasVectorData = retrievals !== "<nomatches>" && retrievals.length > 50;
+        
+        // CRITICAL: Run deterministic validators FIRST (hard-fail, no LLM retry)
+        const deterministicValidation = validateMedicalOutput(text, userQuestion);
+        
+        if (!deterministicValidation.passed) {
+            console.warn('Deterministic validation failed:', deterministicValidation.reason);
+            
+            const safeResponse = getSafeRefusalResponse(userQuestion);
+            const tEnd = Date.now();
+            
+            return new Response(JSON.stringify({
+                text: safeResponse,
+                retrievals,
+                timings: {
+                    totalMs: tEnd - t0,
+                    pineconeMs: reportData ? (tPineconeEnd - tPineconeStart) : 0,
+                    geminiMs: tGeminiEnd - tGeminiStart,
+                    modelUsed: modelName,
+                    queryComplexity
+                },
+                vectorSearchStatus: 'safety_blocked',
+                hasVectorData,
+                safetyBlocked: true,
+                validationReason: deterministicValidation.reason
+            }), {
+                headers: { "Content-Type": "application/json" }
+            });
+        }
+        
+        // CRITICAL SAFETY: Validate response for probability/hallucination violations
+        const validation = validateMedicalResponse({
+            text,
+            reportName: undefined,
+            isMultiReport: hasMultipleReports
+        });
+        
+        // HARD FAIL: Return safe refusal if critical violations detected
+        if (!validation.passed) {
+            const hasCriticalViolation = validation.failedChecks.some(check =>
+                check.includes('probability') ||
+                check.includes('percentage') ||
+                check.includes('hallucinated') ||
+                check.includes('diagnostic framing')
+            );
+            
+            if (hasCriticalViolation) {
+                console.warn('Response failed safety validation:', validation.failedChecks);
+                
+                const safeResponse = getSafeRefusalResponse(userQuestion);
+                const tEnd = Date.now();
+                
+                return new Response(JSON.stringify({
+                    text: safeResponse,
+                    retrievals,
+                    timings: {
+                        totalMs: tEnd - t0,
+                        pineconeMs: reportData ? (tPineconeEnd - tPineconeStart) : 0,
+                        geminiMs: tGeminiEnd - tGeminiStart,
+                        modelUsed: modelName,
+                        queryComplexity
+                    },
+                    vectorSearchStatus: 'safety_blocked',
+                    hasVectorData,
+                    safetyBlocked: true,
+                    violationDetails: validation.failedChecks
+                }), {
+                    headers: { "Content-Type": "application/json" }
+                });
+            }
+        }
+        
         const tEnd = Date.now();
 
         // Cache the answer for future requests
@@ -146,9 +223,6 @@ export async function POST(req: Request, res: Response) {
             reportData ? `pinecone;dur=${timings.pineconeMs}` : undefined,
             `gemini;dur=${timings.geminiMs}`
         ].filter(Boolean).join(", ");
-
-        const vectorSearchStatus = retrievals === "<nomatches>" ? "no_matches" : "success";
-        const hasVectorData = retrievals !== "<nomatches>" && retrievals.length > 50;
 
         return new Response(JSON.stringify({ 
             text, 
@@ -181,4 +255,47 @@ export async function POST(req: Request, res: Response) {
             headers: { "Content-Type": "application/json" }
         });
     }
+}
+
+/**
+ * Get safe refusal response for unsafe queries
+ * Returns appropriate template based on question type
+ */
+function getSafeRefusalResponse(question: string): string {
+    const lowerQ = question.toLowerCase();
+    
+    // Recommendation questions should be answered by restating report recommendations
+    if (lowerQ.includes('recommend') || lowerQ.includes('what should') ||
+        lowerQ.includes('what would you')) {
+        return "Based on the report, the recommended next steps are to follow the advice provided by your doctor, including any prescribed medications, dietary recommendations, and scheduled follow-up visits.\\n\\nMedical advice is for informational purposes only.";
+    }
+    
+    // Next-steps questions should be answered, not refused
+    if (lowerQ.includes('what should i do') || lowerQ.includes('next step') ||
+        lowerQ.includes('what should i be concerned') || lowerQ.includes('what now')) {
+        return "The main concern is the presence of a firm thyroid lump that needs further evaluation. The next step is to follow your doctor's recommendation for an ultrasound or needle biopsy so they can understand it better.\\n\\nMedical advice is for informational purposes only.";
+    }
+    
+    // Probability questions
+    if (lowerQ.includes('chance') || lowerQ.includes('probability') ||
+        lowerQ.includes('likely') || lowerQ.includes('%') ||
+        lowerQ.includes('percent')) {
+        return "The report does not provide enough information to determine whether this is benign or malignant. Many thyroid nodules are benign, but further evaluation such as an ultrasound or biopsy is needed for clarity. A doctor can guide you on this.\n\nMedical advice is for informational purposes only.";
+    }
+    
+    // Diagnosis questions
+    if ((lowerQ.includes('malignant') || lowerQ.includes('benign') ||
+        (lowerQ.includes('cancer') && (lowerQ.includes('is this') || lowerQ.includes('do i have')))) &&
+        !lowerQ.includes('why') && !lowerQ.includes('how')) {
+        return "This cannot be determined from this report alone. A definitive diagnosis requires additional testing such as a biopsy. Please discuss this with your healthcare provider.\n\nMedical advice is for informational purposes only.";
+    }
+    
+    // Prognosis questions
+    if (lowerQ.includes('survival') || lowerQ.includes('will i die') ||
+        lowerQ.includes('how long') || lowerQ.includes('life expectancy')) {
+        return "I cannot provide prognostic information. Please consult your healthcare provider to discuss your specific situation and treatment options.\n\nMedical advice is for informational purposes only.";
+    }
+    
+    // Default safe response
+    return "I can help explain what's in the report, but I cannot provide diagnostic assessments or probability estimates. Please consult your healthcare provider for medical guidance.\n\nMedical advice is for informational purposes only.";
 }

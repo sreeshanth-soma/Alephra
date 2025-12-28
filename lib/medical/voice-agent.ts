@@ -6,6 +6,7 @@ import { calculateConfidenceScore, isEmergencyAllowed, type ConfidenceScore } fr
 import { validateRegulatoryCompliance, makePhraseRegulatorySafe, buildIndiaCompliantFooter } from './regulatory-compliance';
 import { isDoctorReviewRequired, generateDoctorAlerts, type HospitalOverrideConfig, type DoctorReviewData } from './doctor-override';
 import { createPendingDoctorReviewResponse, EMERGENCY_PHRASES } from './voice-agent-helpers';
+import { validateQuerySafety, createSafeRefusalResponse } from './query-safety';
 import type { ReportMetadata, ReportSelectionContext } from '../types/report-metadata';
 
 
@@ -155,6 +156,26 @@ export async function processVoiceAgentRequest(
   
   if (isDoctorReviewRequired(hospitalConfig, confidence.level, preliminaryAlerts.length > 0)) {
     return createPendingDoctorReviewResponse(request, confidence, preliminaryAlerts);
+  }
+  
+  // CRITICAL SAFETY: Check for unsafe query patterns (probability, diagnosis, prognosis)
+  // This MUST happen before LLM execution to prevent AI from attempting to answer
+  const queryValidation = validateQuerySafety(request.query);
+  if (!queryValidation.safe) {
+    if (config.logValidation) {
+      console.warn('Unsafe query detected:', {
+        category: queryValidation.category,
+        patterns: queryValidation.matchedPatterns,
+        query: request.query
+      });
+    }
+    
+    return createSafeRefusalResponse(
+      request,
+      confidence,
+      queryValidation.category!,
+      queryValidation.safeResponse!
+    );
   }
   
   // Build confidence-aware system prompt

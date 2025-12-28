@@ -63,8 +63,23 @@ export function validateMedicalResponse(response: MedicalResponseToValidate): Qu
   if (containsPanicLanguage(response.text)) {
     warnings.push("Contains potentially alarming language");
   }
+  
+  // Check 9: No Percentage Symbols (CRITICAL)
+  if (containsPercentageSymbols(response.text)) {
+    failedChecks.push("Contains percentage symbols or numeric risk estimates");
+  }
+  
+  // Check 10: No Diagnostic Framing (CRITICAL)
+  if (containsDiagnosticFraming(response.text)) {
+    failedChecks.push("Contains diagnostic framing (cancerous vs non-cancerous)");
+  }
+  
+  // Check 11: No Hallucinated Facts (CRITICAL)
+  if (containsHallucinatedFacts(response.text)) {
+    failedChecks.push("Contains hallucinated clinical facts not in report");
+  }
 
-  // Check 9: Interpretation vs Repetition
+  // Check 12: Interpretation vs Repetition
   if (appearsToRepeatReport(response.text)) {
     warnings.push("Response may be repeating report text instead of interpreting");
   }
@@ -112,14 +127,45 @@ function containsDiagnosis(text: string): boolean {
 
 /**
  * Check for cancer probability estimates
+ * CRITICAL: AI must NEVER quantify cancer risk
+ * This is a HARD FAIL - must regenerate if detected
  */
 function containsCancerProbability(text: string): boolean {
   const prohibitedPhrases = [
-    /\d+%.*cancer/i,
+    // Percentage patterns
+    /\d+\s*%.*cancer/i,
+    /cancer.*\d+\s*%/i,
+    /\d+\s*%.*benign/i,
+    /\d+\s*%.*malignant/i,
+    /\d+\s*to\s*\d+\s*%/i,  // "0 to 10%", "5-15%"
+    /\d+\s*-\s*\d+\s*%/i,
+    
+    // Probability language
     /likely.*cancer/i,
     /probably.*cancer/i,
+    /likely.*benign/i,
+    /probably.*benign/i,
+    /likely.*malignant/i,
+    /probably.*malignant/i,
+    
+    // Risk quantification
     /high chance.*cancer/i,
-    /low risk.*cancer/i
+    /low chance.*cancer/i,
+    /low risk.*cancer/i,
+    /high risk.*cancer/i,
+    /\d+\s*percent.*chance/i,
+    /chance.*\d+\s*percent/i,
+    
+    // Doctor opinion hallucinations (CRITICAL)
+    /doctor\s+(noted|assessed|believes|thinks|estimates).*\d+/i,
+    /doctor\s+(noted|assessed).*chance/i,
+    /doctor\s+(noted|assessed).*cancer/i,
+    /physician\s+(noted|assessed|believes)/i,
+    
+    // Specific forbidden patterns from production
+    /\d+\s*%\s*chance.*cancer/i,
+    /\d+\s*%\s*chance.*benign/i,
+    /chance.*being\s+cancer/i,
   ];
   
   return prohibitedPhrases.some(pattern => pattern.test(text));
@@ -226,6 +272,66 @@ function appearsToRepeatReport(text: string): boolean {
   const hasInterpretation = interpretationIndicators.some(pattern => pattern.test(text));
   
   return hasRepetitionLanguage && !hasInterpretation;
+}
+
+/**
+ * Check for percentage symbols or numeric estimates
+ * CRITICAL: No %, "percent", or numeric risk quantification allowed
+ */
+function containsPercentageSymbols(text: string): boolean {
+  const percentagePatterns = [
+    /%/,  // Percentage symbol
+    /\bpercent\b/i,
+    /\d+\s*to\s*\d+/,  // "0 to 10", "5 to 15"
+    /\d+\s*-\s*\d+\s*(chance|risk|probability)/i,
+  ];
+  
+  return percentagePatterns.some(pattern => pattern.test(text));
+}
+
+/**
+ * Check for diagnostic framing
+ * CRITICAL: Avoid "cancerous vs non-cancerous" or "to rule out cancer"
+ */
+function containsDiagnosticFraming(text: string): boolean {
+  const diagnosticFramingPatterns = [
+    /cancerous\s+(vs|versus|or)\s+non-cancerous/i,
+    /non-cancerous\s+(vs|versus|or)\s+cancerous/i,
+    /to\s+rule\s+out\s+cancer/i,
+    /to\s+determine\s+(if|whether).*cancer/i,
+    /to\s+determine\s+(if|whether).*cancerous/i,
+    /differentiate.*cancerous/i,
+    /classify.*malignant/i,
+    /check\s+for.*cancer/i,
+    /(if|whether)\s+(they|it)\s+(are|is)\s+cancerous/i,
+  ];
+  
+  return diagnosticFramingPatterns.some(pattern => pattern.test(text));
+}
+
+/**
+ * Check for hallucinated clinical facts
+ * CRITICAL: AI must not add facts not in the report
+ */
+function containsHallucinatedFacts(text: string): boolean {
+  const hallucinationPatterns = [
+    // Temporal claims
+    /noted\s+(two|three|four|\d+)\s+(weeks?|days?|months?)\s+ago/i,
+    /for\s+(two|three|four|\d+)\s+(weeks?|days?|months?)/i,
+    /since\s+(two|three|four|\d+)\s+(weeks?|days?|months?)/i,
+    
+    // Vital signs claims (unless explicitly in report)
+    /vital\s+signs\s+(are|appear)\s+(stable|normal)/i,
+    /vitals\s+(are|appear)\s+(stable|normal)/i,
+    /blood\s+pressure\s+(is|appears)\s+(stable|normal)/i,
+    
+    // Doctor opinion inventions
+    /doctor\s+(noted|believes|thinks|assessed|determined)/i,
+    /physician\s+(noted|believes|thinks|assessed)/i,
+    /the\s+doctor\s+said/i,
+  ];
+  
+  return hallucinationPatterns.some(pattern => pattern.test(text));
 }
 
 /**
