@@ -1,9 +1,14 @@
+import { calculateCategoryTrend, calculateScoreConfidence } from './health-analytics-helpers';
+
+// NOTE: status is descriptive only.
+// It reflects deviation from reference ranges and must NOT
+// be interpreted as diagnosis, urgency, or medical risk.
 export interface HealthMetric {
   name: string;
   value: number;
   unit: string;
   normalRange: { min: number; max: number };
-  status: 'normal' | 'abnormal' | 'critical';
+  status: 'within_range' | 'outside_range' | 'significantly_outside';
   trend: 'improving' | 'stable' | 'declining';
 }
 
@@ -24,18 +29,38 @@ export interface HealthScore {
   kidney: number;
   trend: 'improving' | 'stable' | 'declining';
   lastUpdated: Date;
+  categoryTrends?: Record<string, CategoryTrend>;
+  confidence?: ScoreConfidence;
 }
 
+// NOTE: improved/worsened indicate relative deviation from reference ranges,
+// not clinical improvement or deterioration.
 export interface ReportComparison {
   current: string;
   previous: string;
   changes: {
-    improved: string[];
-    worsened: string[];
+    improved: string[]; // Metrics showing less deviation from reference ranges
+    worsened: string[]; // Metrics showing more deviation from reference ranges
     new: string[];
     resolved: string[];
   };
   overallTrend: 'improving' | 'stable' | 'declining';
+}
+
+export type TrendDirection = 'improving' | 'stable' | 'declining';
+
+export interface CategoryTrend {
+  category: string;
+  direction: TrendDirection;
+  delta: number; // internal only
+  confidence: 'low' | 'medium' | 'high';
+}
+
+export type ConfidenceLevel = 'low' | 'medium' | 'high';
+
+export interface ScoreConfidence {
+  level: ConfidenceLevel;
+  reason: string;
 }
 
 // Common medical metrics and their normal ranges
@@ -230,29 +255,34 @@ export function extractMetricsFromReport(reportText: string): HealthMetric[] {
   return uniqueMetrics;
 }
 
-function getMetricStatus(value: number, ranges: { min: number; max: number }): 'normal' | 'abnormal' | 'critical' {
+function getMetricStatus(value: number, ranges: { min: number; max: number }): 'within_range' | 'outside_range' | 'significantly_outside' {
   const { min, max } = ranges;
   
   // More reasonable thresholds
   if (value >= min && value <= max) {
-    return 'normal';
+    return 'within_range';
   }
   
-  // Calculate how far outside normal range
-  let deviation = 0;
-  if (value < min) {
-    deviation = (min - value) / min;
-  } else if (value > max) {
-    deviation = (value - max) / max;
-  }
+  // Calculate deviation using midpoint (aligned with scoring logic)
+  const midpoint = (min + max) / 2;
+  const halfRange = (max - min) / 2;
+  const deviation = Math.abs(value - midpoint) / halfRange;
   
   // More lenient thresholds
-  if (deviation <= 0.1) return 'normal';      // Within 10% of normal range
-  if (deviation <= 0.3) return 'abnormal';    // 10-30% outside normal range
-  return 'critical';                          // More than 30% outside normal range
+  if (deviation <= 0.1) return 'within_range';      // Within 10% of normal range
+  if (deviation <= 0.3) return 'outside_range';    // 10-30% outside normal range
+  return 'significantly_outside';                          // More than 30% outside normal range
 }
 
-export function calculateHealthScore(metrics: HealthMetric[]): HealthScore {
+export function calculateHealthScore(
+  metrics: HealthMetric[],
+  history?: {
+    overall: number[];
+    categories: Record<string, number[]>;
+    daysCovered: number;
+  }
+): HealthScore {
+
   if (metrics.length === 0) {
     return {
       overall: 0,
@@ -265,105 +295,144 @@ export function calculateHealthScore(metrics: HealthMetric[]): HealthScore {
     };
   }
 
-  const categories = {
+  const categoryMap = {
     cardiovascular: ['Heart Rate', 'Blood Pressure', 'Cholesterol', 'HDL', 'LDL', 'Triglycerides'],
     metabolic: ['Glucose', 'HbA1c', 'Insulin'],
     liver: ['ALT', 'AST', 'Bilirubin', 'ALP'],
     kidney: ['Creatinine', 'BUN', 'eGFR']
   };
 
-  const scores: { [key: string]: number } = {};
+  const categoryScores: Record<string, number> = {};
+  const contributing: number[] = [];
 
-  for (const [category, metricNames] of Object.entries(categories)) {
-    const categoryMetrics = metrics.filter(m => 
-      metricNames.some(name => m.name.includes(name))
+  for (const [category, names] of Object.entries(categoryMap)) {
+    const relevant = metrics.filter(m =>
+      names.some(n => m.name.includes(n))
     );
-    
-    if (categoryMetrics.length === 0) {
-      scores[category] = 0;
-      continue;
+
+    if (relevant.length === 0) {
+      continue; // do not set category at all - UI can detect "no data"
     }
 
-    const categoryScore = categoryMetrics.reduce((sum, metric) => {
-      const { value, normalRange, status } = metric;
-      const { min, max } = normalRange;
+    const scores = relevant.map(m => {
+      const mid = (m.normalRange.min + m.normalRange.max) / 2;
+      const half = (m.normalRange.max - m.normalRange.min) / 2;
       
-      // More reasonable scoring based on status
-      let score = 100;
-      
-      if (status === 'normal') {
-        score = 100;
-      } else if (status === 'abnormal') {
-        // Mild penalty for abnormal values
-        if (value < min) {
-          const deviation = (min - value) / min;
-          score = Math.max(70, 100 - (deviation * 30));
-        } else if (value > max) {
-          const deviation = (value - max) / max;
-          score = Math.max(70, 100 - (deviation * 30));
-        }
-      } else if (status === 'critical') {
-        // Higher penalty for critical values
-        if (value < min) {
-          const deviation = (min - value) / min;
-          score = Math.max(30, 100 - (deviation * 70));
-        } else if (value > max) {
-          const deviation = (value - max) / max;
-          score = Math.max(30, 100 - (deviation * 70));
-        }
-      }
-      
-      console.log(`${metric.name}: ${value} (${status}) -> Score: ${score}`);
-      return sum + score;
-    }, 0) / categoryMetrics.length;
+      // Prevent division by zero if range is 0 (unlikely for health metrics defined)
+      if (half === 0) return 100;
 
-    scores[category] = Math.round(categoryScore);
+      const deviation = Math.abs(m.value - mid) / half;
+
+      // deviation 0 -> 100
+      // deviation 1 (on edge) -> ~70
+      // Caps at 40 just to avoid negative scores
+      const score = Math.max(40, Math.round(100 - deviation * 30));
+      return score;
+    });
+
+    const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+    categoryScores[category] = avg;
+    contributing.push(avg);
   }
 
-  const overall = Math.round(
-    Object.values(scores).reduce((sum, score) => sum + score, 0) / Object.keys(scores).length
-  );
+  const overall =
+    contributing.length > 0
+      ? Math.round(contributing.reduce((a, b) => a + b, 0) / contributing.length)
+      : 0;
 
-  console.log('Final scores:', scores);
-  console.log('Overall score:', overall);
+  // ---- Trends (optional) ----
+  let trend: 'improving' | 'stable' | 'declining' = 'stable';
+  let categoryTrends: Record<string, CategoryTrend> | undefined;
+
+  if (history) {
+    const historyAvg = history.overall.length > 0 
+      ? history.overall.reduce((a,b)=>a+b,0) / history.overall.length 
+      : overall;
+      
+    const delta = overall - historyAvg;
+    if (Math.abs(delta) >= 3) {
+      trend = delta > 0 ? 'improving' : 'declining';
+    }
+
+    categoryTrends = {};
+    for (const [cat, score] of Object.entries(categoryScores)) {
+      // Skip if score is 0 due to no data, unless we want to track that. 
+      // Usually trend implies comparison of valid scores.
+      if (score === 0 && !categoryMap[cat as keyof typeof categoryMap].some(n => metrics.some(m => m.name.includes(n)))) {
+          continue; 
+      }
+
+      const prev = history.categories?.[cat];
+      if (prev && prev.length >= 2) {
+        categoryTrends[cat] = {
+          ...calculateCategoryTrend(prev, score),
+          category: cat
+        };
+      }
+    }
+  }
+
+  // ---- Confidence ----
+  const confidence =
+    history && history.overall.length >= 2
+      ? calculateScoreConfidence(
+          metrics.length,
+          history.daysCovered,
+          Math.max(...history.overall) - Math.min(...history.overall)
+        )
+      : undefined;
 
   return {
     overall,
-    cardiovascular: scores.cardiovascular,
-    metabolic: scores.metabolic,
-    liver: scores.liver,
-    kidney: scores.kidney,
-    trend: 'stable', // Will be calculated when comparing with previous reports
+    cardiovascular: categoryScores.cardiovascular ?? 0,
+    metabolic: categoryScores.metabolic ?? 0,
+    liver: categoryScores.liver ?? 0,
+    kidney: categoryScores.kidney ?? 0,
+    trend,
+    categoryTrends,
+    confidence,
     lastUpdated: new Date()
   };
 }
 
 export function generateInsights(metrics: HealthMetric[]): ReportInsight[] {
   const insights: ReportInsight[] = [];
+  const REVIEW_NOTE = 'This information may be reviewed with a healthcare provider.';
   
   // Check for critical values - DESCRIPTIVE ONLY, NO URGENCY
-  const criticalMetrics = metrics.filter(m => m.status === 'critical');
+  const criticalMetrics = metrics.filter(m => m.status === 'significantly_outside');
   if (criticalMetrics.length > 0) {
     criticalMetrics.forEach(m => {
       const { value, normalRange } = m;
       const range = `${normalRange.min}-${normalRange.max} ${m.unit}`;
-      const deviation = value > normalRange.max 
-        ? Math.round(((value - normalRange.max) / normalRange.max) * 100)
-        : Math.round(((normalRange.min - value) / normalRange.min) * 100);
+      
+      // Descriptive text instead of percentage
+      let deviationText = '';
+      if (value > normalRange.max) {
+        const deviation = value - normalRange.max;
+        deviationText = deviation > normalRange.max * 0.5 
+          ? 'significantly above the typical range'
+          : 'noticeably above the typical range';
+      } else {
+        const deviation = normalRange.min - value;
+        deviationText = deviation > normalRange.min * 0.5
+          ? 'significantly below the typical range'
+          : 'noticeably below the typical range';
+      }
       
       insights.push({
         type: 'concern',
         title: `${m.name}: ${value} ${m.unit}`,
-        description: `This value is significantly outside the typical range (${range}). Deviation: ${deviation}% from normal range.`,
+        description: `This value is ${deviationText}. Typical range: ${range}.`,
         severity: 'high',
-        recommendation: 'Worth discussing with your healthcare provider.',
+        recommendation: REVIEW_NOTE,
         relatedMetrics: [m.name]
       });
     });
   }
 
   // Check for abnormal values - DESCRIPTIVE ONLY
-  const abnormalMetrics = metrics.filter(m => m.status === 'abnormal');
+  const abnormalMetrics = metrics.filter(m => m.status === 'outside_range');
   if (abnormalMetrics.length > 0) {
     const abnormalList = abnormalMetrics.map(m => `${m.name}: ${m.value} ${m.unit}`).join(', ');
     insights.push({
@@ -371,13 +440,13 @@ export function generateInsights(metrics: HealthMetric[]): ReportInsight[] {
       title: 'Values Outside Typical Range',
       description: `${abnormalMetrics.length} metric(s) are outside the typical range: ${abnormalList}`,
       severity: 'medium',
-      recommendation: 'Consider discussing these results with your healthcare provider.',
+      recommendation: REVIEW_NOTE,
       relatedMetrics: abnormalMetrics.map(m => m.name)
     });
   }
 
   // Check for all normal values
-  const normalMetrics = metrics.filter(m => m.status === 'normal');
+  const normalMetrics = metrics.filter(m => m.status === 'within_range');
   if (normalMetrics.length === metrics.length && metrics.length > 0) {
     insights.push({
       type: 'stable',
@@ -406,9 +475,9 @@ export function compareReports(currentMetrics: HealthMetric[], previousMetrics: 
   for (const [name, current] of Array.from(currentMap.entries())) {
     const previous = previousMap.get(name);
     if (previous) {
-      if (current.status === 'normal' && previous.status !== 'normal') {
+      if (current.status === 'within_range' && previous.status !== 'within_range') {
         changes.improved.push(name);
-      } else if (current.status !== 'normal' && previous.status === 'normal') {
+      } else if (current.status !== 'within_range' && previous.status === 'within_range') {
         changes.worsened.push(name);
       }
     } else {
@@ -427,7 +496,7 @@ export function compareReports(currentMetrics: HealthMetric[], previousMetrics: 
   let overallTrend: 'improving' | 'stable' | 'declining' = 'stable';
   const improvementCount = changes.improved.length + changes.resolved.length;
   const worseningCount = changes.worsened.length + changes.new.filter(name => 
-    currentMap.get(name)?.status !== 'normal'
+    currentMap.get(name)?.status !== 'within_range'
   ).length;
 
   if (improvementCount > worseningCount) {
@@ -458,7 +527,10 @@ export function getHealthTrendDescription(score: HealthScore): string {
   }
 }
 
-export function getCategoryDescription(category: keyof Omit<HealthScore, 'overall' | 'trend' | 'lastUpdated'>, score: number): string {
+export function getCategoryDescription(
+  category: 'cardiovascular' | 'metabolic' | 'liver' | 'kidney', 
+  score: number
+): string {
   const descriptions = {
     cardiovascular: {
       excellent: 'Cardiovascular metrics are within typical ranges.',
