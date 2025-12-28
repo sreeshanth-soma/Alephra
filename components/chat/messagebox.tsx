@@ -54,10 +54,10 @@ const MessageBox = ({ role, content }: Props) => {
 
         <div
           className={cn(
-            'px-3 py-2.5 sm:px-5 sm:py-3.5 shadow-sm text-sm sm:text-base leading-relaxed border font-sans',
+            'shadow-sm border font-sans',
             isUser
-              ? 'bg-emerald-600 text-white dark:bg-emerald-600 dark:text-white border-black dark:border-white rounded-2xl rounded-tr-sm'
-              : 'bg-white dark:bg-black text-black dark:text-white border-black dark:border-white rounded-2xl rounded-tl-sm'
+              ? 'px-4 py-3 sm:px-5 sm:py-3.5 text-base sm:text-lg leading-relaxed text-center bg-emerald-600 text-white dark:bg-emerald-600 dark:text-white border-black dark:border-white rounded-2xl rounded-tr-sm'
+              : 'px-3 py-2.5 sm:px-5 sm:py-3.5 text-base sm:text-lg leading-relaxed bg-white dark:bg-black text-black dark:text-white border-black dark:border-white rounded-2xl rounded-tl-sm'
           )}
         >
           <Markdown text={displayContent} />

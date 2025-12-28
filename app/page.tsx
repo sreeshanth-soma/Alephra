@@ -4,12 +4,14 @@
 import React from "react";
 import Image from "next/image";
 import { ContainerScroll } from "@/components/ui/container-scroll-animation";
+import { InteractiveCapabilities } from "@/components/InteractiveCapabilities";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Mic, Brain } from "lucide-react";
 import { InfiniteMovingCardsDemo } from "@/components/InfiniteMovingCardsDemo";
+import { VerticalTimeline } from "@/components/VerticalTimeline";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { GlowingEffectDemoSecond } from "@/components/GlowingEffectDemoSecond";
 import { useTheme } from "next-themes";
@@ -232,9 +234,9 @@ export default function Home() {
               </p>
             </div>
 
-            {/* Infinite Moving Cards Timeline */}
+            {/* Vertical Timeline */}
             <div className="mt-16 mb-20">
-              <InfiniteMovingCardsDemo />
+              <VerticalTimeline />
             </div>
           </div>
         </div>
@@ -252,10 +254,8 @@ export default function Home() {
               </h3>
             </div>
 
-            {/* Feature Cards Grid */}
-            <div className="mb-16">
-              <GlowingEffectDemoSecond />
-            </div>
+            {/* Interactive Capabilities Cards */}
+            <InteractiveCapabilities />
           </div>
         </div>
 
