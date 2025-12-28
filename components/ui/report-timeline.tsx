@@ -91,9 +91,9 @@ export const ReportTimeline: React.FC<ReportTimelineProps> = ({ prescriptions, o
 
   // Get metric color based on status
   const getMetricColor = (metric: HealthMetric): string => {
-    if (metric.status === 'normal') return 'text-green-600 dark:text-green-400';
-    if (metric.status === 'abnormal') return 'text-yellow-600 dark:text-yellow-400';
-    return 'text-red-600 dark:text-red-400';
+    if (metric.status === 'within_range') return 'text-green-600 dark:text-green-400';
+    if (metric.status === 'outside_range') return 'text-yellow-600 dark:text-yellow-400';
+    return 'text-red-600 dark:text-red-400'; // significantly_outside
   };
 
   // Export timeline data
