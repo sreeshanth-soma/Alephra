@@ -701,6 +701,9 @@ export default function DashboardPage() {
   const [deletingPrescriptionId, setDeletingPrescriptionId] = useState<string | null>(null);
   // Flag to prevent saving empty data on initial load
   const [isInitialized, setIsInitialized] = useState(false);
+  // Refs to track if data came from server (to avoid re-syncing)
+  const loadedFromServer = React.useRef(false);
+  const syncTimeoutRef = React.useRef<NodeJS.Timeout>();
   // Show all labs or just recent ones
   const [showAllLabs, setShowAllLabs] = useState(false);
   const [showLabsModal, setShowLabsModal] = useState(false);
@@ -810,6 +813,9 @@ export default function DashboardPage() {
           setMedicineStock(serverMedicineData.stock);
           setCustomFrequency(serverMedicineData.frequency);
           setFavoriteMedicines(serverMedicineData.favorites);
+          
+          // Mark that we loaded from server
+          loadedFromServer.current = true;
           
           // Also save to localStorage as backup
           if (isLocalStorageAvailable()) {
@@ -981,19 +987,34 @@ export default function DashboardPage() {
   }, [appointments, isInitialized]);
 
   // Save medicine-related data to localStorage
-  // Medicine data sync effect (combined for efficiency)
+  // Medicine data sync effect (combined for efficiency with debounce)
+  // Optimized to prevent excessive POST requests on page load:
+  // 1. Immediate localStorage save for instant UX
+  // 2. Skip server sync if data was just loaded from server
+  // 3. Debounce server sync by 1 second to batch rapid changes
   useEffect(() => {
     if (!isInitialized) return;
     
-    const syncMedicineData = async () => {
-      // Always save to localStorage first
-      if (isLocalStorageAvailable()) {
-        safeSetItem("alephra.medicineStock", medicineStock);
-        safeSetItem("alephra.customFrequency", customFrequency);
-        safeSetItem("alephra.favoriteMedicines", favoriteMedicines);
-      }
-      
-      // Then sync to server if logged in
+    // Clear any pending sync
+    if (syncTimeoutRef.current) {
+      clearTimeout(syncTimeoutRef.current);
+    }
+    
+    // Always save to localStorage immediately
+    if (isLocalStorageAvailable()) {
+      safeSetItem("alephra.medicineStock", medicineStock);
+      safeSetItem("alephra.customFrequency", customFrequency);
+      safeSetItem("alephra.favoriteMedicines", favoriteMedicines);
+    }
+    
+    // Skip server sync if data was just loaded from server
+    if (loadedFromServer.current) {
+      loadedFromServer.current = false;
+      return;
+    }
+    
+    // Debounce server sync to avoid excessive POSTs
+    syncTimeoutRef.current = setTimeout(async () => {
       if (session?.user?.email) {
         try {
           await saveMedicineDataToServer({
@@ -1005,9 +1026,13 @@ export default function DashboardPage() {
           console.error('Failed to sync medicine data to server:', error);
         }
       }
-    };
+    }, 1000); // Wait 1 second before syncing to server
     
-    syncMedicineData();
+    return () => {
+      if (syncTimeoutRef.current) {
+        clearTimeout(syncTimeoutRef.current);
+      }
+    };
   }, [medicineStock, customFrequency, favoriteMedicines, isInitialized, session?.user?.email]);
 
   // Prescriptions sync effect - only save to localStorage
@@ -1781,44 +1806,53 @@ export default function DashboardPage() {
                     <div className="text-sm text-gray-600 dark:text-gray-400">Track your health metrics</div>
                   </div>
                 </div>
-                <button
-                  onClick={() => {
-                    // Check if user is signed in before showing form (only show prompt if authenticated and not signed in)
-                    if (status === "unauthenticated" && !showVitalsForm) {
-                      setShowSignInPrompt(true);
-                      return;
-                    }
-                    
-                    setShowVitalsForm(!showVitalsForm);
-                    if (!showVitalsForm) {
-                      setNewHrDate(new Date().toISOString().split('T')[0]);
-                    }
-                  }}
-                  className={`
-                    px-5 py-2.5 text-sm font-semibold rounded-lg shadow-sm hover:shadow-md transition-all duration-200
-                    ${showVitalsForm 
-                      ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700' 
-                      : 'bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white'
-                    }
-                    flex items-center gap-2
-                  `}
-                >
-                  {showVitalsForm ? (
-                    <>
-                      <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                      Cancel
-                    </>
-                  ) : (
-                    <>
-                      <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                      </svg>
-                      Add Vitals Data
-                    </>
-                  )}
-                </button>
+                <div className="flex items-center gap-2">
+                  <Link
+                    href="/dashboard/vitals"
+                    className="px-4 py-2 text-sm font-medium text-cyan-600 hover:text-cyan-700 dark:text-cyan-400 dark:hover:text-cyan-300 hover:bg-cyan-50 dark:hover:bg-cyan-900/20 rounded-lg transition-colors flex items-center gap-1.5 border border-cyan-500"
+                  >
+                    <Activity className="h-4 w-4" />
+                    View History
+                  </Link>
+                  <button
+                    onClick={() => {
+                      // Check if user is signed in before showing form (only show prompt if authenticated and not signed in)
+                      if (status === "unauthenticated" && !showVitalsForm) {
+                        setShowSignInPrompt(true);
+                        return;
+                      }
+                      
+                      setShowVitalsForm(!showVitalsForm);
+                      if (!showVitalsForm) {
+                        setNewHrDate(new Date().toISOString().split('T')[0]);
+                      }
+                    }}
+                    className={`
+                      px-5 py-2.5 text-sm font-semibold rounded-lg shadow-sm hover:shadow-md transition-all duration-200
+                      ${showVitalsForm 
+                        ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700' 
+                        : 'bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white'
+                      }
+                      flex items-center gap-2
+                    `}
+                  >
+                    {showVitalsForm ? (
+                      <>
+                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                        Cancel
+                      </>
+                    ) : (
+                      <>
+                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                        </svg>
+                        Add Vitals Data
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
               
               {showVitalsForm && (
@@ -2399,6 +2433,13 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-200 dark:border-gray-700">
                 <div className="text-lg font-semibold text-gray-900 dark:text-white">Lab Results</div>
                 <div className="flex items-center gap-2">
+                  <Link
+                    href="/dashboard/labs"
+                    className="px-4 py-2 text-sm font-medium text-cyan-600 hover:text-cyan-700 dark:text-cyan-400 dark:hover:text-cyan-300 hover:bg-cyan-50 dark:hover:bg-cyan-900/20 rounded-lg transition-colors flex items-center gap-1.5 border border-cyan-500"
+                  >
+                    <Activity className="h-4 w-4" />
+                    View History
+                  </Link>
                   <button
                     onClick={() => exportLabsToCSV(labData)}
                     className="px-3 py-1.5 text-xs font-medium bg-emerald-600 dark:bg-emerald-500 text-white border border-emerald-600 dark:border-emerald-500 hover:bg-emerald-700 dark:hover:bg-emerald-600 transition rounded-lg"
@@ -2414,7 +2455,6 @@ export default function DashboardPage() {
                       View All ({labData.length})
                       </button>
                   )}
-                  {/* <a href="/dashboard/labs" className="text-xs text-cyan-600">View details →</a> */}
                     </div>
                   </div>
               

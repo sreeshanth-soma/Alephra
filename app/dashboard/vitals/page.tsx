@@ -3,9 +3,17 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Line } from "recharts";
+import { Download } from "lucide-react";
+import { exportVitalsToCSV } from "@/lib/export-utils";
 
-type VitalsPoint = { date: string; hr?: number; spo2?: number };
+type VitalsPoint = { 
+  date: string; 
+  hr?: number; 
+  spo2?: number;
+  bp?: { systolic: number; diastolic: number };
+  weight?: number;
+  temperature?: number;
+};
 
 function isLocalStorageAvailable(): boolean {
   try {
@@ -58,17 +66,30 @@ export default function VitalsPage() {
 
   const daily = useMemo(() => {
     // Group by date (YYYY-MM-DD) and compute daily averages
-    const map = new Map<string, { hr: number[]; spo2: number[] }>();
+    const map = new Map<string, { hr: number[]; spo2: number[]; bpSys: number[]; bpDia: number[]; weight: number[]; temp: number[] }>();
     for (const p of vitals) {
       const day = (p.date || "").split("T")[0] || p.date;
-      if (!map.has(day)) map.set(day, { hr: [], spo2: [] });
+      if (!map.has(day)) map.set(day, { hr: [], spo2: [], bpSys: [], bpDia: [], weight: [], temp: [] });
       const bucket = map.get(day)!;
       if (typeof p.hr === 'number') bucket.hr.push(p.hr);
       if (typeof p.spo2 === 'number') bucket.spo2.push(p.spo2);
+      if (p.bp?.systolic) bucket.bpSys.push(p.bp.systolic);
+      if (p.bp?.diastolic) bucket.bpDia.push(p.bp.diastolic);
+      if (typeof p.weight === 'number') bucket.weight.push(p.weight);
+      if (typeof p.temperature === 'number') bucket.temp.push(p.temperature);
     }
     const rows = Array.from(map.entries()).map(([day, vals]) => {
       const avg = (arr: number[]) => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : undefined;
-      return { day, hr: avg(vals.hr), spo2: avg(vals.spo2) };
+      const avgDecimal = (arr: number[]) => arr.length ? parseFloat((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1)) : undefined;
+      return { 
+        day, 
+        hr: avg(vals.hr), 
+        spo2: avg(vals.spo2),
+        bpSys: avg(vals.bpSys),
+        bpDia: avg(vals.bpDia),
+        weight: avgDecimal(vals.weight),
+        temp: avgDecimal(vals.temp)
+      };
     });
     rows.sort((a, b) => a.day.localeCompare(b.day));
     // Add trend vs previous day
@@ -76,41 +97,9 @@ export default function VitalsPage() {
       const prev = i > 0 ? rows[i - 1] : undefined;
       const hrTrend = typeof row.hr === 'number' && typeof prev?.hr === 'number' ? row.hr - prev.hr : undefined;
       const spo2Trend = typeof row.spo2 === 'number' && typeof prev?.spo2 === 'number' ? row.spo2 - prev.spo2 : undefined;
-      return { ...row, hrTrend, spo2Trend } as { day: string; hr?: number; spo2?: number; hrTrend?: number; spo2Trend?: number };
+      return { ...row, hrTrend, spo2Trend };
     });
   }, [vitals]);
-
-  const overallTrend = useMemo(() => {
-    if (daily.length < 2) return 'Insufficient data';
-    const last = daily[daily.length - 1];
-    const prev = daily[daily.length - 2];
-    const hrDelta = (last.hr ?? 0) - (prev.hr ?? 0);
-    const spo2Delta = (last.spo2 ?? 0) - (prev.spo2 ?? 0);
-    const score = (spo2Delta) - (hrDelta / 2); // heuristic: higher SpO2, lower HR is better
-    if (score > 1) return 'Improving';
-    if (score < -1) return 'Worsening';
-    return 'Stable';
-  }, [daily]);
-
-  const vitalsData = useMemo(() => {
-    // For charting, take most recent day and show time series if present, else fallback to static
-    if (!vitals.length) {
-      return [
-        { time: "09:00", hr: 78, spo2: 98 },
-        { time: "10:00", hr: 81, spo2: 97 },
-        { time: "11:00", hr: 76, spo2: 99 },
-        { time: "12:00", hr: 85, spo2: 96 },
-        { time: "13:00", hr: 79, spo2: 98 },
-        { time: "14:00", hr: 82, spo2: 97 },
-      ];
-    }
-    const latestDay = (vitals[vitals.length - 1].date || "").split("T")[0] || vitals[vitals.length - 1].date;
-    const sameDay = vitals.filter(v => (v.date || "").startsWith(latestDay))
-      .map(v => ({ time: (v.date.includes('T') ? v.date.split('T')[1].substring(0,5) : latestDay), hr: v.hr, spo2: v.spo2 }));
-    if (sameDay.length) return sameDay;
-    // Fallback to daily series by date when no time-of-day values exist
-    return daily.map(d => ({ time: d.day, hr: d.hr, spo2: d.spo2 }));
-  }, [vitals, daily]);
 
   const openNotes = (day: string) => {
     setEditDate(day);
@@ -123,6 +112,18 @@ export default function VitalsPage() {
     setEditText("");
   };
 
+  const handleExportVitals = () => {
+    const exportData = vitals.map(v => ({
+      date: v.date,
+      hr: v.hr,
+      spo2: v.spo2,
+      bp: v.bp,
+      weight: v.weight,
+      temperature: v.temperature
+    }));
+    exportVitalsToCSV(exportData);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-black">
       <div className="container mx-auto px-4 py-8">
@@ -130,34 +131,86 @@ export default function VitalsPage() {
           <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Vitals</h1>
           <Link href="/dashboard" className="text-sm text-cyan-600">← Back to dashboard</Link>
         </div>
-        <Card className="bg-white dark:bg-zinc-900 border-gray-200 dark:border-gray-800">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-2">
-              <div className="text-sm font-medium text-gray-900 dark:text-gray-100">Heart Rate & SpO2</div>
-              <div className="text-xs">
-                <span className={`px-2 py-1 rounded-full ${overallTrend === 'Improving' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' : overallTrend === 'Worsening' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' : 'bg-gray-100 text-gray-700 dark:bg-zinc-800 dark:text-gray-300'}`}>{overallTrend}</span>
+        
+        {/* Complete Vitals History Section */}
+        <div>
+          <Card className="bg-white dark:bg-zinc-900 border-gray-200 dark:border-gray-800">
+            <CardContent className="p-4">
+              <div className="text-sm font-medium mb-4 text-gray-900 dark:text-gray-100 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span>Complete Vitals History</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">{daily.length} day(s) recorded</span>
+                </div>
+                <button
+                  onClick={handleExportVitals}
+                  disabled={vitals.length === 0}
+                  className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium bg-cyan-600 hover:bg-cyan-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+                  title="Export vitals to CSV"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Export Vitals
+                </button>
               </div>
-            </div>
-            <div className="h-[420px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={vitalsData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="colorHr" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.7} />
-                      <stop offset="95%" stopColor="#06b6d4" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" className="dark:stroke-zinc-800" />
-                  <XAxis dataKey="time" stroke="#9ca3af" />
-                  <YAxis stroke="#9ca3af" />
-                  <Tooltip />
-                  <Area type="monotone" dataKey="hr" stroke="#06b6d4" fillOpacity={1} fill="url(#colorHr)" name="Heart Rate" />
-                  <Line type="monotone" dataKey="spo2" stroke="#22c55e" dot={false} name="SpO2" />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-800">
+                      <th className="py-2 pr-4 font-medium">Date</th>
+                      <th className="py-2 pr-4 font-medium">Heart Rate</th>
+                      <th className="py-2 pr-4 font-medium">SpO2</th>
+                      <th className="py-2 pr-4 font-medium">Blood Pressure</th>
+                      <th className="py-2 pr-4 font-medium">Weight</th>
+                      <th className="py-2 pr-4 font-medium">Temperature</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {daily.length === 0 && (
+                      <tr><td className="py-4 text-center text-gray-500" colSpan={6}>No vitals recorded yet. Add vitals from the dashboard.</td></tr>
+                    )}
+                    {daily.slice().reverse().map(row => (
+                      <tr key={row.day} className="border-t border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition-colors">
+                        <td className="py-3 pr-4 font-medium text-gray-900 dark:text-gray-100">{row.day}</td>
+                        <td className="py-3 pr-4">
+                          {typeof row.hr === 'number' ? (
+                            <span className={`${row.hr < 60 ? 'text-blue-600' : row.hr > 100 ? 'text-red-600' : 'text-gray-900 dark:text-gray-100'}`}>
+                              {row.hr} bpm
+                            </span>
+                          ) : <span className="text-gray-400">-</span>}
+                        </td>
+                        <td className="py-3 pr-4">
+                          {typeof row.spo2 === 'number' ? (
+                            <span className={`${row.spo2 < 95 ? 'text-red-600' : 'text-gray-900 dark:text-gray-100'}`}>
+                              {row.spo2}%
+                            </span>
+                          ) : <span className="text-gray-400">-</span>}
+                        </td>
+                        <td className="py-3 pr-4">
+                          {typeof row.bpSys === 'number' && typeof row.bpDia === 'number' ? (
+                            <span className={`${row.bpSys > 140 || row.bpDia > 90 ? 'text-red-600' : row.bpSys < 90 || row.bpDia < 60 ? 'text-blue-600' : 'text-gray-900 dark:text-gray-100'}`}>
+                              {row.bpSys}/{row.bpDia} mmHg
+                            </span>
+                          ) : <span className="text-gray-400">-</span>}
+                        </td>
+                        <td className="py-3 pr-4">
+                          {typeof row.weight === 'number' ? (
+                            <span className="text-gray-900 dark:text-gray-100">{row.weight} kg</span>
+                          ) : <span className="text-gray-400">-</span>}
+                        </td>
+                        <td className="py-3 pr-4">
+                          {typeof row.temp === 'number' ? (
+                            <span className={`${row.temp > 37.5 ? 'text-red-600' : row.temp < 36 ? 'text-blue-600' : 'text-gray-900 dark:text-gray-100'}`}>
+                              {row.temp}°C
+                            </span>
+                          ) : <span className="text-gray-400">-</span>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
         <div className="mt-6">
           <Card className="bg-white dark:bg-zinc-900 border-gray-200 dark:border-gray-800">
