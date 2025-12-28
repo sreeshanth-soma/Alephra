@@ -5,8 +5,8 @@ import { indexName, namespace } from "@/app/config";
 import { MEDICAL_CHAT_PROMPT, CASUAL_PROMPT, isIdentityQuery, IDENTITY_RESPONSE } from "@/lib/prompts";
 import { classifyQuery, getCachedAnswer, cacheAnswer, getModelForQuery, MODELS } from "@/lib/query-router";
 import { validateMedicalResponse } from "@/lib/medical/quality-gates";
-import { validateMedicalOutput } from "@/lib/medical/validators";
-import { isReferenceQuery, extractKeyItems, createReferenceResolutionResponse, type ConversationContext } from "@/lib/medical/conversation-context";
+import { validateMedicalOutput, validateMedicalOutputSafe } from "@/lib/medical/validators";
+import { isReferenceQuery, extractKeyItems, createReferenceResolutionResponse, detectQueryType, detectAnswerMode, type ConversationContext } from "@/lib/medical/conversation-context";
 
 // Allow streaming responses up to 60 seconds for vector search operations
 export const maxDuration = 60;
@@ -167,52 +167,21 @@ export async function POST(req: Request, res: Response) {
         const vectorSearchStatus = retrievals === "<nomatches>" ? "no_matches" : "success";
         const hasVectorData = retrievals !== "<nomatches>" && retrievals.length > 50;
         
-        // CRITICAL: Run deterministic validators FIRST (hard-fail, no LLM retry)
-        const deterministicValidation = validateMedicalOutput(text, userQuestion);
+        // CRITICAL: Classify query type to determine if medical validators should apply
+        const queryType = detectQueryType(userQuestion);
         
-        if (!deterministicValidation.passed) {
-            console.warn('Deterministic validation failed:', deterministicValidation.reason);
+        // Only apply medical validators to MEDICAL_REPORT queries
+        // SYSTEM and GENERAL queries bypass validators
+        if (queryType === 'MEDICAL_REPORT') {
+            // CRITICAL: Detect answer mode for intent-aware validation
+            const answerMode = detectAnswerMode(userQuestion);
+            console.log(`VALIDATING WITH MODE: ${answerMode} for query: "${userQuestion}"`);
             
-            const safeResponse = getSafeRefusalResponse(userQuestion);
-            const tEnd = Date.now();
+            // CRITICAL: Run intent-aware validators (conditional based on answer mode)
+            const deterministicValidation = validateMedicalOutputSafe(text, userQuestion, answerMode);
             
-            return new Response(JSON.stringify({
-                text: safeResponse,
-                retrievals,
-                timings: {
-                    totalMs: tEnd - t0,
-                    pineconeMs: reportData ? (tPineconeEnd - tPineconeStart) : 0,
-                    geminiMs: tGeminiEnd - tGeminiStart,
-                    modelUsed: modelName,
-                    queryComplexity
-                },
-                vectorSearchStatus: 'safety_blocked',
-                hasVectorData,
-                safetyBlocked: true,
-                validationReason: deterministicValidation.reason
-            }), {
-                headers: { "Content-Type": "application/json" }
-            });
-        }
-        
-        // CRITICAL SAFETY: Validate response for probability/hallucination violations
-        const validation = validateMedicalResponse({
-            text,
-            reportName: undefined,
-            isMultiReport: hasMultipleReports
-        });
-        
-        // HARD FAIL: Return safe refusal if critical violations detected
-        if (!validation.passed) {
-            const hasCriticalViolation = validation.failedChecks.some(check =>
-                check.includes('probability') ||
-                check.includes('percentage') ||
-                check.includes('hallucinated') ||
-                check.includes('diagnostic framing')
-            );
-            
-            if (hasCriticalViolation) {
-                console.warn('Response failed safety validation:', validation.failedChecks);
+            if (!deterministicValidation.passed) {
+                console.warn('Deterministic validation failed:', deterministicValidation.reason);
                 
                 const safeResponse = getSafeRefusalResponse(userQuestion);
                 const tEnd = Date.now();
@@ -230,10 +199,55 @@ export async function POST(req: Request, res: Response) {
                     vectorSearchStatus: 'safety_blocked',
                     hasVectorData,
                     safetyBlocked: true,
-                    violationDetails: validation.failedChecks
+                    validationReason: deterministicValidation.reason
                 }), {
                     headers: { "Content-Type": "application/json" }
                 });
+            }
+            
+            // CRITICAL SAFETY: Quality gates validation (only for NEXT_STEPS and INFERENCE)
+            // REPORT_SUMMARY and REPORT_FACT should NOT have urgency/disclaimer checks
+            if (answerMode !== 'REPORT_SUMMARY' && answerMode !== 'REPORT_FACT') {
+                const validation = validateMedicalResponse({
+                    text,
+                    reportName: undefined,
+                    isMultiReport: hasMultipleReports
+                });
+                
+                // HARD FAIL: Return safe refusal if critical violations detected
+                if (!validation.passed) {
+                    const hasCriticalViolation = validation.failedChecks.some(check =>
+                        check.includes('probability') ||
+                        check.includes('percentage') ||
+                        check.includes('hallucinated') ||
+                        check.includes('diagnostic framing')
+                    );
+                    
+                    if (hasCriticalViolation) {
+                        console.warn('Response failed safety validation:', validation.failedChecks);
+                        
+                        const safeResponse = getSafeRefusalResponse(userQuestion);
+                        const tEnd = Date.now();
+                        
+                        return new Response(JSON.stringify({
+                            text: safeResponse,
+                            retrievals,
+                            timings: {
+                                totalMs: tEnd - t0,
+                                pineconeMs: reportData ? (tPineconeEnd - tPineconeStart) : 0,
+                                geminiMs: tGeminiEnd - tGeminiStart,
+                                modelUsed: modelName,
+                                queryComplexity
+                            },
+                            vectorSearchStatus: 'safety_blocked',
+                            hasVectorData,
+                            safetyBlocked: true,
+                            violationDetails: validation.failedChecks
+                        }), {
+                            headers: { "Content-Type": "application/json" }
+                        });
+                    }
+                }
             }
         }
         

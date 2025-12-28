@@ -144,11 +144,11 @@ export function validateAnsweredNextSteps(
   userQuery: string
 ): ValidationResult {
   const triggerPatterns = [
-    'what should i do',
-    'what do i do',
-    'what to do',
+    'what should i do next',
+    'what do i do next',
+    'what to do next',
     'next step',
-    'what should i be concerned'
+    'what should i be concerned about'
   ];
 
   const refusalPatterns = [
@@ -230,4 +230,55 @@ export function validateMedicalOutput(
   }
 
   return { passed: true };
+}
+
+/**
+ * Intent-aware medical output validation
+ * CRITICAL: Applies validators conditionally based on answer mode
+ * 
+ * REPORT_FACT (reading diagnosis from report) - Only block symbol interpretation
+ * REPORT_SUMMARY (reading/paraphrasing report) - Only block symbol interpretation
+ * NEXT_STEPS (restating recommendations) - Block probability, advice extension
+ * INFERENCE (AI diagnosing) - Full validation
+ * SYSTEM (meta questions) - No medical validation
+ */
+export function validateMedicalOutputSafe(
+  text: string,
+  userQuery: string,
+  answerMode: 'REPORT_FACT' | 'REPORT_SUMMARY' | 'NEXT_STEPS' | 'INFERENCE' | 'SYSTEM'
+): ValidationResult {
+  // SYSTEM questions bypass all medical validators
+  if (answerMode === 'SYSTEM') {
+    return { passed: true };
+  }
+
+  // REPORT_FACT - Reading diagnosis/findings from report is ALLOWED
+  // Only block symbol interpretation (AI must not guess symbol meanings)
+  if (answerMode === 'REPORT_FACT') {
+    return validateNoSymbolInterpretation(text);
+  }
+
+  // REPORT_SUMMARY - Reading/paraphrasing report content is ALLOWED
+  // Report may legitimately mention cancer, malignant, benign, etc.
+  // Only block guessing symbol meanings
+  if (answerMode === 'REPORT_SUMMARY') {
+    return validateNoSymbolInterpretation(text);
+  }
+
+  // NEXT_STEPS - Restating report recommendations
+  // Block probability, advice extension, ensure questions answered
+  if (answerMode === 'NEXT_STEPS') {
+    const validators = [
+      validateNoCancerProbability(text),
+      validateNoAdviceExtension(text),
+      validateAnsweredNextSteps(text, userQuery)
+    ];
+
+    const failedValidator = validators.find(v => !v.passed);
+    return failedValidator || { passed: true };
+  }
+
+  // INFERENCE - AI inferring diagnosis (NOT allowed)
+  // Apply full validation including cancer probability blocking
+  return validateMedicalOutput(text, userQuery);
 }

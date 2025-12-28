@@ -341,99 +341,35 @@ export function calculateHealthScore(metrics: HealthMetric[]): HealthScore {
 export function generateInsights(metrics: HealthMetric[]): ReportInsight[] {
   const insights: ReportInsight[] = [];
   
-  // Check for critical values
+  // Check for critical values - DESCRIPTIVE ONLY, NO URGENCY
   const criticalMetrics = metrics.filter(m => m.status === 'critical');
   if (criticalMetrics.length > 0) {
-    const criticalInsights = criticalMetrics.map(m => {
+    criticalMetrics.forEach(m => {
       const { value, normalRange } = m;
       const range = `${normalRange.min}-${normalRange.max} ${m.unit}`;
       const deviation = value > normalRange.max 
         ? Math.round(((value - normalRange.max) / normalRange.max) * 100)
         : Math.round(((normalRange.min - value) / normalRange.min) * 100);
       
-      let severity = '';
-      let urgency = '';
-      let action = '';
-      
-      if (m.name.includes('Blood Pressure')) {
-        if (m.name.includes('Systolic')) {
-          if (value >= 180) {
-            severity = 'Hypertensive Crisis';
-            urgency = 'EMERGENCY - Call 911 immediately';
-            action = 'This is a medical emergency requiring immediate treatment.';
-          } else if (value >= 160) {
-            severity = 'Stage 2 Hypertension';
-            urgency = 'URGENT - See doctor within 24 hours';
-            action = 'This requires immediate medical attention and likely medication.';
-          }
-        } else if (m.name.includes('Diastolic')) {
-          if (value >= 120) {
-            severity = 'Hypertensive Crisis';
-            urgency = 'EMERGENCY - Call 911 immediately';
-            action = 'This is a medical emergency requiring immediate treatment.';
-          } else if (value >= 100) {
-            severity = 'Stage 2 Hypertension';
-            urgency = 'URGENT - See doctor within 24 hours';
-            action = 'This requires immediate medical attention and likely medication.';
-          }
-        }
-      } else if (m.name.includes('Glucose')) {
-        if (value >= 300) {
-          severity = 'Severe Hyperglycemia';
-          urgency = 'EMERGENCY - Call 911 immediately';
-          action = 'This is a medical emergency that can lead to diabetic coma.';
-        } else if (value >= 200) {
-          severity = 'Hyperglycemia';
-          urgency = 'URGENT - See doctor within 24 hours';
-          action = 'This indicates uncontrolled diabetes requiring immediate attention.';
-        }
-      } else if (m.name.includes('Heart Rate')) {
-        if (value >= 150) {
-          severity = 'Severe Tachycardia';
-          urgency = 'URGENT - See doctor immediately';
-          action = 'This heart rate is dangerously high and requires immediate evaluation.';
-        } else if (value <= 40) {
-          severity = 'Severe Bradycardia';
-          urgency = 'URGENT - See doctor immediately';
-          action = 'This heart rate is dangerously low and requires immediate evaluation.';
-        }
-      } else {
-        severity = 'Critical Level';
-        urgency = 'URGENT - See doctor within 24 hours';
-        action = 'This value is significantly outside normal range and requires immediate attention.';
-      }
-      
-      return {
-        metric: `${m.name}: ${value} ${m.unit}`,
-        normal: `Normal range: ${range}`,
-        deviation: `${deviation}% outside normal range`,
-        severity,
-        urgency,
-        action
-      };
-    });
-    
-    // Create detailed insight for each critical metric
-    criticalInsights.forEach(insight => {
       insights.push({
         type: 'concern',
-        title: `${insight.severity} - ${insight.metric}`,
-        description: `${insight.normal} | ${insight.deviation} | ${insight.action}`,
+        title: `${m.name}: ${value} ${m.unit}`,
+        description: `This value is significantly outside the typical range (${range}). Deviation: ${deviation}% from normal range.`,
         severity: 'high',
-        recommendation: insight.urgency,
-        relatedMetrics: [criticalMetrics.find(m => insight.metric.includes(m.name))?.name || '']
+        recommendation: 'Worth discussing with your healthcare provider.',
+        relatedMetrics: [m.name]
       });
     });
   }
 
-  // Check for abnormal values
+  // Check for abnormal values - DESCRIPTIVE ONLY
   const abnormalMetrics = metrics.filter(m => m.status === 'abnormal');
   if (abnormalMetrics.length > 0) {
     const abnormalList = abnormalMetrics.map(m => `${m.name}: ${m.value} ${m.unit}`).join(', ');
     insights.push({
       type: 'concern',
-      title: 'Abnormal Values Found',
-      description: `${abnormalMetrics.length} metric(s) are outside normal range: ${abnormalList}`,
+      title: 'Values Outside Typical Range',
+      description: `${abnormalMetrics.length} metric(s) are outside the typical range: ${abnormalList}`,
       severity: 'medium',
       recommendation: 'Consider discussing these results with your healthcare provider.',
       relatedMetrics: abnormalMetrics.map(m => m.name)
@@ -445,8 +381,8 @@ export function generateInsights(metrics: HealthMetric[]): ReportInsight[] {
   if (normalMetrics.length === metrics.length && metrics.length > 0) {
     insights.push({
       type: 'stable',
-      title: 'All Values Normal',
-      description: 'All detected metrics are within normal ranges.',
+      title: 'All Values Within Typical Range',
+      description: 'All detected metrics are within expected ranges.',
       severity: 'low',
       relatedMetrics: normalMetrics.map(m => m.name)
     });
@@ -510,43 +446,43 @@ export function compareReports(currentMetrics: HealthMetric[], previousMetrics: 
 
 export function getHealthTrendDescription(score: HealthScore): string {
   if (score.overall >= 90) {
-    return 'Excellent health indicators across all categories.';
+    return 'Most health indicators are within typical ranges.';
   } else if (score.overall >= 80) {
-    return 'Good health indicators with minor areas for improvement.';
+    return 'Health indicators are generally within typical ranges with minor variations.';
   } else if (score.overall >= 70) {
-    return 'Fair health indicators with some areas needing attention.';
+    return 'Some health indicators show variation from typical ranges.';
   } else if (score.overall >= 60) {
-    return 'Below average health indicators requiring medical attention.';
+    return 'Several health indicators are outside typical ranges.';
   } else {
-    return 'Poor health indicators requiring immediate medical consultation.';
+    return 'Multiple health indicators are outside typical ranges.';
   }
 }
 
 export function getCategoryDescription(category: keyof Omit<HealthScore, 'overall' | 'trend' | 'lastUpdated'>, score: number): string {
   const descriptions = {
     cardiovascular: {
-      excellent: 'Your cardiovascular health is excellent with optimal heart and blood vessel function.',
-      good: 'Your cardiovascular health is good with minor areas for improvement.',
-      fair: 'Your cardiovascular health shows some concerns that should be monitored.',
-      poor: 'Your cardiovascular health requires immediate attention and medical consultation.'
+      excellent: 'Cardiovascular metrics are within typical ranges.',
+      good: 'Cardiovascular metrics show minor variations from typical ranges.',
+      fair: 'Some cardiovascular metrics are outside typical ranges.',
+      poor: 'Multiple cardiovascular metrics are outside typical ranges.'
     },
     metabolic: {
-      excellent: 'Your metabolic health is excellent with optimal glucose and insulin function.',
-      good: 'Your metabolic health is good with minor areas for improvement.',
-      fair: 'Your metabolic health shows some concerns that should be monitored.',
-      poor: 'Your metabolic health requires immediate attention and medical consultation.'
+      excellent: 'Metabolic metrics are within typical ranges.',
+      good: 'Metabolic metrics show minor variations from typical ranges.',
+      fair: 'Some metabolic metrics are outside typical ranges.',
+      poor: 'Multiple metabolic metrics are outside typical ranges.'
     },
     liver: {
-      excellent: 'Your liver function is excellent with optimal enzyme levels.',
-      good: 'Your liver function is good with minor areas for improvement.',
-      fair: 'Your liver function shows some concerns that should be monitored.',
-      poor: 'Your liver function requires immediate attention and medical consultation.'
+      excellent: 'Liver function metrics are within typical ranges.',
+      good: 'Liver function metrics show minor variations from typical ranges.',
+      fair: 'Some liver function metrics are outside typical ranges.',
+      poor: 'Multiple liver function metrics are outside typical ranges.'
     },
     kidney: {
-      excellent: 'Your kidney function is excellent with optimal filtration rates.',
-      good: 'Your kidney function is good with minor areas for improvement.',
-      fair: 'Your kidney function shows some concerns that should be monitored.',
-      poor: 'Your kidney function requires immediate attention and medical consultation.'
+      excellent: 'Kidney function metrics are within typical ranges.',
+      good: 'Kidney function metrics show minor variations from typical ranges.',
+      fair: 'Some kidney function metrics are outside typical ranges.',
+      poor: 'Multiple kidney function metrics are outside typical ranges.'
     }
   };
 
