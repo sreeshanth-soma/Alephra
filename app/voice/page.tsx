@@ -1129,12 +1129,12 @@ export default function VoiceAgentPage() {
     <div className="fixed inset-0 bg-white dark:bg-gray-950 pt-14 pb-20 md:pb-4">
       <div className="w-full h-full flex flex-col px-4 md:px-6 py-3 md:py-6 gap-2 md:gap-4 overflow-hidden">
         {/* Premium Header Section - Nivaran Style */}
-        <div className="flex-shrink-0 text-center mb-2">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-2 md:mb-3 tracking-tight leading-tight">
+        <div className="flex-shrink-0 text-center mb-1 md:mb-2">
+          <h1 className="text-xl sm:text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-1 md:mb-3 tracking-tight leading-tight">
             Your Voice Medical
-            <span className="block text-emerald-600 dark:text-emerald-500 mt-1">Assistant</span>
+            <span className="block text-emerald-600 dark:text-emerald-500 mt-0.5 md:mt-1">Assistant</span>
           </h1>
-          <p className="text-xs sm:text-sm md:text-base lg:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-xs md:text-base lg:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
             Talk naturally about your health. Get instant insights in your language.
           </p>
         </div>
@@ -1149,12 +1149,12 @@ export default function VoiceAgentPage() {
                   <div className="flex items-center gap-2 md:gap-3">
                     <button
                       onClick={() => setShowReportModal(true)}
-                      className="flex-1 min-h-[44px] px-4 flex items-center justify-between gap-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-emerald-500 dark:hover:border-emerald-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      className="flex-1 min-h-[36px] md:min-h-[44px] px-2.5 md:px-4 flex items-center justify-between gap-1.5 md:gap-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-emerald-500 dark:hover:border-emerald-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                       aria-label="Select medical report context"
                     >
-                      <div className="flex items-center gap-2 flex-1 text-left min-w-0">
-                        <FileText className="h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />
-                        <span className="text-sm md:text-base font-medium text-gray-900 dark:text-white truncate">
+                      <div className="flex items-center gap-1.5 md:gap-2 flex-1 text-left min-w-0">
+                        <FileText className="h-3.5 w-3.5 md:h-4 md:w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />
+                        <span className="text-xs md:text-base font-medium text-gray-900 dark:text-white truncate">
                           {selectedReportId === 'all' 
                             ? `All Reports (${availableReports.length})`
                             : availableReports.find(r => r.id === selectedReportId)?.fileName || 'Select Report'
@@ -1176,12 +1176,12 @@ export default function VoiceAgentPage() {
               <div className="flex flex-col md:flex-row items-stretch gap-2 md:gap-3">
                 <button
                   onClick={() => setShowLanguageModal(true)}
-                  className="flex-1 min-h-[44px] px-4 flex items-center justify-between gap-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-emerald-500 dark:hover:border-emerald-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="flex-1 min-h-[36px] md:min-h-[44px] px-2.5 md:px-4 flex items-center justify-between gap-1.5 md:gap-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-emerald-500 dark:hover:border-emerald-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   aria-label="Select response language"
                 >
-                  <div className="flex items-center gap-2 flex-1 text-left min-w-0">
-                    <Globe className="h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />
-                    <span className="text-sm md:text-base font-medium text-gray-900 dark:text-white truncate">
+                  <div className="flex items-center gap-1.5 md:gap-2 flex-1 text-left min-w-0">
+                    <Globe className="h-3.5 w-3.5 md:h-4 md:w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />
+                    <span className="text-xs md:text-base font-medium text-gray-900 dark:text-white truncate">
                       {languages.find(lang => lang.code === selectedLanguage)?.name || 'Select Language'}
                     </span>
                   </div>
@@ -1190,11 +1190,11 @@ export default function VoiceAgentPage() {
                 
                 <button
                   onClick={() => setShowSpeakerModal(true)}
-                  className="flex-1 min-h-[44px] px-4 flex items-center justify-between gap-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-emerald-500 dark:hover:border-emerald-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="flex-1 min-h-[36px] md:min-h-[44px] px-2.5 md:px-4 flex items-center justify-between gap-1.5 md:gap-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-emerald-500 dark:hover:border-emerald-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   aria-label="Select voice speaker"
                 >
-                  <div className="flex items-center gap-2 flex-1 text-left min-w-0">
-                    <UserCircle className="h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />
+                  <div className="flex items-center gap-1.5 md:gap-2 flex-1 text-left min-w-0">
+                    <UserCircle className="h-3.5 w-3.5 md:h-4 md:w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />
                     <span className="text-xs md:text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
                       {sarvamSpeakers.find(speaker => speaker.code === selectedSpeaker) ? 
                         getSpeakerNameWithNativeScript(sarvamSpeakers.find(speaker => speaker.code === selectedSpeaker)!, selectedLanguage) : 
@@ -1209,20 +1209,20 @@ export default function VoiceAgentPage() {
                     variant="outline"
                     size="sm"
                     onClick={() => setIsMuted(!isMuted)}
-                    className="flex items-center gap-1.5 text-xs px-3 md:px-4 min-h-[44px] whitespace-nowrap rounded-lg border border-gray-200 dark:border-gray-700 hover:border-emerald-500 dark:hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
+                    className="flex items-center gap-1 text-xs px-2 md:px-4 min-h-[36px] md:min-h-[44px] whitespace-nowrap rounded-lg border border-gray-200 dark:border-gray-700 hover:border-emerald-500 dark:hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
                     aria-label={isMuted ? "Unmute audio" : "Mute audio"}
                   >
-                    {isMuted ? <VolumeX className="h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" /> : <Volume2 className="h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />}
+                    {isMuted ? <VolumeX className="h-3.5 w-3.5 md:h-4 md:w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" /> : <Volume2 className="h-3.5 w-3.5 md:h-4 md:w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />}
                     <span className="hidden sm:inline">{isMuted ? 'Unmute' : 'Mute'}</span>
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => setShowClearModal(true)}
-                    className="flex items-center gap-1.5 text-xs px-3 md:px-4 min-h-[44px] whitespace-nowrap rounded-lg border border-gray-200 dark:border-gray-700 hover:border-emerald-500 dark:hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
+                    className="flex items-center gap-1 text-xs px-2 md:px-4 min-h-[36px] md:min-h-[44px] whitespace-nowrap rounded-lg border border-gray-200 dark:border-gray-700 hover:border-emerald-500 dark:hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
                     aria-label="Clear conversation history"
                   >
-                    <RotateCcw className="h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />
+                    <RotateCcw className="h-3.5 w-3.5 md:h-4 md:w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />
                     <span className="hidden sm:inline">Clear</span>
                   </Button>
                 </div>

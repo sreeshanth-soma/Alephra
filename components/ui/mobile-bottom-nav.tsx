@@ -61,7 +61,7 @@ export function MobileBottomNav() {
                 {isActive && (
                   <motion.div
                     layoutId="bottomNavIndicator"
-                    className="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-1 bg-black dark:bg-white rounded-full"
+                    className="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-1 bg-white dark:bg-black rounded-full"
                     transition={{
                       type: "spring",
                       stiffness: 500,

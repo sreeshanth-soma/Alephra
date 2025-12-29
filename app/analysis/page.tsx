@@ -131,6 +131,16 @@ const AnalysisPage = () => {
     }
   }, []); // Empty dependency array - only run once
 
+  const [isGlowing, setIsGlowing] = useState(true);
+
+  // Trigger pulse animation on mount
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsGlowing(false);
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, []);
+
   const onReportConfirmation = async (data: string) => {
     setreportData(data);
     // Fetch with cache - will only hit DB if cache expired
@@ -182,7 +192,7 @@ const AnalysisPage = () => {
   };
 
   return (
-    <div className="h-screen bg-white dark:bg-gray-950 flex overflow-hidden">
+    <div className="h-[calc(100vh-5rem)] md:h-screen bg-white dark:bg-gray-950 flex overflow-hidden pt-16">
       {/* Loading overlay */}
       <Loader 
         loadingStates={[
@@ -206,7 +216,7 @@ const AnalysisPage = () => {
       )}
 
       {/* LEFT SIDEBAR - Clean Nivaran Style */}
-      <aside className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 w-64 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-800 flex flex-col h-full transition-transform duration-300 fixed lg:relative z-40 lg:z-0`}>
+      <aside className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 w-64 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-800 flex flex-col h-[calc(100vh-9rem)] lg:h-full transition-transform duration-300 fixed lg:relative z-40 lg:z-0 top-16 lg:top-0`}>
         {/* Sidebar Header */}
         <div className="p-4 border-b border-black dark:border-white">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">Alephra</h2>
@@ -332,7 +342,11 @@ const AnalysisPage = () => {
             }}
             className="w-full group relative overflow-hidden"
           >
-            <div className="relative px-4 py-4 rounded-xl border-2 border-emerald-200 dark:border-emerald-800 bg-white dark:bg-gray-950 hover:border-emerald-400 dark:hover:border-emerald-600 transition-all duration-300 shadow-sm hover:shadow-md">
+            <div className={`relative px-4 py-4 rounded-xl border-2 bg-white dark:bg-gray-950 shadow-sm transition-all ${
+              isGlowing 
+                ? 'border-emerald-400 dark:border-emerald-500 shadow-lg shadow-emerald-500/20 dark:shadow-emerald-400/20 animate-[pulse_1.5s_ease-in-out_2]' 
+                : 'border-emerald-200 dark:border-emerald-800 hover:border-emerald-400 dark:hover:border-emerald-600 hover:shadow-md duration-300'
+            }`}>
               <div className="absolute inset-0 bg-gradient-to-r from-emerald-50/50 to-transparent dark:from-emerald-950/30 dark:to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
               <div className="relative flex items-center gap-3">
                 <div className="p-2.5 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 group-hover:scale-110 transition-transform duration-300">
@@ -417,7 +431,7 @@ const AnalysisPage = () => {
       </aside>
 
       {/* MAIN CONTENT AREA */}
-      <main className="flex-1 flex flex-col h-full bg-white dark:bg-gray-950 relative pt-16">
+      <main className="flex-1 flex flex-col bg-white dark:bg-gray-950 relative overflow-hidden h-full md:h-full">
         {/* Toggle sidebar button for mobile */}
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -429,7 +443,7 @@ const AnalysisPage = () => {
         </button>
 
         {/* Chat Content - Always Show Chat */}
-        <div className="flex-1 flex flex-col h-full w-full">
+        <div className="flex-1 flex flex-col h-full w-full p-2 md:p-4 overflow-hidden">
           <ChatComponent 
             reportData={reportData} 
             selectedReportId={selectedPrescriptionId}
@@ -455,7 +469,7 @@ const AnalysisPage = () => {
       </main>
 
       {/* Share Modal */}
-      {showSharing && reportToShare && (
+      {showSharing && reportToShare !== null && (
         <CollaborativeSharing
           prescription={reportToShare}
           onClose={() => {

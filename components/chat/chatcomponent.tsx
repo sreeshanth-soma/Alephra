@@ -123,18 +123,18 @@ const ChatComponent = ({ reportData, selectedReportId, allPrescriptions, onChang
   };
     
   return (
-    <div className="flex-1 h-full bg-white dark:bg-black relative flex flex-col rounded-xl border-2 border-black dark:border-white shadow-[8px_8px_0px_0px_rgba(0,0,0,0.1)] dark:shadow-[8px_8px_0px_0px_rgba(255,255,255,0.1)]">
+    <div className="flex-1 h-full max-h-full bg-white dark:bg-black relative flex flex-col rounded-xl border-2 border-black dark:border-white shadow-[8px_8px_0px_0px_rgba(0,0,0,0.1)] dark:shadow-[8px_8px_0px_0px_rgba(255,255,255,0.1)] overflow-hidden">
       {/* New Prominent Header */}
-      <div className="border-b-2 border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 p-3 sm:p-4 rounded-t-lg flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 mr-3 sm:mr-4">
-          <div className="bg-white dark:bg-black border-2 border-neutral-200 dark:border-neutral-700 p-2 sm:p-2.5 rounded-lg sm:rounded-xl shrink-0 shadow-sm">
-            <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-black dark:text-white" strokeWidth={2} />
+      <div className="border-b-2 border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 p-2 sm:p-4 rounded-t-lg flex items-center justify-between shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 mr-2 sm:mr-4">
+          <div className="bg-white dark:bg-black border-2 border-neutral-200 dark:border-neutral-700 p-1.5 sm:p-2.5 rounded-lg sm:rounded-xl shrink-0 shadow-sm">
+            <FileText className="w-4 h-4 sm:w-6 sm:h-6 text-black dark:text-white" strokeWidth={2} />
           </div>
           <div className="min-w-0">
-            <p className="text-[9px] sm:text-[10px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-widest mb-0.5">
+            <p className="text-[8px] sm:text-[10px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-widest mb-0">
               Current Context
             </p>
-            <h3 className="text-sm sm:text-base md:text-lg font-bold text-black dark:text-white leading-tight truncate font-mono">
+            <h3 className="text-xs sm:text-base md:text-lg font-bold text-black dark:text-white leading-tight truncate font-mono">
               {selectedReportName 
                 ? selectedReportName
                 : reportData || (allReportsData && prescriptionCount === 1) 
@@ -146,7 +146,7 @@ const ChatComponent = ({ reportData, selectedReportId, allPrescriptions, onChang
           </div>
         </div>
         
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <Button 
             variant="outline" 
             onClick={() => {
@@ -156,9 +156,9 @@ const ChatComponent = ({ reportData, selectedReportId, allPrescriptions, onChang
                 document.getElementById('report-history')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }
             }}
-            className="h-8 sm:h-9 px-2 sm:px-4 border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black font-bold font-mono text-xs uppercase tracking-wide shadow-sm hover:shadow-md active:translate-y-[1px] transition-all"
+            className="h-7 sm:h-9 px-2 sm:px-4 border-2 border-neutral-200 dark:border-neutral-700 bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black font-bold font-mono text-xs uppercase tracking-wide shadow-sm hover:shadow-md active:translate-y-[1px] transition-all"
           >
-            <RefreshCw className="w-3.5 h-3.5 sm:mr-2" />
+            <RefreshCw className="w-3 h-3 sm:mr-2" />
             <span className="hidden sm:inline">Change</span>
           </Button>
           
@@ -167,20 +167,20 @@ const ChatComponent = ({ reportData, selectedReportId, allPrescriptions, onChang
               onClick={() => setShowClearModal(true)}
               size="sm"
               variant="ghost"
-              className="h-8 w-8 sm:h-9 sm:w-9 p-0 rounded-lg hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-900/30 dark:hover:text-red-400 transition-colors"
+              className="h-7 w-7 sm:h-9 sm:w-9 p-0 rounded-lg hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-900/30 dark:hover:text-red-400 transition-colors"
               title="Clear chat history"
             >
-              <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={2.5} />
+              <Trash2 className="h-3 w-3 sm:h-4 sm:w-4" strokeWidth={2.5} />
             </Button>
           )}
         </div>
       </div>
       
-      <div className="flex-1 px-3 sm:px-6 pt-3 sm:pt-4 pb-3 sm:pb-4 overflow-y-auto">
+      <div className="flex-1 px-2 sm:px-6 pt-2 sm:pt-4 pb-2 sm:pb-4 overflow-y-scroll min-h-0 touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
         <Messages messages={messages} isLoading={isLoading} data={data} />
       </div>
       
-      <div className="px-6 pb-6 pt-4">
+      <div className="px-2 pb-2 pt-2 sm:px-6 sm:pb-6 sm:pt-4 shrink-0">
         <PlaceholdersAndVanishInput
           placeholders={[
             "What do my lab results mean?",

@@ -29,10 +29,10 @@ const MessageBox = ({ role, content }: Props) => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
     >
-      <div className={cn("flex max-w-[95%] sm:max-w-[85%] gap-2 sm:gap-3", isUser ? "flex-row-reverse" : "flex-row")}>
+      <div className={cn("flex max-w-[95%] sm:max-w-[85%] gap-1.5 sm:gap-3", isUser ? "flex-row-reverse" : "flex-row")}>
         {/* Avatar/Icon */}
         <div className={cn(
-          "w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm overflow-hidden border border-black dark:border-white",
+          "w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm overflow-hidden border border-black dark:border-white",
           isUser 
             ? "bg-black dark:bg-white hidden" // Hide user avatar
             : "bg-white dark:bg-black"
@@ -56,8 +56,8 @@ const MessageBox = ({ role, content }: Props) => {
           className={cn(
             'shadow-sm border font-sans',
             isUser
-              ? 'px-4 py-3 sm:px-5 sm:py-3.5 text-base sm:text-lg leading-relaxed text-center bg-emerald-600 text-white dark:bg-emerald-600 dark:text-white border-black dark:border-white rounded-2xl rounded-tr-sm'
-              : 'px-3 py-2.5 sm:px-5 sm:py-3.5 text-base sm:text-lg leading-relaxed bg-white dark:bg-black text-black dark:text-white border-black dark:border-white rounded-2xl rounded-tl-sm'
+              ? 'px-3 py-2 sm:px-5 sm:py-3.5 text-sm sm:text-lg leading-relaxed text-center bg-emerald-600 text-white dark:bg-emerald-600 dark:text-white border-black dark:border-white rounded-2xl rounded-tr-sm'
+              : 'px-2.5 py-2 sm:px-5 sm:py-3.5 text-sm sm:text-lg leading-relaxed bg-white dark:bg-black text-black dark:text-white border-black dark:border-white rounded-2xl rounded-tl-sm'
           )}
         >
           <Markdown text={displayContent} />

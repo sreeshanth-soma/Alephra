@@ -35,7 +35,7 @@ const Messages = ({ messages, isLoading, data }: Props) => {
   }
 
   return (
-    <div className='flex flex-col gap-4 h-full custom-scrollbar relative'>
+    <div className='flex flex-col gap-2 sm:gap-4 h-full custom-scrollbar relative'>
       {/* Subtle animated background to match brutalist theme */}
       <motion.div
         className="absolute inset-0 -z-10 bg-white dark:bg-black"

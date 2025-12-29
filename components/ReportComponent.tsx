@@ -236,7 +236,7 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
                 </div>
 
                 {/* 2-Column Layout */}
-                <div className="grid grid-cols-2 gap-6 flex-1">
+                <div className="grid grid-cols-2 gap-6 flex-1 min-h-0">
                     {/* LEFT COLUMN - Upload & Template */}
                     <div className="space-y-4 flex flex-col">
                         <div className="relative flex-1">
@@ -295,8 +295,8 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
                     </div>
 
                     {/* RIGHT COLUMN - Summary & Confirm */}
-                    <div className="space-y-3 flex flex-col">
-                        <div className="flex-1 flex flex-col space-y-2">
+                    <div className="space-y-3 flex flex-col min-h-0">
+                        <div className="flex-1 flex flex-col space-y-2 min-h-0">
                             <Label className="text-sm font-medium text-gray-900 dark:text-white">Report summary <span className="text-gray-500 dark:text-gray-400">(click to edit)</span></Label>
                             <div
                                 onClick={() => {
@@ -304,7 +304,7 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
                                     setShowSummaryModal(true);
                                 }}
                                 className="flex-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-sm p-4 cursor-pointer hover:border-emerald-500 dark:hover:border-emerald-600 transition-all overflow-y-auto"
-                            >
+                                >
                                 {reportData ? (
                                     <p className="text-gray-900 dark:text-white whitespace-pre-wrap leading-relaxed">{reportData}</p>
                                 ) : (
