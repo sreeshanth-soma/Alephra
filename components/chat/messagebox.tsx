@@ -56,7 +56,7 @@ const MessageBox = ({ role, content }: Props) => {
           className={cn(
             'shadow-sm border font-sans',
             isUser
-              ? 'px-3 py-2 sm:px-5 sm:py-3.5 text-sm sm:text-lg leading-relaxed text-center bg-emerald-600 text-white dark:bg-emerald-600 dark:text-white border-black dark:border-white rounded-2xl rounded-tr-sm'
+              ? 'px-3 py-2 sm:px-5 sm:py-3.5 text-sm sm:text-lg leading-relaxed bg-emerald-600 text-white dark:bg-emerald-600 dark:text-white border-black dark:border-white rounded-2xl rounded-tr-sm'
               : 'px-2.5 py-2 sm:px-5 sm:py-3.5 text-sm sm:text-lg leading-relaxed bg-white dark:bg-black text-black dark:text-white border-black dark:border-white rounded-2xl rounded-tl-sm'
           )}
         >

@@ -182,7 +182,7 @@ const AnalysisPage = () => {
   };
 
   return (
-    <div className="h-screen bg-white dark:bg-gray-950 flex overflow-hidden">
+    <div className="fixed inset-0 top-16 bg-white dark:bg-gray-950 flex overflow-hidden">
       {/* Loading overlay */}
       <Loader 
         loadingStates={[
@@ -208,7 +208,7 @@ const AnalysisPage = () => {
       {/* LEFT SIDEBAR - Clean Nivaran Style */}
       <aside className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 w-64 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-800 flex flex-col h-full transition-transform duration-300 fixed lg:relative z-40 lg:z-0`}>
         {/* Sidebar Header */}
-        <div className="p-4 border-b border-black dark:border-white">
+        <div className="p-4 pl-16 lg:pl-4 border-b border-black dark:border-white">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">Alephra</h2>
           <p className="text-[11px] text-gray-500 dark:text-gray-500 mt-0.5 font-medium tracking-wide">Medical Reports</p>
         </div>
@@ -311,8 +311,8 @@ const AnalysisPage = () => {
           )}
         </div>
 
-        {/* Action Buttons Section - Professional Design */}
-        <div className="p-4 space-y-3 border-t border-black dark:border-white">
+        {/* Action Buttons Section - Compact Mobile Design */}
+        <div className="p-2 pb-20 sm:p-4 lg:pb-2 space-y-1.5 sm:space-y-2 border-t border-black dark:border-white">
           {/* Share Report Button */}
           <button
             onClick={() => {
@@ -332,24 +332,24 @@ const AnalysisPage = () => {
             }}
             className="w-full group relative overflow-hidden"
           >
-            <div className="relative px-4 py-4 rounded-xl border-2 border-emerald-200 dark:border-emerald-800 bg-white dark:bg-gray-950 hover:border-emerald-400 dark:hover:border-emerald-600 transition-all duration-300 shadow-sm hover:shadow-md">
+            <div className="relative px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg sm:rounded-xl border-2 border-emerald-200 dark:border-emerald-800 bg-white dark:bg-gray-950 hover:border-emerald-400 dark:hover:border-emerald-600 transition-all duration-300 shadow-sm hover:shadow-md">
               <div className="absolute inset-0 bg-gradient-to-r from-emerald-50/50 to-transparent dark:from-emerald-950/30 dark:to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-              <div className="relative flex items-center gap-3">
-                <div className="p-2.5 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 group-hover:scale-110 transition-transform duration-300">
-                  <svg className="h-5 w-5 text-emerald-600 dark:text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+              <div className="relative flex items-center gap-2 sm:gap-2.5">
+                <div className="p-1.5 sm:p-2 rounded-md sm:rounded-lg bg-emerald-100 dark:bg-emerald-900/30 group-hover:scale-110 transition-transform duration-300">
+                  <svg className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-600 dark:text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
                   </svg>
                 </div>
-                <div className="flex-1 text-left">
-                  <p className="text-sm font-bold text-gray-900 dark:text-white tracking-tight">Share Report</p>
-                  <p className="text-[10px] text-emerald-600 dark:text-emerald-500 mt-0.5 font-semibold tracking-wide">
+                <div className="flex-1 text-left min-w-0">
+                  <p className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white tracking-tight truncate">Share Report</p>
+                  <p className="text-[9px] sm:text-[10px] text-emerald-600 dark:text-emerald-500 mt-0 sm:mt-0.5 font-semibold tracking-wide truncate">
                     {selectedPrescriptionId && shareStats[selectedPrescriptionId]?.count 
-                      ? `${shareStats[selectedPrescriptionId].count} ACTIVE ${shareStats[selectedPrescriptionId].count !== 1 ? 'LINKS' : 'LINK'}`
+                      ? `${shareStats[selectedPrescriptionId].count} ${shareStats[selectedPrescriptionId].count !== 1 ? 'LINKS' : 'LINK'}`
                       : 'CREATE LINK'
                     }
                   </p>
                 </div>
-                <svg className="h-4 w-4 text-gray-400 dark:text-gray-600 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
+                <svg className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-gray-400 dark:text-gray-600 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
               </div>
@@ -361,17 +361,17 @@ const AnalysisPage = () => {
             onClick={() => window.location.href = '/history'}
             className="w-full group relative overflow-hidden"
           >
-            <div className="relative px-4 py-4 rounded-xl border-2 border-black dark:border-white bg-white dark:bg-gray-950 hover:border-emerald-500 dark:hover:border-emerald-500 transition-all duration-300 shadow-sm hover:shadow-md">
+            <div className="relative px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg sm:rounded-xl border-2 border-black dark:border-white bg-white dark:bg-gray-950 hover:border-emerald-500 dark:hover:border-emerald-500 transition-all duration-300 shadow-sm hover:shadow-md">
               <div className="absolute inset-0 bg-gradient-to-r from-emerald-50/30 to-transparent dark:from-emerald-950/20 dark:to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-              <div className="relative flex items-center gap-3">
-                <div className="p-2.5 rounded-lg bg-gray-100 dark:bg-gray-900 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/30 group-hover:scale-110 transition-all duration-300">
-                  <BarChart3 className="h-5 w-5 text-gray-600 dark:text-gray-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-500 transition-colors" strokeWidth={2} />
+              <div className="relative flex items-center gap-2 sm:gap-2.5">
+                <div className="p-1.5 sm:p-2 rounded-md sm:rounded-lg bg-gray-100 dark:bg-gray-900 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/30 group-hover:scale-110 transition-all duration-300">
+                  <BarChart3 className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-gray-600 dark:text-gray-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-500 transition-colors" strokeWidth={2} />
                 </div>
-                <div className="flex-1 text-left">
-                  <p className="text-sm font-bold text-gray-900 dark:text-white tracking-tight">Analytics</p>
-                  <p className="text-[10px] text-gray-500 dark:text-gray-500 mt-0.5 font-semibold tracking-wide uppercase">Insights & Trends</p>
+                <div className="flex-1 text-left min-w-0">
+                  <p className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white tracking-tight truncate">Analytics</p>
+                  <p className="text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-500 mt-0 sm:mt-0.5 font-semibold tracking-wide uppercase truncate">Insights & Trends</p>
                 </div>
-                <svg className="h-4 w-4 text-gray-400 dark:text-gray-600 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
+                <svg className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-gray-400 dark:text-gray-600 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
               </div>
@@ -383,19 +383,19 @@ const AnalysisPage = () => {
             onClick={() => window.location.href = '/dashboard/timeline'}
             className="w-full group relative overflow-hidden"
           >
-            <div className="relative px-4 py-4 rounded-xl border-2 border-black dark:border-white bg-white dark:bg-gray-950 hover:border-emerald-500 dark:hover:border-emerald-500 transition-all duration-300 shadow-sm hover:shadow-md">
+            <div className="relative px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg sm:rounded-xl border-2 border-black dark:border-white bg-white dark:bg-gray-950 hover:border-emerald-500 dark:hover:border-emerald-500 transition-all duration-300 shadow-sm hover:shadow-md">
               <div className="absolute inset-0 bg-gradient-to-r from-emerald-50/30 to-transparent dark:from-emerald-950/20 dark:to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-              <div className="relative flex items-center gap-3">
-                <div className="p-2.5 rounded-lg bg-gray-100 dark:bg-gray-900 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/30 group-hover:scale-110 transition-all duration-300">
-                  <svg className="h-5 w-5 text-gray-600 dark:text-gray-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+              <div className="relative flex items-center gap-2 sm:gap-2.5">
+                <div className="p-1.5 sm:p-2 rounded-md sm:rounded-lg bg-gray-100 dark:bg-gray-900 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/30 group-hover:scale-110 transition-all duration-300">
+                  <svg className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-gray-600 dark:text-gray-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
-                <div className="flex-1 text-left">
-                  <p className="text-sm font-bold text-gray-900 dark:text-white tracking-tight">Timeline</p>
-                  <p className="text-[10px] text-gray-500 dark:text-gray-500 mt-0.5 font-semibold tracking-wide uppercase">Report History</p>
+                <div className="flex-1 text-left min-w-0">
+                  <p className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white tracking-tight truncate">Timeline</p>
+                  <p className="text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-500 mt-0 sm:mt-0.5 font-semibold tracking-wide uppercase truncate">Report History</p>
                 </div>
-                <svg className="h-4 w-4 text-gray-400 dark:text-gray-600 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
+                <svg className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-gray-400 dark:text-gray-600 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
               </div>
@@ -417,7 +417,7 @@ const AnalysisPage = () => {
       </aside>
 
       {/* MAIN CONTENT AREA */}
-      <main className="flex-1 flex flex-col bg-white dark:bg-gray-950 relative overflow-hidden h-[calc(100vh-64px-80px)] md:h-full mt-16 mb-20 md:mt-0 md:mb-0">
+      <main className="flex-1 flex flex-col bg-white dark:bg-gray-950 relative h-full overflow-hidden">
         {/* Toggle sidebar button for mobile */}
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -429,7 +429,7 @@ const AnalysisPage = () => {
         </button>
 
         {/* Chat Content - Always Show Chat */}
-        <div className="flex-1 flex flex-col h-full w-full p-2 md:p-4 md:pt-16 overflow-hidden">
+        <div className="flex-1 h-full w-full p-2 pb-24 md:p-4 md:pb-4 overflow-hidden">
           <ChatComponent 
             reportData={reportData} 
             selectedReportId={selectedPrescriptionId}

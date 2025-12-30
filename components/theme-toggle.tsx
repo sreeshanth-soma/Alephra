@@ -18,7 +18,7 @@ interface ThemeToggleProps {
   variant?: "button" | "dropdown"
 }
 
-export function ThemeToggle({ className, variant = "dropdown" }: ThemeToggleProps) {
+export function ThemeToggle({ className, variant = "button" }: ThemeToggleProps) {
   const { theme, setTheme, systemTheme } = useTheme()
 
   // Simple toggle button
@@ -27,7 +27,10 @@ export function ThemeToggle({ className, variant = "dropdown" }: ThemeToggleProp
       <Button
         variant="ghost"
         size="sm"
-        onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+        onClick={() => {
+          const currentTheme = theme === "system" ? systemTheme : theme
+          setTheme(currentTheme === "light" ? "dark" : "light")
+        }}
         className={cn(
           "w-10 h-10 rounded-full bg-white dark:bg-black backdrop-blur-sm border border-gray-300 dark:border-gray-700 shadow-lg hover:shadow-xl transition-all duration-300",
           className
