@@ -9,7 +9,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Mic, Brain } from "lucide-react";
+import { Mic, Brain, Sparkles, ArrowRight, Lock, FileSearch, MessageSquare } from "lucide-react";
 import { InfiniteMovingCardsDemo } from "@/components/InfiniteMovingCardsDemo";
 import { VerticalTimeline } from "@/components/VerticalTimeline";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -34,7 +34,7 @@ export default function Home() {
   return (
     <>
       {/* Snowfall Effect */}
-      <Snowfall
+      {/* <Snowfall
         color="#dee4fd"
         snowflakeCount={200}
         style={{
@@ -43,7 +43,7 @@ export default function Home() {
           height: '100vh',
           zIndex: 5,
         }}
-      />
+      /> */}
       
       {/* Fixed background with Waves animation */}
       <div className="fixed inset-0 z-0 bg-white dark:bg-black">
@@ -65,7 +65,30 @@ export default function Home() {
       
       <div className="relative min-h-screen z-10">
         {/* Hero Section */}
-        <div className="relative flex min-h-screen flex-col items-center justify-center px-4 pb-8">
+        <div className="relative flex min-h-screen flex-col items-center justify-center px-4 pb-8 pt-20 md:pt-8">
+          {/* Announcement Badge */}
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              delay: 0.1,
+              duration: 0.6,
+              ease: "easeOut",
+            }}
+            className="mb-6 sm:mb-8"
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-pink-500/10 dark:from-blue-500/20 dark:via-purple-500/20 dark:to-pink-500/20 border border-blue-200/50 dark:border-blue-500/30 backdrop-blur-sm">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+              </span>
+              <span className="text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300">
+                AI-Powered Health Intelligence
+              </span>
+              <Sparkles className="w-3 h-3 sm:w-4 sm:h-4 text-purple-500" />
+            </div>
+          </motion.div>
+
           <motion.div
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}
@@ -76,7 +99,7 @@ export default function Home() {
             }}
             className="text-center"
           >
-            <h1 className="text-5xl sm:text-6xl md:text-8xl lg:text-[12rem] xl:text-[14rem] font-extrabold tracking-tight text-gray-900 dark:text-gray-100 mb-6 sm:mb-8">
+            <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-[12rem] xl:text-[14rem] font-extrabold tracking-tight text-gray-900 dark:text-gray-100 mb-4 sm:mb-6">
               Alephra
             </h1>
             <motion.p
@@ -114,8 +137,9 @@ export default function Home() {
             >
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 px-4">
                 <Link href="/analysis">
-                  <HoverButton className="px-6 py-3 sm:px-8 sm:py-3.5 md:px-10 md:py-4 text-base sm:text-lg w-full sm:w-auto">
+                  <HoverButton className="px-6 py-3 sm:px-8 sm:py-3.5 md:px-10 md:py-4 text-base sm:text-lg w-full sm:w-auto group">
                     Get Started
+                    <ArrowRight className="w-4 h-4 ml-2 inline-block group-hover:translate-x-1 transition-transform" />
                   </HoverButton>
                 </Link>
                 <button 
@@ -130,6 +154,27 @@ export default function Home() {
                   Learn More
                 </button>
               </div>
+
+              {/* Trust Badges - Mobile Friendly */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1.4, duration: 0.8 }}
+                className="mt-8 sm:mt-12 flex flex-wrap items-center justify-center gap-3 sm:gap-6"
+              >
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-100/80 dark:bg-gray-800/80 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50">
+                  <Lock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <span className="text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300">Private & Secure</span>
+                </div>
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-100/80 dark:bg-gray-800/80 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50">
+                  <FileSearch className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                  <span className="text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300">Smart Report Analysis</span>
+                </div>
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-100/80 dark:bg-gray-800/80 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50">
+                  <MessageSquare className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
+                  <span className="text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300">Voice-Enabled AI</span>
+                </div>
+              </motion.div>
             </motion.div>
           </motion.div>
         </div>

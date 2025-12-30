@@ -59,9 +59,11 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-black/80 backdrop-blur-xl border-b border-gray-200/50 dark:border-gray-800/50 shadow-lg shadow-black/5 dark:shadow-black/20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+    <nav className="fixed top-0 left-0 right-0 z-50">
+      {/* Desktop navbar */}
+      <div className="hidden md:block bg-white/80 dark:bg-black/80 backdrop-blur-xl border-b border-gray-200/50 dark:border-gray-800/50 shadow-lg shadow-black/5 dark:shadow-black/20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center space-x-3 group" onClick={closeMenu}>
             <div className="relative">
@@ -139,25 +141,55 @@ const Navbar = () => {
               )}
             </div>
           </div>
+        </div>
+        </div>
+      </div>
 
-          {/* Mobile theme toggle only (bottom nav handles navigation) */}
-          <div className="md:hidden flex items-center gap-4">
-            <ThemeToggle className="relative" />
-            {/* User profile on mobile */}
-            {user && (
-              <div className="flex items-center space-x-2">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-r from-gray-800 to-black flex items-center justify-center">
-                  <span className="text-white font-bold text-sm">
-                    {user.name?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase() || 'U'}
-                  </span>
+      {/* Mobile navbar - floating pill style */}
+      <div className="md:hidden">
+        <div className="mx-3 mt-3 rounded-2xl bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl border border-gray-200/50 dark:border-gray-700/50 shadow-lg shadow-black/10 dark:shadow-black/30">
+          <div className="flex items-center justify-between h-14 px-4">
+            {/* Logo */}
+            <Link href="/" className="flex items-center space-x-2 group" onClick={closeMenu}>
+              <div className="relative">
+                <div className="w-9 h-9 rounded-xl bg-white dark:bg-white border border-gray-200 dark:border-gray-700 flex items-center justify-center shadow-md group-hover:shadow-lg transition-all duration-300 group-hover:scale-105">
+                  <Image 
+                    src="/logo.jpg" 
+                    alt="Alephra Logo" 
+                    width={28} 
+                    height={28} 
+                    style={{ width: 'auto', height: 'auto' }}
+                    className="object-contain rounded-lg"
+                  />
                 </div>
               </div>
-            )}
-            {!user && (
-              <Link href="/signin" className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white">
-                Sign In
-              </Link>
-            )}
+              <div className="flex flex-col">
+                <span className="text-lg font-bold bg-gradient-to-r from-gray-900 to-black dark:from-white dark:to-gray-300 bg-clip-text text-transparent">
+                  Alephra
+                </span>
+                <span className="text-[10px] text-gray-500 dark:text-gray-400 -mt-1">AI Healthcare</span>
+              </div>
+            </Link>
+
+            {/* Right side actions */}
+            <div className="flex items-center gap-3">
+              <ThemeToggle className="relative" />
+              {user ? (
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-r from-gray-800 to-black dark:from-gray-100 dark:to-white flex items-center justify-center shadow-md">
+                    <span className="text-white dark:text-black font-bold text-sm">
+                      {user.name?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase() || 'U'}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <Link href="/signin">
+                  <div className="px-3 py-1.5 bg-black dark:bg-white text-white dark:text-black text-sm font-medium rounded-lg shadow-md hover:shadow-lg transition-all">
+                    Sign In
+                  </div>
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </div>

@@ -296,21 +296,41 @@ const Waves: React.FC<WavesProps> = ({
       const { width, height } = boundingRef.current;
       const ctx = ctxRef.current;
       if (!ctx) return;
+
       ctx.clearRect(0, 0, width, height);
-      ctx.beginPath();
+      ctx.save();
       ctx.strokeStyle = configRef.current.lineColor;
+      ctx.lineWidth = 0.75;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.globalAlpha = 0.7;
+
       linesRef.current.forEach(points => {
-        let p1 = moved(points[0], false);
-        ctx.moveTo(p1.x, p1.y);
-        points.forEach((p, idx) => {
-          const isLast = idx === points.length - 1;
-          p1 = moved(p, !isLast);
-          const p2 = moved(points[idx + 1] || points[points.length - 1], !isLast);
-          ctx.lineTo(p1.x, p1.y);
-          if (isLast) ctx.moveTo(p2.x, p2.y);
-        });
+        if (points.length < 2) return;
+        const smoothed = points.map((p, idx) => moved(p, idx !== points.length - 1));
+
+        ctx.beginPath();
+        ctx.moveTo(smoothed[0].x, smoothed[0].y);
+
+        for (let i = 0; i < smoothed.length - 1; i++) {
+          const p0 = smoothed[i - 1] || smoothed[0];
+          const p1 = smoothed[i];
+          const p2 = smoothed[i + 1];
+          const p3 = smoothed[i + 2] || smoothed[smoothed.length - 1];
+
+          // Catmull-Rom to Bezier conversion for smooth curves
+          const cp1x = p1.x + (p2.x - p0.x) / 6;
+          const cp1y = p1.y + (p2.y - p0.y) / 6;
+          const cp2x = p2.x - (p3.x - p1.x) / 6;
+          const cp2y = p2.y - (p3.y - p1.y) / 6;
+
+          ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
+        }
+
+        ctx.stroke();
       });
-      ctx.stroke();
+
+      ctx.restore();
     }
 
     function tick(t: number) {
