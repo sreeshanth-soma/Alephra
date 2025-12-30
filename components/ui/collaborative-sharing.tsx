@@ -276,7 +276,7 @@ export const CollaborativeSharing: React.FC<CollaborativeSharingProps> = ({
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       <Eye className="h-4 w-4 inline mr-1" />
-                      Max Views (optional)
+                      Set Max Views (optional)
                     </label>
                     <Input
                       type="number"
@@ -292,7 +292,7 @@ export const CollaborativeSharing: React.FC<CollaborativeSharingProps> = ({
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     <Shield className="h-4 w-4 inline mr-1" />
-                    Password Protection (optional)
+                    Set a Password (optional)
                   </label>
                   <Input
                     type="text"

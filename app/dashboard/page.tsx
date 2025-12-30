@@ -1651,7 +1651,7 @@ export default function DashboardPage() {
         {/* Quick actions */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
           {[
-            { label: "Upload Report", description: "Simple upload & chat", classes: "bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600", href: "/report" },
+            { label: "Upload Report", description: "Simple upload & chat", classes: "bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600", href: "/analysis" },
             { label: "Health Analytics", description: "View health insights", classes: "bg-teal-600 hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-600", href: "/history" },
             { label: "Voice Assistant", description: "Talk to AI assistant", classes: "bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600", href: "/voice" },
             { label: "My Health Space", description: "Medications & appointments", classes: "bg-slate-600 hover:bg-slate-700 dark:bg-slate-500 dark:hover:bg-slate-600", href: "/care-plan" },

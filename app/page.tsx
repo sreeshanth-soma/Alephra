@@ -77,15 +77,14 @@ export default function Home() {
             }}
             className="mb-6 sm:mb-8"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-pink-500/10 dark:from-blue-500/20 dark:via-purple-500/20 dark:to-pink-500/20 border border-blue-200/50 dark:border-blue-500/30 backdrop-blur-sm">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 dark:bg-gray-900/90 border border-gray-200 dark:border-gray-700 backdrop-blur-sm shadow-sm">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
-              <span className="text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300">
-                AI-Powered Health Intelligence
+              <span className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
+                Medical Intelligence Platform
               </span>
-              <Sparkles className="w-3 h-3 sm:w-4 sm:h-4 text-purple-500" />
             </div>
           </motion.div>
 

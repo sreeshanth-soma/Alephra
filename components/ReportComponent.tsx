@@ -228,50 +228,21 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
     }
 
     return (
-        <div className="bg-white dark:bg-gray-950 rounded-lg p-6 h-full">
-            <div className="space-y-6 h-full flex flex-col">
-                <div className="text-center border-b border-gray-200 dark:border-gray-800 pb-4">
-                    <h3 className="text-2xl font-semibold text-gray-900 dark:text-white mb-2">Upload <span className="text-emerald-600">Medical Report</span></h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Upload your medical report for AI-powered analysis</p>
+        <div className="bg-white dark:bg-gray-950 rounded-lg p-3 md:p-6 h-full">
+            <div className="space-y-3 md:space-y-6 h-full flex flex-col">
+                <div className="text-center border-b border-gray-200 dark:border-gray-800 pb-2 md:pb-4">
+                    <h3 className="text-lg md:text-2xl font-semibold text-gray-900 dark:text-white mb-1 md:mb-2">Upload <span className="text-emerald-600">Medical Report</span></h3>
+                    <p className="text-xs md:text-sm text-gray-600 dark:text-gray-400">Upload your medical report for AI-powered analysis</p>
                 </div>
 
                 {/* 2-Column Layout */}
-                <div className="grid grid-cols-2 gap-6 flex-1 min-h-0">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6 flex-1 min-h-0">
                     {/* LEFT COLUMN - Upload & Template */}
-                    <div className="space-y-4 flex flex-col">
+                    <div className="space-y-2 md:space-y-4 flex flex-col">
                         <div className="relative flex-1">
                             <FileUpload onChange={handleSelectedFiles} />
                         </div>
                         
-                        {/* Template Quick Access */}
-                        <div className="flex items-center gap-3 p-4 rounded-lg bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900">
-                            <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 flex items-center justify-center text-xl shadow-sm">
-                                💡
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-gray-900 dark:text-white leading-tight">
-                                    Use templates for common tests
-                                </p>
-                                <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
-                                    Auto-fill fields for CBC, lipid panel, and more
-                                </p>
-                            </div>
-                            <Button
-                                variant="default"
-                                size="sm"
-                                className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs border-0 transition-all shadow-sm hover:shadow px-3 py-2"
-                                onClick={() => {
-                                    const templatesBtn = document.querySelector('[data-templates-button]');
-                                    if (templatesBtn) {
-                                        (templatesBtn as HTMLElement).click();
-                                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                                    }
-                                }}
-                            >
-                                Open
-                            </Button>
-                        </div>
-
                         <Button 
                             onClick={() => {
                                 if (!session) {
@@ -281,7 +252,7 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
                                 extractDetails();
                             }}
                             disabled={!base64Data || isLoading}
-                            className="w-full rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 disabled:text-gray-500 dark:disabled:bg-gray-800 dark:disabled:text-gray-600 transition-all font-medium text-sm text-white shadow-sm hover:shadow py-3"
+                            className="w-full rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 disabled:text-gray-500 dark:disabled:bg-gray-800 dark:disabled:text-gray-600 transition-all font-medium text-sm text-white shadow-sm hover:shadow py-2 md:py-3"
                         >
                             {isLoading ? (
                                 <div className="flex items-center justify-center space-x-2">
@@ -295,15 +266,15 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
                     </div>
 
                     {/* RIGHT COLUMN - Summary & Confirm */}
-                    <div className="space-y-3 flex flex-col min-h-0">
-                        <div className="flex-1 flex flex-col space-y-2 min-h-0">
+                    <div className="space-y-2 md:space-y-3 flex flex-col min-h-0 md:flex-1">
+                        <div className="flex flex-col space-y-2 md:flex-1 md:min-h-0 md:min-h-[300px]">
                             <Label className="text-sm font-medium text-gray-900 dark:text-white">Report summary <span className="text-gray-500 dark:text-gray-400">(click to edit)</span></Label>
                             <div
                                 onClick={() => {
                                     setTempReportData(reportData);
                                     setShowSummaryModal(true);
                                 }}
-                                className="flex-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-sm p-4 cursor-pointer hover:border-emerald-500 dark:hover:border-emerald-600 transition-all overflow-y-auto"
+                                className="min-h-[100px] md:flex-1 md:min-h-0 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-sm p-3 md:p-4 cursor-pointer hover:border-emerald-500 dark:hover:border-emerald-600 transition-all overflow-y-auto"
                                 >
                                 {reportData ? (
                                     <p className="text-gray-900 dark:text-white whitespace-pre-wrap leading-relaxed">{reportData}</p>
@@ -320,7 +291,7 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
                                 setReportData("");
                             }}
                             disabled={!reportData.trim()}
-                            className="w-full rounded-lg border border-emerald-600 dark:border-emerald-600 bg-white dark:bg-gray-950 text-emerald-600 dark:text-emerald-500 hover:bg-emerald-600 hover:text-white dark:hover:bg-emerald-600 dark:hover:text-white disabled:bg-gray-100 disabled:text-gray-400 disabled:border-gray-200 dark:disabled:bg-gray-900 dark:disabled:text-gray-600 dark:disabled:border-gray-800 transition-all font-medium text-sm py-3"
+                            className="w-full mt-2 md:mt-4 rounded-lg border border-emerald-600 dark:border-emerald-600 bg-white dark:bg-gray-950 text-emerald-600 dark:text-emerald-500 hover:bg-emerald-600 hover:text-white dark:hover:bg-emerald-600 dark:hover:text-white disabled:bg-gray-100 disabled:text-gray-400 disabled:border-gray-200 dark:disabled:bg-gray-900 dark:disabled:text-gray-600 dark:disabled:border-gray-800 transition-all font-medium text-sm py-2 md:py-3"
                         >
                             Confirm & continue
                         </Button>

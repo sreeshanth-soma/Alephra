@@ -921,7 +921,7 @@ export default function CarePlanPage() {
                   <Button
                     variant="outline"
                     className="w-full justify-start"
-                    onClick={() => window.location.href = '/report'}
+                    onClick={() => window.location.href = '/analysis'}
                   >
                     <FileText className="w-4 h-4 mr-2" />
                     Upload New Report
