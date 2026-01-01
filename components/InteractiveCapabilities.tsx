@@ -9,39 +9,41 @@ const capabilities = [
     description: "Ask questions in plain language. Get instant answers from your complete medical history.",
     illustration: (
       <svg viewBox="0 0 240 140" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
-        {/* Search interface with RAG visualization */}
         <defs>
-          <linearGradient id="searchGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#3b82f6" />
+          <linearGradient id="searchGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#6366f1" />
             <stop offset="100%" stopColor="#8b5cf6" />
           </linearGradient>
+          <filter id="softShadow1" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="4" stdDeviation="8" floodOpacity="0.15"/>
+          </filter>
         </defs>
         
-        {/* Search bar */}
-        <rect x="30" y="25" width="180" height="35" rx="18" fill="white" stroke="#e5e7eb" strokeWidth="3" className="drop-shadow-lg" />
-        <circle cx="55" cy="42.5" r="8" fill="url(#searchGradient)" />
-        <text x="75" y="47" fontSize="11" fill="#9ca3af">What does my blood test mean?</text>
+        {/* Search bar - clean pill shape */}
+        <rect x="30" y="20" width="180" height="40" rx="20" fill="white" filter="url(#softShadow1)" />
+        <circle cx="55" cy="40" r="10" fill="url(#searchGrad1)" />
+        <text x="75" y="44" fontSize="8" fill="#000000" fontFamily="system-ui">What does my blood test mean?</text>
         
-        {/* RAG retrieval visualization - documents */}
-        <g opacity="0.9">
-          <rect x="40" y="75" width="50" height="50" rx="8" fill="#dbeafe" className="drop-shadow-md" />
-          <rect x="48" y="83" width="34" height="3" rx="1.5" fill="#3b82f6" opacity="0.6" />
-          <rect x="48" y="91" width="28" height="3" rx="1.5" fill="#3b82f6" opacity="0.4" />
-          <rect x="48" y="99" width="32" height="3" rx="1.5" fill="#3b82f6" opacity="0.6" />
-          
-          <rect x="95" y="75" width="50" height="50" rx="8" fill="#e0e7ff" className="drop-shadow-md" />
-          <rect x="103" y="83" width="34" height="3" rx="1.5" fill="#6366f1" opacity="0.6" />
-          <rect x="103" y="91" width="30" height="3" rx="1.5" fill="#6366f1" opacity="0.4" />
-          
-          <rect x="150" y="75" width="50" height="50" rx="8" fill="#f3e8ff" className="drop-shadow-md" />
-          <rect x="158" y="83" width="34" height="3" rx="1.5" fill="#8b5cf6" opacity="0.6" />
-          <rect x="158" y="91" width="26" height="3" rx="1.5" fill="#8b5cf6" opacity="0.4" />
-        </g>
+        {/* Connecting lines - dashed */}
+        <line x1="65" y1="60" x2="65" y2="80" stroke="#6366f1" strokeWidth="2" strokeDasharray="4,4" opacity="0.4" />
+        <line x1="120" y1="60" x2="120" y2="80" stroke="#818cf8" strokeWidth="2" strokeDasharray="4,4" opacity="0.4" />
+        <line x1="175" y1="60" x2="175" y2="80" stroke="#a78bfa" strokeWidth="2" strokeDasharray="4,4" opacity="0.4" />
         
-        {/* Connection lines showing RAG */}
-        <path d="M 65 60 L 65 75" stroke="#3b82f6" strokeWidth="2" strokeDasharray="3,3" opacity="0.5" />
-        <path d="M 120 60 L 120 75" stroke="#6366f1" strokeWidth="2" strokeDasharray="3,3" opacity="0.5" />
-        <path d="M 175 60 L 175 75" stroke="#8b5cf6" strokeWidth="2" strokeDasharray="3,3" opacity="0.5" />
+        {/* Document cards - soft rounded */}
+        <rect x="40" y="80" width="50" height="45" rx="10" fill="#dbeafe" />
+        <rect x="48" y="90" width="34" height="4" rx="2" fill="#3b82f6" opacity="0.5" />
+        <rect x="48" y="98" width="28" height="4" rx="2" fill="#3b82f6" opacity="0.3" />
+        <rect x="48" y="106" width="32" height="4" rx="2" fill="#3b82f6" opacity="0.5" />
+        
+        <rect x="95" y="80" width="50" height="45" rx="10" fill="#e0e7ff" />
+        <rect x="103" y="90" width="34" height="4" rx="2" fill="#6366f1" opacity="0.5" />
+        <rect x="103" y="98" width="30" height="4" rx="2" fill="#6366f1" opacity="0.3" />
+        <rect x="103" y="106" width="26" height="4" rx="2" fill="#6366f1" opacity="0.5" />
+        
+        <rect x="150" y="80" width="50" height="45" rx="10" fill="#ede9fe" />
+        <rect x="158" y="90" width="34" height="4" rx="2" fill="#8b5cf6" opacity="0.5" />
+        <rect x="158" y="98" width="26" height="4" rx="2" fill="#8b5cf6" opacity="0.3" />
+        <rect x="158" y="106" width="30" height="4" rx="2" fill="#8b5cf6" opacity="0.5" />
       </svg>
     ),
     tags: ["Semantic Search", "Context-Aware", "Cited Sources"],
@@ -52,39 +54,56 @@ const capabilities = [
     description: "Talk to Alephra in 10+ languages. Hands-free medical consultations and queries.",
     illustration: (
       <svg viewBox="0 0 240 140" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
-        {/* Microphone with sound waves */}
         <defs>
-          <linearGradient id="micGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#10b981" />
-            <stop offset="100%" stopColor="#059669" />
+          <linearGradient id="voiceGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#34d399" />
+            <stop offset="100%" stopColor="#10b981" />
           </linearGradient>
+          <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="8" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
         </defs>
         
-        {/* Central microphone */}
-        <ellipse cx="120" cy="55" rx="20" ry="28" fill="url(#micGradient)" className="drop-shadow-lg" />
-        <rect x="110" y="83" width="20" height="8" rx="4" fill="url(#micGradient)" />
-        <rect x="115" y="91" width="10" height="20" rx="2" fill="#6b7280" />
-        <rect x="105" y="111" width="30" height="4" rx="2" fill="#6b7280" />
+        {/* Center microphone circle */}
+        <circle cx="120" cy="55" r="35" fill="#d1fae5" />
+        <circle cx="120" cy="55" r="25" fill="url(#voiceGrad)" filter="url(#softGlow)" />
         
-        {/* Sound waves */}
-        <g opacity="0.6">
-          <path d="M 80 45 Q 75 55 80 65" stroke="#10b981" strokeWidth="3" fill="none" strokeLinecap="round">
-            <animate attributeName="opacity" values="0.3;0.8;0.3" dur="1.5s" repeatCount="indefinite" />
-          </path>
-          <path d="M 160 45 Q 165 55 160 65" stroke="#10b981" strokeWidth="3" fill="none" strokeLinecap="round">
-            <animate attributeName="opacity" values="0.8;0.3;0.8" dur="1.5s" repeatCount="indefinite" />
-          </path>
-          
-          <path d="M 65 35 Q 58 55 65 75" stroke="#10b981" strokeWidth="2.5" fill="none" strokeLinecap="round">
-            <animate attributeName="opacity" values="0.2;0.6;0.2" dur="2s" repeatCount="indefinite" />
-          </path>
-          <path d="M 175 35 Q 182 55 175 75" stroke="#10b981" strokeWidth="2.5" fill="none" strokeLinecap="round">
-            <animate attributeName="opacity" values="0.6;0.2;0.6" dur="2s" repeatCount="indefinite" />
-          </path>
-        </g>
+        {/* Mic icon */}
+        <rect x="114" y="42" width="12" height="20" rx="6" fill="white" />
+        <path d="M108 55 Q108 68 120 68 Q132 68 132 55" stroke="white" strokeWidth="3" fill="none" strokeLinecap="round" />
+        <line x1="120" y1="68" x2="120" y2="75" stroke="white" strokeWidth="3" strokeLinecap="round" />
         
-        {/* Language indicators */}
-        <text x="120" y="130" textAnchor="middle" fontSize="10" fill="#6b7280" fontWeight="600">EN • HI • TE • TA • KN</text>
+        {/* Sound waves - animated */}
+        <path d="M75 45 Q68 55 75 65" stroke="#10b981" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.6">
+          <animate attributeName="opacity" values="0.3;0.8;0.3" dur="1.5s" repeatCount="indefinite" />
+        </path>
+        <path d="M60 35 Q50 55 60 75" stroke="#10b981" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity="0.4">
+          <animate attributeName="opacity" values="0.2;0.5;0.2" dur="2s" repeatCount="indefinite" />
+        </path>
+        
+        <path d="M165 45 Q172 55 165 65" stroke="#10b981" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.6">
+          <animate attributeName="opacity" values="0.8;0.3;0.8" dur="1.5s" repeatCount="indefinite" />
+        </path>
+        <path d="M180 35 Q190 55 180 75" stroke="#10b981" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity="0.4">
+          <animate attributeName="opacity" values="0.5;0.2;0.5" dur="2s" repeatCount="indefinite" />
+        </path>
+        
+        {/* Language pills */}
+        <rect x="45" y="100" width="35" height="22" rx="11" fill="#ecfdf5" />
+        <text x="62.5" y="115" textAnchor="middle" fontSize="10" fill="#059669" fontWeight="600">EN</text>
+        
+        <rect x="85" y="100" width="35" height="22" rx="11" fill="#ecfdf5" />
+        <text x="102.5" y="115" textAnchor="middle" fontSize="10" fill="#059669" fontWeight="600">हिं</text>
+        
+        <rect x="125" y="100" width="35" height="22" rx="11" fill="#ecfdf5" />
+        <text x="142.5" y="115" textAnchor="middle" fontSize="10" fill="#059669" fontWeight="600">తె</text>
+        
+        <rect x="165" y="100" width="35" height="22" rx="11" fill="#ecfdf5" />
+        <text x="182.5" y="115" textAnchor="middle" fontSize="10" fill="#059669" fontWeight="600">+7</text>
       </svg>
     ),
     tags: ["10+ Languages", "Voice Commands", "Hands-Free"],
@@ -95,41 +114,53 @@ const capabilities = [
     description: "Upload any report. AI extracts values, flags abnormalities, explains in simple terms.",
     illustration: (
       <svg viewBox="0 0 240 140" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
-        {/* Document being analyzed */}
-        <rect x="50" y="15" width="140" height="110" rx="12" fill="white" stroke="#e5e7eb" strokeWidth="3" className="drop-shadow-xl" />
+        <defs>
+          <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#a78bfa" />
+            <stop offset="100%" stopColor="#8b5cf6" />
+          </linearGradient>
+          <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="130%">
+            <feDropShadow dx="0" dy="6" stdDeviation="10" floodOpacity="0.12"/>
+          </filter>
+        </defs>
         
-        {/* AI scanning beam */}
-        <rect x="50" y="50" width="140" height="25" fill="#3b82f6" opacity="0.1">
-          <animate attributeName="y" values="15;100;15" dur="3s" repeatCount="indefinite" />
+        {/* Main document */}
+        <rect x="60" y="15" width="120" height="100" rx="14" fill="white" filter="url(#cardShadow)" />
+        
+        {/* Header */}
+        <rect x="60" y="15" width="120" height="30" rx="14" fill="#faf5ff" />
+        <rect x="60" y="35" width="120" height="10" fill="#faf5ff" />
+        <text x="120" y="35" textAnchor="middle" fontSize="11" fill="#7c3aed" fontWeight="600">Blood Report</text>
+        
+        {/* Scan line animation */}
+        <rect x="60" y="45" width="120" height="3" fill="#8b5cf6" opacity="0.3">
+          <animate attributeName="y" values="45;105;45" dur="2.5s" repeatCount="indefinite" />
         </rect>
         
-        {/* Report content with highlights */}
-        <text x="65" y="32" fontSize="10" fontWeight="bold" fill="#1f2937">Blood Test Report</text>
-        <line x1="65" y1="36" x2="175" y2="36" stroke="#e5e7eb" strokeWidth="1.5" />
+        {/* Report rows */}
+        <g>
+          <rect x="75" y="55" width="70" height="10" rx="5" fill="#f3f4f6" />
+          <circle cx="160" cy="60" r="6" fill="#22c55e" />
+          <path d="M157 60 L159 62 L163 58" stroke="white" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
         
-        {/* Normal value */}
-        <rect x="65" y="45" width="110" height="8" rx="4" fill="#e5e7eb" />
-        <circle cx="180" cy="49" r="4" fill="#10b981" />
+        <g>
+          <rect x="75" y="72" width="55" height="10" rx="5" fill="#fef2f2" />
+          <circle cx="160" cy="77" r="6" fill="#ef4444">
+            <animate attributeName="r" values="6;8;6" dur="1.5s" repeatCount="indefinite" />
+          </circle>
+          <text x="160" y="80" textAnchor="middle" fontSize="8" fill="white" fontWeight="bold">!</text>
+        </g>
         
-        {/* Highlighted abnormal value */}
-        <rect x="65" y="60" width="90" height="8" rx="4" fill="#fee2e2" />
-        <circle cx="180" cy="64" r="4" fill="#ef4444">
-          <animate attributeName="r" values="4;6;4" dur="1.5s" repeatCount="indefinite" />
-        </circle>
+        <g>
+          <rect x="75" y="89" width="65" height="10" rx="5" fill="#fffbeb" />
+          <circle cx="160" cy="94" r="6" fill="#f59e0b" />
+          <text x="160" y="97" textAnchor="middle" fontSize="8" fill="white" fontWeight="bold">~</text>
+        </g>
         
-        {/* Normal value */}
-        <rect x="65" y="75" width="100" height="8" rx="4" fill="#e5e7eb" />
-        <circle cx="180" cy="79" r="4" fill="#10b981" />
-        
-        {/* Warning value */}
-        <rect x="65" y="90" width="85" height="8" rx="4" fill="#fef3c7" />
-        <circle cx="180" cy="94" r="4" fill="#f59e0b">
-          <animate attributeName="r" values="4;5.5;4" dur="2s" repeatCount="indefinite" />
-        </circle>
-        
-        {/* AI badge */}
-        <circle cx="170" cy="110" r="15" fill="#8b5cf6" className="drop-shadow-md" />
-        <text x="170" y="115" textAnchor="middle" fontSize="16" fill="white">🤖</text>
+        {/* AI Badge */}
+        <circle cx="175" cy="110" r="18" fill="url(#purpleGrad)" filter="url(#cardShadow)" />
+        <text x="175" y="114" textAnchor="middle" fontSize="11" fill="white" fontWeight="600">AI</text>
       </svg>
     ),
     tags: ["Auto-Extract", "Flag Abnormalities", "Plain English"],
@@ -140,41 +171,53 @@ const capabilities = [
     description: "Share reports securely with doctors or family. Customizable access and expiration.",
     illustration: (
       <svg viewBox="0 0 240 140" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
-        {/* Share illustration */}
         <defs>
-          <linearGradient id="shareGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#6366f1" />
-            <stop offset="100%" stopColor="#8b5cf6" />
+          <linearGradient id="indigoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#818cf8" />
+            <stop offset="100%" stopColor="#6366f1" />
           </linearGradient>
+          <filter id="nodeShadow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="3" stdDeviation="5" floodOpacity="0.15"/>
+          </filter>
         </defs>
         
         {/* Central document */}
-        <rect x="90" y="30" width="60" height="80" rx="8" fill="white" stroke="#e5e7eb" strokeWidth="3" className="drop-shadow-lg" />
-        <rect x="100" y="45" width="40" height="4" rx="2" fill="#d1d5db" />
-        <rect x="100" y="55" width="35" height="4" rx="2" fill="#d1d5db" />
-        <rect x="100" y="65" width="38" height="4" rx="2" fill="#d1d5db" />
+        <rect x="95" y="35" width="50" height="65" rx="10" fill="white" filter="url(#nodeShadow)" />
+        <rect x="103" y="48" width="34" height="4" rx="2" fill="#e0e7ff" />
+        <rect x="103" y="56" width="28" height="4" rx="2" fill="#e0e7ff" />
+        <rect x="103" y="64" width="32" height="4" rx="2" fill="#e0e7ff" />
+        <rect x="103" y="72" width="26" height="4" rx="2" fill="#e0e7ff" />
         
-        {/* Share arrows */}
-        <g opacity="0.8">
-          {/* To left */}
-          <path d="M 90 70 L 50 50" stroke="url(#shareGradient)" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="40" cy="45" r="12" fill="url(#shareGradient)" className="drop-shadow-md" />
-          <text x="40" y="50" textAnchor="middle" fontSize="14" fill="white">👨</text>
-          
-          {/* To right */}
-          <path d="M 150 70 L 190 50" stroke="url(#shareGradient)" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="200" cy="45" r="12" fill="url(#shareGradient)" className="drop-shadow-md" />
-          <text x="200" y="50" textAnchor="middle" fontSize="14" fill="white">👩</text>
-          
-          {/* To bottom */}
-          <path d="M 120 110 L 120 125" stroke="url(#shareGradient)" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="120" cy="130" r="12" fill="url(#shareGradient)" className="drop-shadow-md" />
-          <text x="120" y="135" textAnchor="middle" fontSize="14" fill="white">🏥</text>
-        </g>
+        {/* Share center icon */}
+        <circle cx="120" cy="67" r="12" fill="url(#indigoGrad)" />
+        <circle cx="120" cy="67" r="4" fill="white" />
         
-        {/* Share icon */}
-        <circle cx="120" cy="70" r="15" fill="url(#shareGradient)" className="drop-shadow-lg" />
-        <text x="120" y="76" textAnchor="middle" fontSize="18" fill="white">🔗</text>
+        {/* Connection lines with animated dash */}
+        <line x1="108" y1="55" x2="60" y2="35" stroke="#6366f1" strokeWidth="2" strokeDasharray="4,4" opacity="0.5">
+          <animate attributeName="stroke-dashoffset" values="0;8" dur="1s" repeatCount="indefinite" />
+        </line>
+        <line x1="132" y1="55" x2="180" y2="35" stroke="#6366f1" strokeWidth="2" strokeDasharray="4,4" opacity="0.5">
+          <animate attributeName="stroke-dashoffset" values="0;8" dur="1s" repeatCount="indefinite" />
+        </line>
+        <line x1="120" y1="100" x2="120" y2="120" stroke="#6366f1" strokeWidth="2" strokeDasharray="4,4" opacity="0.5">
+          <animate attributeName="stroke-dashoffset" values="0;8" dur="1s" repeatCount="indefinite" />
+        </line>
+        
+        {/* User nodes */}
+        <circle cx="50" cy="28" r="18" fill="#eef2ff" />
+        <circle cx="50" cy="25" r="7" fill="#c7d2fe" />
+        <ellipse cx="50" cy="38" rx="10" ry="6" fill="#c7d2fe" />
+        
+        <circle cx="190" cy="28" r="18" fill="#eef2ff" />
+        <circle cx="190" cy="25" r="7" fill="#c7d2fe" />
+        <ellipse cx="190" cy="38" rx="10" ry="6" fill="#c7d2fe" />
+        
+        {/* Hospital icon */}
+        <circle cx="120" cy="125" r="14" fill="#eef2ff" />
+        <rect x="114" y="118" width="12" height="14" rx="2" fill="#6366f1" />
+        <rect x="117" y="121" width="2" height="4" fill="white" />
+        <rect x="121" y="121" width="2" height="4" fill="white" />
+        <rect x="118" y="127" width="4" height="5" fill="white" />
       </svg>
     ),
     tags: ["Secure Links", "Access Control", "Time-Limited"],
@@ -185,37 +228,40 @@ const capabilities = [
     description: "Set health goals. Track progress. Get daily reminders to stay motivated.",
     illustration: (
       <svg viewBox="0 0 240 140" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
-        {/* Health goals dashboard */}
         <defs>
-          <linearGradient id="goalGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#10b981" />
-            <stop offset="100%" stopColor="#059669" />
+          <linearGradient id="progressGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#34d399" />
+            <stop offset="100%" stopColor="#10b981" />
           </linearGradient>
+          <linearGradient id="progressGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#60a5fa" />
+            <stop offset="100%" stopColor="#3b82f6" />
+          </linearGradient>
+          <filter id="healthShadow" x="-10%" y="-10%" width="120%" height="130%">
+            <feDropShadow dx="0" dy="4" stdDeviation="6" floodOpacity="0.1"/>
+          </filter>
         </defs>
         
-        {/* Main card */}
-        <rect x="50" y="25" width="140" height="90" rx="12" fill="white" stroke="#e5e7eb" strokeWidth="3" className="drop-shadow-xl" />
+        {/* Main card - centered */}
+        <rect x="50" y="15" width="140" height="105" rx="14" fill="white" filter="url(#healthShadow)" />
         
-        {/* Header */}
-        <text x="120" y="45" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#1f2937">Health Goals</text>
-        <line x1="65" y1="52" x2="175" y2="52" stroke="#e5e7eb" strokeWidth="2" />
+        {/* Header with trophy */}
+        <rect x="50" y="15" width="140" height="32" rx="14" fill="#f0fdf4" />
+        <rect x="50" y="37" width="140" height="10" fill="#f0fdf4" />
+        <text x="90" y="36" fontSize="11" fill="#166534" fontWeight="600">Health Goals</text>
+        <circle cx="165" cy="31" r="12" fill="#fef3c7" />
+        <text x="165" y="36" textAnchor="middle" fontSize="12">🏆</text>
         
-        {/* Goal items with progress */}
-        {/* Weight goal */}
-        <text x="65" y="68" fontSize="10" fill="#6b7280">Weight</text>
-        <rect x="65" y="72" width="110" height="6" rx="3" fill="#e5e7eb" />
-        <rect x="65" y="72" width="75" height="6" rx="3" fill="url(#goalGradient)" />
-        <text x="180" y="77" fontSize="9" fill="#10b981" fontWeight="bold">68%</text>
+        {/* Progress bars - properly contained */}
+        <text x="62" y="62" fontSize="9" fill="#6b7280">Weight Goal</text>
+        <rect x="62" y="67" width="100" height="7" rx="3.5" fill="#e5e7eb" />
+        <rect x="62" y="67" width="70" height="7" rx="3.5" fill="url(#progressGrad)" />
+        <text x="168" y="73" fontSize="8" fill="#10b981" fontWeight="600">70%</text>
         
-        {/* BP goal */}
-        <text x="65" y="92" fontSize="10" fill="#6b7280">Blood Pressure</text>
-        <rect x="65" y="96" width="110" height="6" rx="3" fill="#e5e7eb" />
-        <rect x="65" y="96" width="90" height="6" rx="3" fill="url(#goalGradient)" />
-        <text x="180" y="101" fontSize="9" fill="#10b981" fontWeight="bold">82%</text>
-        
-        {/* Trophy icon */}
-        <circle cx="175" cy="35" r="10" fill="#f59e0b" className="drop-shadow-md" />
-        <text x="175" y="40" textAnchor="middle" fontSize="12" fill="white">🏆</text>
+        <text x="62" y="90" fontSize="9" fill="#6b7280">Daily Steps</text>
+        <rect x="62" y="95" width="100" height="7" rx="3.5" fill="#e5e7eb" />
+        <rect x="62" y="95" width="85" height="7" rx="3.5" fill="url(#progressGrad2)" />
+        <text x="168" y="101" fontSize="8" fill="#3b82f6" fontWeight="600">85%</text>
       </svg>
     ),
     tags: ["Goal Setting", "Progress Tracking", "Daily Reminders"],
@@ -226,49 +272,52 @@ const capabilities = [
     description: "Track trends. Get early warnings. AI spots patterns you might miss.",
     illustration: (
       <svg viewBox="0 0 240 140" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
-        {/* Chart with trend line */}
         <defs>
-          <linearGradient id="chartGradient" x1="0%" y1="100%" x2="0%" y2="0%">
-            <stop offset="0%" stopColor="#f59e0b" opacity="0.2" />
-            <stop offset="100%" stopColor="#ef4444" opacity="0.6" />
+          <linearGradient id="chartFill" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stopColor="#fed7aa" stopOpacity="0.3" />
+            <stop offset="100%" stopColor="#fb923c" stopOpacity="0.6" />
+          </linearGradient>
+          <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#22c55e" />
+            <stop offset="50%" stopColor="#f59e0b" />
+            <stop offset="100%" stopColor="#ef4444" />
           </linearGradient>
         </defs>
         
-        {/* Chart background */}
-        <rect x="40" y="20" width="160" height="100" rx="8" fill="white" stroke="#e5e7eb" strokeWidth="2" className="drop-shadow-lg" />
+        {/* Chart container */}
+        <rect x="35" y="15" width="170" height="95" rx="14" fill="white" filter="url(#cardShadow)" />
         
-        {/* Grid lines */}
-        <line x1="40" y1="45" x2="200" y2="45" stroke="#f3f4f6" strokeWidth="1" />
-        <line x1="40" y1="70" x2="200" y2="70" stroke="#f3f4f6" strokeWidth="1" />
-        <line x1="40" y1="95" x2="200" y2="95" stroke="#f3f4f6" strokeWidth="1" />
+        {/* Grid lines - subtle */}
+        <line x1="50" y1="40" x2="190" y2="40" stroke="#f3f4f6" strokeWidth="1" />
+        <line x1="50" y1="60" x2="190" y2="60" stroke="#f3f4f6" strokeWidth="1" />
+        <line x1="50" y1="80" x2="190" y2="80" stroke="#f3f4f6" strokeWidth="1" />
         
-        {/* Data points and trend line */}
-        <circle cx="60" cy="85" r="4" fill="#10b981" />
-        <circle cx="90" cy="80" r="4" fill="#10b981" />
-        <circle cx="120" cy="70" r="4" fill="#f59e0b" />
-        <circle cx="150" cy="55" r="4" fill="#f59e0b" />
-        <circle cx="180" cy="40" r="4" fill="#ef4444">
-          <animate attributeName="r" values="4;7;4" dur="2s" repeatCount="indefinite" />
-        </circle>
+        {/* Area fill */}
+        <path d="M55 85 L80 80 L110 70 L140 55 L170 35 L185 30 L185 95 L55 95 Z" fill="url(#chartFill)" />
         
         {/* Trend line */}
-        <path d="M 60 85 L 90 80 L 120 70 L 150 55 L 180 40" 
-              stroke="#ef4444" 
+        <path d="M55 85 L80 80 L110 70 L140 55 L170 35 L185 30" 
+              stroke="url(#lineGrad)" 
               strokeWidth="3" 
               fill="none" 
               strokeLinecap="round" 
               strokeLinejoin="round" />
         
-        {/* Area under curve */}
-        <path d="M 60 85 L 90 80 L 120 70 L 150 55 L 180 40 L 180 120 L 60 120 Z" 
-              fill="url(#chartGradient)" />
+        {/* Data points */}
+        <circle cx="55" cy="85" r="5" fill="white" stroke="#22c55e" strokeWidth="2" />
+        <circle cx="80" cy="80" r="5" fill="white" stroke="#22c55e" strokeWidth="2" />
+        <circle cx="110" cy="70" r="5" fill="white" stroke="#f59e0b" strokeWidth="2" />
+        <circle cx="140" cy="55" r="5" fill="white" stroke="#f59e0b" strokeWidth="2" />
+        <circle cx="170" cy="35" r="5" fill="white" stroke="#ef4444" strokeWidth="2" />
+        <circle cx="185" cy="30" r="6" fill="#ef4444" stroke="white" strokeWidth="2">
+          <animate attributeName="r" values="6;8;6" dur="1.5s" repeatCount="indefinite" />
+        </circle>
         
         {/* Warning badge */}
-        <circle cx="190" cy="30" r="12" fill="#ef4444" className="drop-shadow-md" />
-        <text x="190" y="35" textAnchor="middle" fontSize="14" fill="white">⚠️</text>
-        
-        {/* Labels */}
-        <text x="120" y="135" textAnchor="middle" fontSize="9" fill="#6b7280" fontWeight="600">Trend Analysis</text>
+        <rect x="150" y="115" width="55" height="22" rx="11" fill="#fef2f2" />
+        <circle cx="163" cy="126" r="6" fill="#ef4444" />
+        <text x="162" y="129" textAnchor="middle" fontSize="8" fill="white" fontWeight="bold">!</text>
+        <text x="185" y="130" fontSize="9" fill="#dc2626" fontWeight="500">Alert</text>
       </svg>
     ),
     tags: ["Trend Tracking", "Early Warnings", "Pattern Detection"],
@@ -305,84 +354,159 @@ function CapabilityCard({
 }: CapabilityCardProps) {
   const [isHovered, setIsHovered] = React.useState(false);
 
+  // Color configurations for gradient effects
+  const colorConfig: Record<string, { gradient: string; border: string; glow: string; tag: string }> = {
+    green: {
+      gradient: "from-emerald-500/20 via-teal-500/10 to-cyan-500/20",
+      border: "group-hover:border-emerald-500/50",
+      glow: "bg-emerald-500/30",
+      tag: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+    },
+    blue: {
+      gradient: "from-blue-500/20 via-indigo-500/10 to-violet-500/20",
+      border: "group-hover:border-blue-500/50",
+      glow: "bg-blue-500/30",
+      tag: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
+    },
+    purple: {
+      gradient: "from-purple-500/20 via-fuchsia-500/10 to-pink-500/20",
+      border: "group-hover:border-purple-500/50",
+      glow: "bg-purple-500/30",
+      tag: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
+    },
+    indigo: {
+      gradient: "from-indigo-500/20 via-purple-500/10 to-blue-500/20",
+      border: "group-hover:border-indigo-500/50",
+      glow: "bg-indigo-500/30",
+      tag: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20",
+    },
+    orange: {
+      gradient: "from-orange-500/20 via-amber-500/10 to-yellow-500/20",
+      border: "group-hover:border-orange-500/50",
+      glow: "bg-orange-500/30",
+      tag: "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20",
+    },
+  };
+
+  const config = colorConfig[color] || colorConfig.blue;
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.5, delay: index * 0.08, ease: "easeOut" }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.6, delay: index * 0.1, ease: [0.25, 0.46, 0.45, 0.94] }}
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
       className="group relative"
     >
-      {/* Glow effect on hover */}
+      {/* Animated gradient background glow */}
+      <div className={`absolute -inset-1 rounded-[28px] bg-gradient-to-r ${config.gradient} opacity-0 group-hover:opacity-100 blur-xl transition-all duration-700`} />
+      
+      {/* Spotlight effect that follows hover */}
       <motion.div
-        className={`absolute -inset-0.5 rounded-3xl blur-xl opacity-0 transition-opacity duration-500
-          ${color === 'green' ? 'bg-green-400/20' : ''}
-          ${color === 'blue' ? 'bg-blue-400/20' : ''}
-          ${color === 'purple' ? 'bg-purple-400/20' : ''}
-          ${color === 'indigo' ? 'bg-indigo-400/20' : ''}
-          ${color === 'orange' ? 'bg-orange-400/20' : ''}
-        `}
+        className={`absolute -inset-px rounded-[26px] ${config.glow} opacity-0`}
         animate={{
-          opacity: isHovered ? 1 : 0,
+          opacity: isHovered ? 0.15 : 0,
         }}
-        transition={{ duration: 0.3 }}
+        transition={{ duration: 0.4 }}
       />
 
-      {/* Card */}
+      {/* Main Card */}
       <motion.div
-        className="relative h-full bg-white dark:bg-gray-900 rounded-3xl p-6 sm:p-8 border border-gray-200 dark:border-gray-800 shadow-sm transition-all duration-300"
+        className={`
+          relative h-full overflow-hidden rounded-[24px] 
+          bg-white/80 dark:bg-gray-900/80 
+          backdrop-blur-xl backdrop-saturate-150
+          border border-gray-200/80 dark:border-gray-700/50
+          ${config.border}
+          transition-all duration-500
+        `}
         animate={{
-          y: isHovered ? -8 : 0,
-          boxShadow: isHovered 
-            ? "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)"
-            : "0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)",
+          y: isHovered ? -6 : 0,
         }}
-        transition={{ duration: 0.3, ease: "easeOut" }}
+        transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+        style={{
+          boxShadow: isHovered 
+            ? "0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.05) inset"
+            : "0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)",
+        }}
       >
+        {/* Inner gradient overlay */}
+        <div className={`absolute inset-0 bg-gradient-to-br ${config.gradient} opacity-0 group-hover:opacity-50 transition-opacity duration-500`} />
         
-        {/* Illustration */}
-        <motion.div
-          className="w-full h-28 sm:h-32 mb-5 sm:mb-6 flex items-center justify-center"
-          animate={{
-            scale: isHovered ? 1.05 : 1,
-          }}
-          transition={{ duration: 0.3, ease: "easeOut" }}
-        >
-          {illustration}
-        </motion.div>
+        {/* Noise texture for depth */}
+        <div className="absolute inset-0 opacity-[0.015] dark:opacity-[0.03]" 
+             style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E\")" }} 
+        />
 
-        {/* Title */}
-        <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-2 sm:mb-3 leading-snug">
-          {title}
-        </h3>
+        {/* Content Container */}
+        <div className="relative p-6 sm:p-8">
+          {/* Illustration Container with subtle background */}
+          <motion.div
+            className="w-full h-32 sm:h-36 mb-6 flex items-center justify-center relative"
+            animate={{
+              scale: isHovered ? 1.03 : 1,
+            }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+          >
+            {/* Subtle radial glow behind illustration */}
+            <div className={`absolute inset-0 rounded-2xl bg-gradient-radial ${config.gradient} opacity-30 blur-2xl`} />
+            <div className="relative z-10">
+              {illustration}
+            </div>
+          </motion.div>
 
-        {/* Description */}
-        <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-4 sm:mb-6 leading-relaxed">
-          {description}
-        </p>
+          {/* Title with gradient on hover */}
+          <motion.h3 
+            className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-3 leading-snug tracking-tight"
+            animate={{
+              letterSpacing: isHovered ? "0.01em" : "0em",
+            }}
+            transition={{ duration: 0.3 }}
+          >
+            {title}
+          </motion.h3>
 
-        {/* Tags */}
-        <div className="flex flex-wrap gap-1.5 sm:gap-2">
-          {tags.map((tag, idx) => (
-            <motion.span
-              key={idx}
-              className={`
-                px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium transition-all duration-200
-                ${color === 'green' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : ''}
-                ${color === 'blue' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' : ''}
-                ${color === 'purple' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400' : ''}
-                ${color === 'indigo' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400' : ''}
-                ${color === 'orange' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400' : ''}
-              `}
-              whileHover={{ scale: 1.05 }}
-              transition={{ duration: 0.2 }}
-            >
-              {tag}
-            </motion.span>
-          ))}
+          {/* Description with better typography */}
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-6 leading-relaxed font-light">
+            {description}
+          </p>
+
+          {/* Premium Tags */}
+          <div className="flex flex-wrap gap-2">
+            {tags.map((tag, idx) => (
+              <motion.span
+                key={idx}
+                className={`
+                  px-3 py-1.5 rounded-full text-xs font-medium 
+                  ${config.tag}
+                  border backdrop-blur-sm
+                  transition-all duration-300
+                `}
+                initial={{ opacity: 0, scale: 0.8 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.3 + idx * 0.1 }}
+                whileHover={{ 
+                  scale: 1.05,
+                  y: -2,
+                }}
+              >
+                {tag}
+              </motion.span>
+            ))}
+          </div>
         </div>
+
+        {/* Bottom accent line */}
+        <motion.div 
+          className={`absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r ${config.gradient.replace('/20', '/60').replace('/10', '/40')}`}
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: isHovered ? 1 : 0 }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
+          style={{ transformOrigin: "left" }}
+        />
       </motion.div>
     </motion.div>
   );

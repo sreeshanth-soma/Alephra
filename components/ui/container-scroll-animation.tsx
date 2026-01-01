@@ -1,6 +1,6 @@
 "use client";
-import React, { useRef } from "react";
-import { useScroll, useTransform, motion, MotionValue, useSpring } from "framer-motion";
+import React, { useRef, useState, useEffect } from "react";
+import { motion, MotionValue, useMotionValue, useSpring } from "framer-motion";
 
 export const ContainerScroll = ({
   titleComponent,
@@ -10,14 +10,13 @@ export const ContainerScroll = ({
   children: React.ReactNode;
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-  });
+  const [isMobile, setIsMobile] = useState(false);
+  const scrollProgress = useMotionValue(0);
+  
   // Smooth the raw scroll progress to reduce jitter
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 100, damping: 30, mass: 0.2 });
-  const [isMobile, setIsMobile] = React.useState(false);
+  const smoothProgress = useSpring(scrollProgress, { stiffness: 100, damping: 30, mass: 0.2 });
 
-  React.useEffect(() => {
+  useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth <= 768);
     };
@@ -28,13 +27,62 @@ export const ContainerScroll = ({
     };
   }, []);
 
+  useEffect(() => {
+    let rafId: number;
+    
+    const handleScroll = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      
+      rafId = requestAnimationFrame(() => {
+        if (!containerRef.current) return;
+        
+        const rect = containerRef.current.getBoundingClientRect();
+        const windowHeight = window.innerHeight;
+        
+        // Calculate progress: 0 when container enters, 1 when it leaves
+        const totalDistance = rect.height + windowHeight;
+        const traveled = windowHeight - rect.top;
+        const rawProgress = traveled / totalDistance;
+        
+        // Clamp between 0 and 1
+        const clampedProgress = Math.max(0, Math.min(1, rawProgress));
+        scrollProgress.set(clampedProgress);
+      });
+    };
+
+    handleScroll();
+    
+    window.addEventListener("scroll", handleScroll, { passive: true, capture: true });
+    document.addEventListener("scroll", handleScroll, { passive: true, capture: true });
+    window.addEventListener("resize", handleScroll, { passive: true });
+    
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", handleScroll, { capture: true });
+      document.removeEventListener("scroll", handleScroll, { capture: true });
+      window.removeEventListener("resize", handleScroll);
+    };
+  }, [scrollProgress]);
+
   const scaleDimensions = () => {
     return isMobile ? [0.7, 0.9] : [1.05, 1];
   };
 
-  const rotate = useTransform(smoothProgress, [0, 1], [20, 0]);
-  const scale = useTransform(smoothProgress, [0, 1], scaleDimensions());
-  const translate = useTransform(smoothProgress, [0, 1], [0, -100]);
+  // Create transforms based on progress
+  const [rotate, setRotate] = useState(20);
+  const [scale, setScale] = useState(isMobile ? 0.7 : 1.05);
+  const [translate, setTranslate] = useState(0);
+
+  useEffect(() => {
+    const unsubscribe = smoothProgress.on("change", (v) => {
+      // Map progress to values
+      setRotate(20 - v * 20); // 20 -> 0
+      const [scaleStart, scaleEnd] = isMobile ? [0.7, 0.9] : [1.05, 1];
+      setScale(scaleStart + v * (scaleEnd - scaleStart));
+      setTranslate(v * -100); // 0 -> -100
+    });
+    return () => unsubscribe();
+  }, [smoothProgress, isMobile]);
 
   return (
     <div
@@ -47,7 +95,7 @@ export const ContainerScroll = ({
         style={{ perspective: "1000px" }}
       >
         <Header translate={translate} titleComponent={titleComponent} />
-        <Card rotate={rotate} translate={translate} scale={scale}>
+        <Card rotate={rotate} scale={scale}>
           {children}
         </Card>
       </div>
@@ -55,10 +103,11 @@ export const ContainerScroll = ({
   );
 };
 
-export const Header = ({ translate, titleComponent }: any) => {
+export const Header = ({ translate, titleComponent }: { translate: number; titleComponent: React.ReactNode }) => {
   return (
     <motion.div
-      style={{ translateY: translate }}
+      animate={{ translateY: translate }}
+      transition={{ duration: 0.1, ease: "linear" }}
       className="div max-w-5xl mx-auto text-center"
     >
       {titleComponent}
@@ -71,16 +120,18 @@ export const Card = ({
   scale,
   children,
 }: {
-  rotate: MotionValue<number>;
-  scale: MotionValue<number>;
-  translate: MotionValue<number>;
+  rotate: number;
+  scale: number;
   children: React.ReactNode;
 }) => {
   return (
     <motion.div
-      style={{
+      animate={{
         rotateX: rotate,
         scale,
+      }}
+      transition={{ duration: 0.1, ease: "linear" }}
+      style={{
         boxShadow:
           "0 0 #0000004d, 0 9px 20px #0000004a, 0 37px 37px #00000042, 0 84px 50px #00000026, 0 149px 60px #0000000a, 0 233px 65px #00000003",
         willChange: "transform",
@@ -94,5 +145,3 @@ export const Card = ({
     </motion.div>
   );
 };
-
-

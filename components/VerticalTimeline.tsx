@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import React, { useRef, useState, useEffect } from "react";
+import { motion } from "framer-motion";
 
 const steps = [
   {
@@ -22,11 +22,60 @@ const steps = [
 ];
 
 export function VerticalTimeline() {
-  const containerRef = React.useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start 0.5", "end 0.5"],
-  });
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    let rafId: number;
+    
+    const handleScroll = () => {
+      // Cancel any pending animation frame
+      if (rafId) cancelAnimationFrame(rafId);
+      
+      rafId = requestAnimationFrame(() => {
+        if (!containerRef.current) return;
+        
+        const rect = containerRef.current.getBoundingClientRect();
+        const windowHeight = window.innerHeight;
+        
+        // Calculate progress: 0 when top of container hits bottom of viewport
+        // 1 when bottom of container hits top of viewport
+        const totalDistance = rect.height + windowHeight;
+        const traveled = windowHeight - rect.top;
+        const rawProgress = traveled / totalDistance;
+        
+        // Clamp between 0 and 1
+        const clampedProgress = Math.max(0, Math.min(1, rawProgress));
+        setProgress(clampedProgress);
+      });
+    };
+
+    // Initial calculation
+    handleScroll();
+    
+    // Listen to scroll on multiple targets
+    window.addEventListener("scroll", handleScroll, { passive: true, capture: true });
+    document.addEventListener("scroll", handleScroll, { passive: true, capture: true });
+    window.addEventListener("resize", handleScroll, { passive: true });
+    
+    // Also use IntersectionObserver as a backup trigger
+    const observer = new IntersectionObserver(
+      () => handleScroll(),
+      { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] }
+    );
+    
+    if (containerRef.current) {
+      observer.observe(containerRef.current);
+    }
+    
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", handleScroll, { capture: true });
+      document.removeEventListener("scroll", handleScroll, { capture: true });
+      window.removeEventListener("resize", handleScroll);
+      observer.disconnect();
+    };
+  }, []);
 
   return (
     <div ref={containerRef} className="relative max-w-4xl mx-auto py-20 px-4 md:px-8">
@@ -37,19 +86,16 @@ export function VerticalTimeline() {
 
         {/* Animated progress line with vibrant gradient */}
         <motion.div
-          className="absolute left-0 top-0 bottom-0 w-0.5 bg-gradient-to-b from-blue-500 via-purple-500 to-pink-500"
-          style={{
-            scaleY: scrollYProgress,
-            transformOrigin: "top",
-          }}
+          className="absolute left-0 top-0 w-0.5 bg-gradient-to-b from-blue-500 via-purple-500 to-pink-500"
+          animate={{ height: `${progress * 100}%` }}
+          transition={{ duration: 0.1, ease: "linear" }}
         />
 
         {/* Moving circle tracker with glow effect */}
         <motion.div
           className="absolute left-0 -translate-x-1/2 w-5 h-5 rounded-full bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 shadow-lg shadow-purple-500/50 z-10"
-          style={{
-            top: useTransform(scrollYProgress, [0, 1], ["0%", "100%"]),
-          }}
+          animate={{ top: `${progress * 100}%` }}
+          transition={{ duration: 0.1, ease: "linear" }}
         >
           {/* Inner white dot for contrast */}
           <div className="absolute inset-1 rounded-full bg-white dark:bg-gray-900" />
@@ -63,7 +109,7 @@ export function VerticalTimeline() {
               step={step} 
               index={index}
               totalSteps={steps.length}
-              scrollProgress={scrollYProgress}
+              progress={progress}
             />
           ))}
         </div>
@@ -80,27 +126,31 @@ interface TimelineStepProps {
   };
   index: number;
   totalSteps: number;
-  scrollProgress: any;
+  progress: number;
 }
 
-function TimelineStep({ step, index, totalSteps, scrollProgress }: TimelineStepProps) {
-  const ref = React.useRef(null);
-  
+function TimelineStep({ step, index, totalSteps, progress }: TimelineStepProps) {
   // Calculate when this step should be active based on scroll progress
   const stepStart = index / totalSteps;
   const stepEnd = (index + 1) / totalSteps;
   
-  const opacity = useTransform(
-    scrollProgress,
-    [stepStart - 0.2, stepStart, stepEnd, stepEnd + 0.2],
-    [0.4, 1, 1, 0.4]
-  );
+  // Calculate opacity based on progress
+  let opacity = 0.4;
+  if (progress >= stepStart - 0.2 && progress <= stepEnd + 0.2) {
+    if (progress < stepStart) {
+      opacity = 0.4 + (progress - (stepStart - 0.2)) / 0.2 * 0.6;
+    } else if (progress > stepEnd) {
+      opacity = 1 - (progress - stepEnd) / 0.2 * 0.6;
+    } else {
+      opacity = 1;
+    }
+  }
 
   return (
     <motion.div 
-      ref={ref} 
       className="relative pl-10 md:pl-14"
-      style={{ opacity }}
+      animate={{ opacity }}
+      transition={{ duration: 0.15 }}
     >
       {/* Content */}
       <div>
@@ -122,4 +172,3 @@ function TimelineStep({ step, index, totalSteps, scrollProgress }: TimelineStepP
     </motion.div>
   );
 }
-

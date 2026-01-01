@@ -359,6 +359,17 @@ const Waves: React.FC<WavesProps> = ({
       setSize();
       setLines();
     }
+    function onScroll() {
+      // Update bounding rect on scroll to maintain accurate cursor position
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      boundingRef.current = {
+        width: rect.width,
+        height: rect.height,
+        left: rect.left,
+        top: rect.top
+      };
+    }
     function onMouseMove(e: MouseEvent) {
       updateMouse(e.clientX, e.clientY);
     }
@@ -368,9 +379,9 @@ const Waves: React.FC<WavesProps> = ({
     }
     function updateMouse(x: number, y: number) {
       const mouse = mouseRef.current;
-      const b = boundingRef.current;
-      mouse.x = x - b.left;
-      mouse.y = y - b.top;
+      // Use viewport coordinates directly for fixed positioning
+      mouse.x = x;
+      mouse.y = y;
       if (!mouse.set) {
         mouse.sx = mouse.x;
         mouse.sy = mouse.y;
@@ -384,11 +395,13 @@ const Waves: React.FC<WavesProps> = ({
     setLines();
     frameIdRef.current = requestAnimationFrame(tick);
     window.addEventListener('resize', onResize);
+    window.addEventListener('scroll', onScroll, true); // Use capture phase to catch all scroll events
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('touchmove', onTouchMove, { passive: false });
 
     return () => {
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('touchmove', onTouchMove);
       if (frameIdRef.current !== null) {
