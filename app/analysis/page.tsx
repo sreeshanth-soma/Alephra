@@ -182,7 +182,7 @@ const AnalysisPage = () => {
   };
 
   return (
-    <div className="h-screen bg-white dark:bg-gray-950 flex overflow-hidden">
+    <div className="fixed inset-0 top-4 md:top-16 bg-white dark:bg-gray-950 flex overflow-hidden">
       {/* Loading overlay */}
       <Loader 
         loadingStates={[
@@ -206,15 +206,15 @@ const AnalysisPage = () => {
       )}
 
       {/* LEFT SIDEBAR - Clean Nivaran Style */}
-      <aside className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 w-64 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-800 flex flex-col h-full transition-transform duration-300 fixed lg:relative z-40 lg:z-0`}>
+      <aside className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 w-64 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-800 flex flex-col transition-transform duration-300 fixed lg:relative z-40 lg:z-0 inset-y-0 pt-14 lg:pt-0`}>
         {/* Sidebar Header */}
-        <div className="p-4 border-b border-black dark:border-white">
+        <div className="p-4 pl-16 lg:pl-4 border-b border-black dark:border-white flex-shrink-0">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">Alephra</h2>
           <p className="text-[11px] text-gray-500 dark:text-gray-500 mt-0.5 font-medium tracking-wide">Medical Reports</p>
         </div>
 
         {/* Upload Button */}
-        <div className="p-4 border-b border-black dark:border-white">
+        <div className="p-4 border-b border-black dark:border-white flex-shrink-0">
           <button
             onClick={() => setShowUploadModal(true)}
             className="w-full flex items-center justify-center gap-2.5 px-4 py-3 bg-emerald-600 dark:bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 dark:hover:bg-emerald-700 transition-all text-[13px] font-semibold tracking-wide"
@@ -224,8 +224,8 @@ const AnalysisPage = () => {
           </button>
         </div>
 
-        {/* Reports List */}
-        <div id="report-history" className="flex-1 overflow-y-auto">
+        {/* Reports List - Scrollable */}
+        <div id="report-history" className="flex-1 overflow-y-auto min-h-0">
           <div className="px-4 py-3 border-b border-black dark:border-white">
             <p className="text-[13px] font-bold text-black-400 dark:text-white uppercase tracking-[0.1em] letter-spacing-wider">
               Report History
@@ -312,7 +312,7 @@ const AnalysisPage = () => {
         </div>
 
         {/* Action Buttons Section - Compact Mobile Design */}
-        <div className="p-2 sm:p-4 space-y-1.5 sm:space-y-2 border-t border-black dark:border-white">
+        <div className="p-2 sm:p-4 space-y-1.5 sm:space-y-2 border-t border-black dark:border-white flex-shrink-0 pb-20 lg:pb-0">
           {/* Share Report Button */}
           <button
             onClick={() => {
@@ -405,7 +405,7 @@ const AnalysisPage = () => {
 
         {/* Sidebar Footer */}
         {prescriptions.length > 0 && (
-          <div className="p-4 border-t-2 border-black dark:border-white">
+          <div className="p-4 border-t-2 border-black dark:border-white flex-shrink-0 pb-20 lg:pb-4">
             <button
               onClick={() => setShowClearModal(true)}
               className="w-full text-[13px] font-semibold text-gray-600 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors py-2.5 tracking-wide rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30"
@@ -418,12 +418,13 @@ const AnalysisPage = () => {
 
       {/* MAIN CONTENT AREA */}
       <main className="flex-1 flex flex-col bg-white dark:bg-gray-950 relative overflow-hidden h-full">
-        {/* Toggle sidebar button for mobile */}
+        {/* Toggle sidebar button for mobile and tablet */}
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="lg:hidden fixed top-20 left-4 z-50 p-3 bg-white dark:bg-gray-900 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700"
+          className="lg:hidden fixed top-[688px] md:top-[72px] left-3 md:left-4 z-50 p-2 md:p-2.5 bg-gradient-to-br from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 rounded-lg shadow-lg border border-emerald-400/20 transition-all duration-200 hover:scale-105 active:scale-95"
+          aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
         >
-          <svg className="h-5 w-5 text-gray-900 dark:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="h-5 w-5 md:h-6 md:w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>

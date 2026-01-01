@@ -378,7 +378,30 @@
     * {
       @apply border-border;
     }
+    html {
+      overflow-y: scroll;
+      overflow-x: hidden;
+      height: 100%;
+    }
     body {
       @apply bg-background text-foreground;
+      overflow-y: scroll !important;
+      overflow-x: hidden;
+      position: relative;
+      height: 100%;
     }
   }
+
+/* Force scroll on mobile */
+* {
+  -webkit-overflow-scrolling: touch !important;
+}
+
+@media (max-width: 768px) {
+  html, body {
+    overflow-y: scroll !important;
+    overflow-x: hidden !important;
+    height: auto !important;
+    min-height: 100vh !important;
+  }
+}

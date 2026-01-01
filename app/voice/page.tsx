@@ -127,15 +127,15 @@ export default function VoiceAgentPage() {
 
   const languages = [
     { code: 'en-IN', name: 'English (India)', browserCode: 'en-IN', fallbackCode: 'en-US' },
-    { code: 'hi-IN', name: 'Hindi (India) - हिन्दी', browserCode: 'hi-IN', fallbackCode: 'hi' },
-    { code: 'bn-IN', name: 'Bengali (India) - বাংলা', browserCode: 'bn-IN', fallbackCode: 'bn' },
-    { code: 'ta-IN', name: 'Tamil (India) - தமிழ்', browserCode: 'ta-IN', fallbackCode: 'ta' },
-    { code: 'te-IN', name: 'Telugu (India) - తెలుగు', browserCode: 'te-IN', fallbackCode: 'te' },
-    { code: 'mr-IN', name: 'Marathi (India) - मराठी', browserCode: 'mr-IN', fallbackCode: 'mr' },
-    { code: 'gu-IN', name: 'Gujarati (India) - ગુજરાતી', browserCode: 'gu-IN', fallbackCode: 'gu' },
-    { code: 'kn-IN', name: 'Kannada (India) - ಕನ್ನಡ', browserCode: 'kn-IN', fallbackCode: 'kn' },
-    { code: 'ml-IN', name: 'Malayalam (India) - മലയാളം', browserCode: 'ml-IN', fallbackCode: 'ml' },
-    { code: 'pa-IN', name: 'Punjabi (India) - ਪੰਜਾਬੀ', browserCode: 'pa-IN', fallbackCode: 'pa' }
+    { code: 'hi-IN', name: 'हिन्दी - Hindi (India)', browserCode: 'hi-IN', fallbackCode: 'hi' },
+    { code: 'bn-IN', name: 'বাংলা - Bengali (India)', browserCode: 'bn-IN', fallbackCode: 'bn' },
+    { code: 'ta-IN', name: 'தமிழ் - Tamil (India)', browserCode: 'ta-IN', fallbackCode: 'ta' },
+    { code: 'te-IN', name: 'తెలుగు - Telugu (India)', browserCode: 'te-IN', fallbackCode: 'te' },
+    { code: 'mr-IN', name: 'मराठी - Marathi (India)', browserCode: 'mr-IN', fallbackCode: 'mr' },
+    { code: 'gu-IN', name: 'ગુજરાતી - Gujarati (India)', browserCode: 'gu-IN', fallbackCode: 'gu' },
+    { code: 'kn-IN', name: 'ಕನ್ನಡ - Kannada (India)', browserCode: 'kn-IN', fallbackCode: 'kn' },
+    { code: 'ml-IN', name: 'മലയാളം - Malayalam (India)', browserCode: 'ml-IN', fallbackCode: 'ml' },
+    { code: 'pa-IN', name: 'ਪੰਜਾਬੀ - Punjabi (India)', browserCode: 'pa-IN', fallbackCode: 'pa' }
   ];
 
   const sarvamSpeakers = [
@@ -1139,22 +1139,23 @@ export default function VoiceAgentPage() {
           </p>
         </div>
 
-        {/* Language / Voice Controls - Clean Design */}
+        {/* Language / Voice Controls - Compact 2-Line Design */}
         <Card className="flex-shrink-0 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 shadow-sm">
-          <CardContent className="p-2 md:p-4">
-            <div className="flex flex-col gap-2 md:gap-4">
-              {/* Report Selector Row */}
-              {availableReports.length > 0 && (
-                <div className="pb-3 md:pb-4 border-b border-gray-100 dark:border-gray-800">
-                  <div className="flex items-center gap-2 md:gap-3">
+          <CardContent className="p-2 md:p-3">
+            <div className="flex flex-col gap-2 md:gap-2.5">
+              {/* Row 1: Report + Controls */}
+              <div className="flex items-center gap-2 md:gap-3">
+                {availableReports.length > 0 && (
+                  <>
+                    <span className="text-[10px] sm:text-xs font-semibold text-gray-900 dark:text-white uppercase tracking-wider flex-shrink-0">Report</span>
                     <button
                       onClick={() => setShowReportModal(true)}
-                      className="flex-1 min-h-[36px] md:min-h-[44px] px-2.5 md:px-4 flex items-center justify-between gap-1.5 md:gap-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-emerald-500 dark:hover:border-emerald-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      className="flex-1 min-h-[40px] md:min-h-[44px] px-3 md:px-4 flex items-center justify-between gap-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-emerald-500 dark:hover:border-emerald-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 overflow-hidden"
                       aria-label="Select medical report context"
                     >
-                      <div className="flex items-center gap-1.5 md:gap-2 flex-1 text-left min-w-0">
-                        <FileText className="h-3.5 w-3.5 md:h-4 md:w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />
-                        <span className="text-xs md:text-base font-medium text-gray-900 dark:text-white truncate">
+                      <div className="flex items-center gap-2 flex-1 text-left min-w-0 overflow-hidden">
+                        <FileText className="h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />
+                        <span className="text-xs md:text-sm font-medium text-gray-900 dark:text-white truncate block">
                           {selectedReportId === 'all' 
                             ? `All Reports (${availableReports.length})`
                             : availableReports.find(r => r.id === selectedReportId)?.fileName || 'Select Report'
@@ -1163,69 +1164,64 @@ export default function VoiceAgentPage() {
                       </div>
                       <Languages className="h-4 w-4 flex-shrink-0 text-gray-400" />
                     </button>
-                    {selectedReportId !== 'all' && (
-                      <Badge variant="outline" className="text-xs bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800">
-                        Active
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              )}
+                  </>
+                )}
+                <span className="text-[10px] sm:text-xs font-semibold text-gray-900 dark:text-white uppercase tracking-wider flex-shrink-0">Controls</span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsMuted(!isMuted)}
+                  className="flex items-center gap-1.5 text-xs px-3 md:px-4 min-h-[40px] md:min-h-[44px] whitespace-nowrap rounded-lg border border-gray-200 dark:border-gray-700 hover:border-emerald-500 dark:hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  aria-label={isMuted ? "Unmute audio" : "Mute audio"}
+                >
+                  {isMuted ? <VolumeX className="h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" /> : <Volume2 className="h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />}
+                  <span className="hidden sm:inline">{isMuted ? 'Mute' : 'Mute'}</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowClearModal(true)}
+                  className="flex items-center gap-1.5 text-xs px-3 md:px-4 min-h-[40px] md:min-h-[44px] whitespace-nowrap rounded-lg border border-gray-200 dark:border-gray-700 hover:border-emerald-500 dark:hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  aria-label="Clear conversation history"
+                >
+                  <RotateCcw className="h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />
+                  <span className="hidden sm:inline">Clear</span>
+                </Button>
+              </div>
               
-              {/* Language and Voice Controls Row - Clean Style */}
-              <div className="flex flex-col md:flex-row items-stretch gap-2 md:gap-3">
+              {/* Row 2: Language & Voice */}
+              <div className="flex items-center gap-2 md:gap-3">
+                <span className="text-[10px] sm:text-xs font-semibold text-gray-900 dark:text-white uppercase tracking-wider flex-shrink-0">Language</span>
                 <button
                   onClick={() => setShowLanguageModal(true)}
-                  className="flex-1 min-h-[36px] md:min-h-[44px] px-2.5 md:px-4 flex items-center justify-between gap-1.5 md:gap-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-emerald-500 dark:hover:border-emerald-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="flex-1 min-h-[40px] md:min-h-[44px] px-3 md:px-4 flex items-center justify-between gap-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-emerald-500 dark:hover:border-emerald-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 overflow-hidden"
                   aria-label="Select response language"
                 >
-                  <div className="flex items-center gap-1.5 md:gap-2 flex-1 text-left min-w-0">
-                    <Globe className="h-3.5 w-3.5 md:h-4 md:w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />
-                    <span className="text-xs md:text-base font-medium text-gray-900 dark:text-white truncate">
+                  <div className="flex items-center gap-2 flex-1 text-left min-w-0 overflow-hidden">
+                    <Globe className="h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />
+                    <span className="text-xs md:text-sm font-medium text-gray-900 dark:text-white truncate block">
                       {languages.find(lang => lang.code === selectedLanguage)?.name || 'Select Language'}
                     </span>
                   </div>
                   <Languages className="h-4 w-4 flex-shrink-0 text-gray-400" />
                 </button>
                 
+                <span className="text-[10px] sm:text-xs font-semibold text-gray-900 dark:text-white uppercase tracking-wider flex-shrink-0">Voice</span>
                 <button
                   onClick={() => setShowSpeakerModal(true)}
-                  className="flex-1 min-h-[36px] md:min-h-[44px] px-2.5 md:px-4 flex items-center justify-between gap-1.5 md:gap-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-emerald-500 dark:hover:border-emerald-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="flex-1 min-h-[40px] md:min-h-[44px] px-3 md:px-4 flex items-center justify-between gap-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-emerald-500 dark:hover:border-emerald-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 overflow-hidden"
                   aria-label="Select voice speaker"
                 >
-                  <div className="flex items-center gap-1.5 md:gap-2 flex-1 text-left min-w-0">
-                    <UserCircle className="h-3.5 w-3.5 md:h-4 md:w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />
-                    <span className="text-xs md:text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                  <div className="flex items-center gap-2 flex-1 text-left min-w-0 overflow-hidden">
+                    <UserCircle className="h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />
+                    <span className="text-xs md:text-sm font-medium text-gray-900 dark:text-gray-100 truncate block">
                       {sarvamSpeakers.find(speaker => speaker.code === selectedSpeaker) ? 
-                        getSpeakerNameWithNativeScript(sarvamSpeakers.find(speaker => speaker.code === selectedSpeaker)!, selectedLanguage) : 
-                        'Select Speaker'}
+                      getSpeakerNameWithNativeScript(sarvamSpeakers.find(speaker => speaker.code === selectedSpeaker)!, selectedLanguage) : 
+                      'Select Speaker'}
                     </span>
                   </div>
-                  <UserCircle className="h-3 w-3 md:h-4 md:w-4 flex-shrink-0 text-gray-500 dark:text-gray-400" />
+                  <UserCircle className="h-4 w-4 flex-shrink-0 text-gray-500 dark:text-gray-400" />
                 </button>
-                
-                <div className="flex items-stretch gap-1 md:gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setIsMuted(!isMuted)}
-                    className="flex items-center gap-1 text-xs px-2 md:px-4 min-h-[36px] md:min-h-[44px] whitespace-nowrap rounded-lg border border-gray-200 dark:border-gray-700 hover:border-emerald-500 dark:hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
-                    aria-label={isMuted ? "Unmute audio" : "Mute audio"}
-                  >
-                    {isMuted ? <VolumeX className="h-3.5 w-3.5 md:h-4 md:w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" /> : <Volume2 className="h-3.5 w-3.5 md:h-4 md:w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />}
-                    <span className="hidden sm:inline">{isMuted ? 'Unmute' : 'Mute'}</span>
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setShowClearModal(true)}
-                    className="flex items-center gap-1 text-xs px-2 md:px-4 min-h-[36px] md:min-h-[44px] whitespace-nowrap rounded-lg border border-gray-200 dark:border-gray-700 hover:border-emerald-500 dark:hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
-                    aria-label="Clear conversation history"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5 md:h-4 md:w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />
-                    <span className="hidden sm:inline">Clear</span>
-                  </Button>
-                </div>
               </div>
             </div>
           </CardContent>

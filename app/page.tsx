@@ -27,12 +27,17 @@ export default function Home() {
   
   React.useEffect(() => {
     setMounted(true);
+    // Ensure body can scroll
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+    }
   }, []);
   
   const currentTheme = mounted ? (resolvedTheme || theme) : "light";
   
   return (
-    <>
+    <div className="relative">
       {/* Snowfall Effect */}
       {/* <Snowfall
         color="#dee4fd"
@@ -46,7 +51,7 @@ export default function Home() {
       /> */}
       
       {/* Fixed background with Waves animation */}
-      <div className="fixed inset-0 z-0 bg-white dark:bg-black">
+      <div className="fixed inset-0 z-0 bg-white dark:bg-black pointer-events-none">
         <Waves
           lineColor={currentTheme === "dark" ? "rgba(255, 255, 255, 0.25)" : "rgba(0, 0, 0, 0.25)"}
           backgroundColor="transparent"
@@ -179,7 +184,7 @@ export default function Home() {
         </div>
 
         {/* Features Section with Medical Assistant */}
-        <div id="features" className="flex flex-col overflow-hidden pt-0 pb-16 relative z-10">
+        <div id="features" className="flex flex-col overflow-x-hidden pt-0 pb-16 relative z-10">
           <ContainerScroll
           titleComponent={
             <>
@@ -329,6 +334,6 @@ export default function Home() {
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }

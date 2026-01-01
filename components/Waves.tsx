@@ -404,17 +404,17 @@ const Waves: React.FC<WavesProps> = ({
         backgroundColor,
         ...style
       }}
-      className={`absolute top-0 left-0 w-full h-full overflow-hidden ${className}`}
+      className={`absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none ${className}`}
     >
       <div
-        className="absolute top-0 left-0 rounded-full w-[0.5rem] h-[0.5rem]"
+        className="absolute top-0 left-0 rounded-full w-[0.5rem] h-[0.5rem] pointer-events-none"
         style={{
           backgroundColor: cursorDotColor,
           transform: 'translate3d(calc(var(--x) - 50%), calc(var(--y) - 50%), 0)',
           willChange: 'transform'
         }}
       />
-      <canvas ref={canvasRef} className="block w-full h-full" />
+      <canvas ref={canvasRef} className="block w-full h-full pointer-events-none" />
     </div>
   );
 };

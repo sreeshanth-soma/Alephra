@@ -716,6 +716,14 @@ export default function DashboardPage() {
   // Onboarding state
   const [showOnboarding, setShowOnboarding] = useState(false);
 
+  // Force enable scrolling on mount
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+    }
+  }, []);
+
   useEffect(() => {
     // Always reload data when component mounts (even if previously initialized)
     // This ensures data shows when navigating back to dashboard
@@ -1573,7 +1581,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-emerald-50/30 dark:from-gray-950 dark:via-black dark:to-emerald-950/20 relative overflow-hidden pt-16">
+    <div className="bg-gradient-to-br from-gray-50 via-white to-emerald-50/30 dark:from-gray-950 dark:via-black dark:to-emerald-950/20 relative pt-16 pb-24">
       {/* Subtle ambient gradient glows */}
       <div className="pointer-events-none absolute top-0 left-1/4 h-96 w-96 rounded-full bg-emerald-500/5 dark:bg-emerald-500/10 blur-3xl z-0" />
       <div className="pointer-events-none absolute bottom-1/4 right-1/4 h-96 w-96 rounded-full bg-teal-500/5 dark:bg-teal-500/10 blur-3xl z-0" />
