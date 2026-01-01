@@ -8,7 +8,8 @@ import { validateMedicalResponse } from "@/lib/medical/quality-gates";
 import { validateMedicalOutput, validateMedicalOutputSafe } from "@/lib/medical/validators";
 import { isReferenceQuery, extractKeyItems, createReferenceResolutionResponse, detectQueryType, detectAnswerMode, type ConversationContext } from "@/lib/medical/conversation-context";
 import { detectSymptomEscalation, buildEscalationPromptInjection, logEscalation, type EscalationSignal } from "@/lib/medical/symptom-escalation";
-import { validateCategoryCResponse, validateCategoryDResponse, renderCategoryCResponse, renderCategoryDResponse, generateFallbackResponse, type CategoryCResponsePlan, type CategoryDResponsePlan } from "@/lib/medical/response-validation";
+import { validateCategoryCResponse, validateCategoryDResponse, renderCategoryCResponse, renderCategoryDResponse, generateFallbackResponse, validateOngoingSymptomResponse, renderOngoingSymptomResponse, type CategoryCResponsePlan, type CategoryDResponsePlan, type OngoingSymptomResponsePlan } from "@/lib/medical/response-validation";
+import { classifySymptom, getConditionRedFlags } from "@/lib/medical/diagnosis-context";
 
 // Allow streaming responses up to 60 seconds for vector search operations
 export const maxDuration = 60;
@@ -133,41 +134,70 @@ export async function POST(req: Request, res: Response) {
                 });
             }
             
-            // Category C: New/worsening symptoms - structured empathetic response
+            // Category C: New/worsening symptoms - DIAGNOSIS-AWARE routing
             if (escalationSignal.category === 'C') {
-                // Extract clean symptom description from user query (not from debug triggers)
-                // Look for the core symptom mentioned by the user
-                const query = userQuestion.toLowerCase();
-                let symptomMentioned = 'this symptom';
+                // CRITICAL: Check if symptom is part of diagnosed condition
+                const symptomClassification = classifySymptom(userQuestion, reportData);
+                console.log(`[SAFETY] Symptom classification:`, symptomClassification);
                 
-                // Extract the actual symptom from the user's query
-                if (/pain|paining|painful|hurts|hurting|aching/.test(query)) {
-                    symptomMentioned = 'pain';
-                } else if (/swelling|swollen/.test(query)) {
-                    symptomMentioned = 'swelling';
-                } else if (/fever/.test(query)) {
-                    symptomMentioned = 'fever';
-                } else if (/bleeding/.test(query)) {
-                    symptomMentioned = 'bleeding';
-                } else if (/redness|red/.test(query)) {
-                    symptomMentioned = 'redness';
-                } else if (/discharge/.test(query)) {
-                    symptomMentioned = 'discharge';
-                } else if (/difficulty|trouble/.test(query)) {
-                    if (/swallow/.test(query)) symptomMentioned = 'difficulty swallowing';
-                    else if (/breath/.test(query)) symptomMentioned = 'difficulty breathing';
-                    else symptomMentioned = 'this symptom';
+                // If symptom is ongoing/expected (not new, not worsening, not red flag)
+                // Use Category B+ (Ongoing Symptom) template instead of Category C
+                if (symptomClassification.isOngoingExpected && symptomClassification.diagnosis) {
+                    console.log(`[SAFETY] Using Category B+ (ongoing symptom in ${symptomClassification.diagnosis})`);
+                    
+                    const conditionRedFlags = getConditionRedFlags(symptomClassification.diagnosis);
+                    
+                    const ongoingPlan: OngoingSymptomResponsePlan = {
+                        acknowledgment: `I'm sorry you're still experiencing ${symptomClassification.symptom}.`,
+                        diagnosisContext: `In the report, ${symptomClassification.symptom} was noted as part of the ${symptomClassification.diagnosis} diagnosis, so experiencing this symptom at this stage can be expected during the illness.`,
+                        treatmentGuidance: "You should continue following the treatment plan advised by your doctor, including taking the prescribed medications, getting adequate rest, and following any dietary advice given.",
+                        conditionRedFlags: `However, if the ${symptomClassification.symptom} is not improving, becomes very high, or is accompanied by symptoms such as ${conditionRedFlags.slice(0, 4).join(', ')}, you should contact a doctor promptly or seek urgent medical care.`,
+                        boundaryReminder: "Alephra helps explain medical reports, but a clinician should assess persistent or worsening symptoms during treatment."
+                    };
+                    
+                    const validation = validateOngoingSymptomResponse(ongoingPlan);
+                    
+                    let responseText: string;
+                    if (validation.valid) {
+                        responseText = renderOngoingSymptomResponse(ongoingPlan);
+                    } else {
+                        console.warn('[SAFETY] Category B+ validation failed:', validation.errors);
+                        responseText = generateFallbackResponse('B+');
+                    }
+                    
+                    return new Response(JSON.stringify({
+                        text: responseText,
+                        retrievals: '<ongoing_symptom>',
+                        timings: { totalMs: Date.now() - t0 },
+                        vectorSearchStatus: 'category_b_plus',
+                        hasVectorData: false,
+                        safetyCategory: 'B+',
+                        diagnosis: symptomClassification.diagnosis,
+                        symptom: symptomClassification.symptom
+                    }), {
+                        headers: { "Content-Type": "application/json" }
+                    });
                 }
                 
-                // Build Category C response plan
+                // If it's a truly NEW symptom or worsening, use Category C template
+                // Make template CONDITION-AGNOSTIC (no hardcoded thyroid references)
+                const symptomMentioned = symptomClassification.symptom;
+                const conditionContext = symptomClassification.diagnosis 
+                    ? `related to your ${symptomClassification.diagnosis} condition`
+                    : 'associated with a known finding';
+                
+                // Get condition-specific red flags
+                const redFlagList = getConditionRedFlags(symptomClassification.diagnosis);
+                
+                // Build Category C response plan (condition-agnostic)
                 const categoryCPlan: CategoryCResponsePlan = {
                     acknowledgment: `I'm sorry you're experiencing ${symptomMentioned} — that's an important change.`,
                     contrast: reportData ? 
                         "In the earlier report, the findings were described without this symptom, so this represents a new development compared to the original examination." : 
                         undefined,
-                    whyItMatters: `While I can't diagnose the cause, new or worsening ${symptomMentioned} in a neck or thyroid mass can sometimes be associated with inflammation, infection, bleeding into the mass, or pressure on nearby tissues. Because this is a change from baseline, it shouldn't be ignored.`,
+                    whyItMatters: `While I can't diagnose the cause, new or worsening ${symptomMentioned} ${conditionContext} can sometimes indicate a change that needs medical evaluation. Because this is a change from baseline, it shouldn't be ignored.`,
                     nextStep: "You should contact a doctor promptly, ideally the same day or within 24 hours, to have this evaluated.",
-                    redFlags: `If the ${symptomMentioned} worsens or you notice fever, redness, rapid swelling, difficulty swallowing, breathing problems, or voice changes, please seek urgent medical care.`,
+                    redFlags: `If the ${symptomMentioned} worsens or you notice ${redFlagList.slice(0, 4).join(', ')}, please seek urgent medical care.`,
                     boundaryReminder: "Alephra helps explain medical reports, but a clinician must evaluate new or worsening symptoms."
                 };
                 

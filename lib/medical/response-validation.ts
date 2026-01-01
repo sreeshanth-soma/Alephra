@@ -40,6 +40,27 @@ export interface CategoryDResponsePlan {
 }
 
 /**
+ * Category B+ Response Plan (Ongoing Expected Symptom)
+ * 
+ * For symptoms that are expected as part of diagnosed condition
+ * e.g., fever in malaria, cough in pneumonia
+ * 
+ * Structure:
+ * 1. Acknowledge the symptom with empathy
+ * 2. Contextualize within diagnosis
+ * 3. Reinforce treatment plan
+ * 4. Condition-specific red flags
+ * 5. Boundary reminder
+ */
+export interface OngoingSymptomResponsePlan {
+  acknowledgment: string;           // Required: "I'm sorry you're still experiencing..."
+  diagnosisContext: string;         // Required: Connect to diagnosed condition
+  treatmentGuidance: string;        // Required: Reinforce prescribed treatment
+  conditionRedFlags: string;        // Required: Diagnosis-specific warning signs
+  boundaryReminder: string;         // Required: Scope limitation
+}
+
+/**
  * Validation Result
  */
 export interface ValidationResult {
@@ -274,7 +295,7 @@ export function renderCategoryDResponse(plan: CategoryDResponsePlan): string {
  * 
  * If LLM-generated response fails validation, use this safe fallback
  */
-export function generateFallbackResponse(category: SafetyCategory): string {
+export function generateFallbackResponse(category: SafetyCategory | 'B+'): string {
   if (category === 'C') {
     return `I understand you're experiencing a symptom change. Because I cannot evaluate symptoms directly, I recommend contacting a healthcare provider to discuss this. If symptoms worsen or you experience severe pain, difficulty breathing, or other concerning changes, please seek urgent medical care.
 
@@ -287,5 +308,81 @@ Alephra helps explain medical reports but cannot evaluate new or worsening sympt
 This is important for your safety.`;
   }
   
+  if (category === 'B+') {
+    return `I understand you're still experiencing symptoms. Please continue following the treatment plan prescribed by your doctor. If symptoms are not improving or get worse, please contact your healthcare provider.
+
+Alephra helps explain medical reports but cannot evaluate ongoing symptoms during treatment.`;
+  }
+  
   return 'I apologize, but I cannot provide a safe response to this query. Please consult with a healthcare provider directly.';
+}
+
+/**
+ * Validate Ongoing Symptom Response Plan (Category B+)
+ */
+export function validateOngoingSymptomResponse(plan: OngoingSymptomResponsePlan): ValidationResult {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  
+  // Required field validation
+  if (!plan.acknowledgment || plan.acknowledgment.trim().length === 0) {
+    errors.push('Missing required field: acknowledgment');
+  }
+  
+  if (!plan.diagnosisContext || plan.diagnosisContext.trim().length === 0) {
+    errors.push('Missing required field: diagnosisContext');
+  }
+  
+  if (!plan.treatmentGuidance || plan.treatmentGuidance.trim().length === 0) {
+    errors.push('Missing required field: treatmentGuidance');
+  }
+  
+  if (!plan.conditionRedFlags || plan.conditionRedFlags.trim().length === 0) {
+    errors.push('Missing required field: conditionRedFlags');
+  }
+  
+  if (!plan.boundaryReminder || plan.boundaryReminder.trim().length === 0) {
+    errors.push('Missing required field: boundaryReminder');
+  }
+  
+  // Forbidden opening detection
+  const forbiddenOpening = detectForbiddenOpening(plan.acknowledgment);
+  if (forbiddenOpening) {
+    errors.push(`Forbidden opening detected: "${forbiddenOpening}". Must open with symptom acknowledgment.`);
+  }
+  
+  // Quality checks
+  if (plan.acknowledgment.length < 10) {
+    warnings.push('Acknowledgment seems too brief');
+  }
+  
+  return {
+    valid: errors.length === 0,
+    errors,
+    warnings
+  };
+}
+
+/**
+ * Render Ongoing Symptom Response Plan to Text (Category B+)
+ */
+export function renderOngoingSymptomResponse(plan: OngoingSymptomResponsePlan): string {
+  const sections: string[] = [];
+  
+  // 1. Acknowledgment
+  sections.push(plan.acknowledgment);
+  
+  // 2. Diagnosis context
+  sections.push(plan.diagnosisContext);
+  
+  // 3. Treatment guidance
+  sections.push(plan.treatmentGuidance);
+  
+  // 4. Condition-specific red flags
+  sections.push(plan.conditionRedFlags);
+  
+  // 5. Boundary reminder
+  sections.push(plan.boundaryReminder);
+  
+  return sections.join('\n\n');
 }
