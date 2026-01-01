@@ -182,7 +182,7 @@ const AnalysisPage = () => {
   };
 
   return (
-    <div className="fixed inset-0 top-16 bg-white dark:bg-gray-950 flex overflow-hidden">
+    <div className="h-screen bg-white dark:bg-gray-950 flex overflow-hidden">
       {/* Loading overlay */}
       <Loader 
         loadingStates={[
@@ -208,7 +208,7 @@ const AnalysisPage = () => {
       {/* LEFT SIDEBAR - Clean Nivaran Style */}
       <aside className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 w-64 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-800 flex flex-col h-full transition-transform duration-300 fixed lg:relative z-40 lg:z-0`}>
         {/* Sidebar Header */}
-        <div className="p-4 pl-16 lg:pl-4 border-b border-black dark:border-white">
+        <div className="p-4 border-b border-black dark:border-white">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">Alephra</h2>
           <p className="text-[11px] text-gray-500 dark:text-gray-500 mt-0.5 font-medium tracking-wide">Medical Reports</p>
         </div>
@@ -312,7 +312,7 @@ const AnalysisPage = () => {
         </div>
 
         {/* Action Buttons Section - Compact Mobile Design */}
-        <div className="p-2 pb-20 sm:p-4 lg:pb-2 space-y-1.5 sm:space-y-2 border-t border-black dark:border-white">
+        <div className="p-2 sm:p-4 space-y-1.5 sm:space-y-2 border-t border-black dark:border-white">
           {/* Share Report Button */}
           <button
             onClick={() => {
@@ -417,7 +417,7 @@ const AnalysisPage = () => {
       </aside>
 
       {/* MAIN CONTENT AREA */}
-      <main className="flex-1 flex flex-col bg-white dark:bg-gray-950 relative h-full overflow-hidden">
+      <main className="flex-1 flex flex-col bg-white dark:bg-gray-950 relative overflow-hidden h-full">
         {/* Toggle sidebar button for mobile */}
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -429,7 +429,7 @@ const AnalysisPage = () => {
         </button>
 
         {/* Chat Content - Always Show Chat */}
-        <div className="flex-1 h-full w-full p-2 pb-24 md:p-4 md:pb-4 overflow-hidden">
+        <div className="flex-1 flex flex-col h-full w-full p-2 pt-16 pb-24 md:p-4 md:pt-4 md:pb-4 overflow-hidden">
           <ChatComponent 
             reportData={reportData} 
             selectedReportId={selectedPrescriptionId}

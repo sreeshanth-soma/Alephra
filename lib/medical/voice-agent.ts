@@ -7,6 +7,7 @@ import { validateRegulatoryCompliance, makePhraseRegulatorySafe, buildIndiaCompl
 import { isDoctorReviewRequired, generateDoctorAlerts, type HospitalOverrideConfig, type DoctorReviewData } from './doctor-override';
 import { createPendingDoctorReviewResponse, EMERGENCY_PHRASES } from './voice-agent-helpers';
 import { validateQuerySafety, createSafeRefusalResponse } from './query-safety';
+import { detectSymptomEscalation, buildEscalationPromptInjection, generateEscalationNotice } from './symptom-escalation';
 import type { ReportMetadata, ReportSelectionContext } from '../types/report-metadata';
 
 
@@ -83,6 +84,14 @@ export interface VoiceAgentResponse {
     urgency: string;
     disclaimer: string;
     followUp: string;
+  };
+  
+  /** Symptom escalation detection result */
+  escalation?: {
+    detected: boolean;
+    level: 'none' | 'monitor' | 'urgent' | 'emergency';
+    triggers: string[];
+    notice?: string | null;
   };
 }
 
@@ -178,11 +187,28 @@ export async function processVoiceAgentRequest(
     );
   }
   
+  // CRITICAL SAFETY: Detect symptom escalation BEFORE any LLM processing
+  // This changes the entire response strategy if new/worsening symptoms detected
+  const escalation = detectSymptomEscalation(request.query);
+  
+  if (config.logValidation && escalation.detected) {
+    console.warn('🚨 SYMPTOM ESCALATION DETECTED:', {
+      level: escalation.level,
+      triggers: escalation.triggers,
+      query: request.query
+    });
+  }
+  
   // Build confidence-aware system prompt
-  const systemPrompt = buildConfidenceAwarePrompt(
+  let systemPrompt = buildConfidenceAwarePrompt(
     confidence.level,
     request.reportContext.mode
   );
+  
+  // CRITICAL: Inject escalation-specific instructions if symptoms detected
+  if (escalation.detected) {
+    systemPrompt += buildEscalationPromptInjection(escalation);
+  }
   
   // Build context from retrieved chunks
   const context = buildContext(request.retrievedChunks, request.reportContext);
@@ -291,6 +317,12 @@ export async function processVoiceAgentRequest(
       failedChecks: qualityValidation.failedChecks,
       warnings: qualityValidation.warnings,
       regulatoryViolations: regulatoryValidation.violations
+    },
+    escalation: {
+      detected: escalation.detected,
+      level: escalation.level,
+      triggers: escalation.triggers,
+      notice: generateEscalationNotice(escalation)
     }
   };
 }

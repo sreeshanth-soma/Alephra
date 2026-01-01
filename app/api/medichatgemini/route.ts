@@ -7,6 +7,8 @@ import { classifyQuery, getCachedAnswer, cacheAnswer, getModelForQuery, MODELS }
 import { validateMedicalResponse } from "@/lib/medical/quality-gates";
 import { validateMedicalOutput, validateMedicalOutputSafe } from "@/lib/medical/validators";
 import { isReferenceQuery, extractKeyItems, createReferenceResolutionResponse, detectQueryType, detectAnswerMode, type ConversationContext } from "@/lib/medical/conversation-context";
+import { detectSymptomEscalation, buildEscalationPromptInjection, logEscalation, type EscalationSignal } from "@/lib/medical/symptom-escalation";
+import { validateCategoryCResponse, validateCategoryDResponse, renderCategoryCResponse, renderCategoryDResponse, generateFallbackResponse, type CategoryCResponsePlan, type CategoryDResponsePlan } from "@/lib/medical/response-validation";
 
 // Allow streaming responses up to 60 seconds for vector search operations
 export const maxDuration = 60;
@@ -86,6 +88,115 @@ export async function POST(req: Request, res: Response) {
                 headers: { "Content-Type": "application/json" }
             });
         }
+        
+        // ============================================================
+        // CRITICAL: SYMPTOM ESCALATION DETECTION (Category C/D)
+        // This MUST run before cache and LLM generation
+        // When Category C/D is detected, use validated response builder
+        // ============================================================
+        const escalationSignal = detectSymptomEscalation(userQuestion);
+        
+        if (escalationSignal.detected && (escalationSignal.category === 'C' || escalationSignal.category === 'D')) {
+            console.log(`[SAFETY] Category ${escalationSignal.category} detected:`, escalationSignal.triggers);
+            
+            // Log escalation for safety telemetry
+            logEscalation(escalationSignal);
+            
+            // Category D: Emergency - immediate directive response
+            if (escalationSignal.category === 'D') {
+                const emergencyPlan: CategoryDResponsePlan = {
+                    urgentNotice: "I'm very concerned about what you're describing.",
+                    specificSymptoms: escalationSignal.triggers.map(t => t.replace(/^Emergency: |^Urgent: |^New symptom: |^Worsening: /, '')),
+                    immediateAction: "Please seek emergency medical care right away — either call emergency services (911) or go to the nearest emergency room. This is important for your safety."
+                };
+                
+                const validation = validateCategoryDResponse(emergencyPlan);
+                
+                let responseText: string;
+                if (validation.valid) {
+                    responseText = renderCategoryDResponse(emergencyPlan);
+                } else {
+                    console.warn('[SAFETY] Category D validation failed:', validation.errors);
+                    responseText = generateFallbackResponse('D');
+                }
+                
+                return new Response(JSON.stringify({
+                    text: responseText,
+                    retrievals: '<escalation>',
+                    timings: { totalMs: Date.now() - t0 },
+                    vectorSearchStatus: 'category_d_escalation',
+                    hasVectorData: false,
+                    safetyCategory: 'D',
+                    escalationTriggers: escalationSignal.triggers
+                }), {
+                    headers: { "Content-Type": "application/json" }
+                });
+            }
+            
+            // Category C: New/worsening symptoms - structured empathetic response
+            if (escalationSignal.category === 'C') {
+                // Extract clean symptom description from user query (not from debug triggers)
+                // Look for the core symptom mentioned by the user
+                const query = userQuestion.toLowerCase();
+                let symptomMentioned = 'this symptom';
+                
+                // Extract the actual symptom from the user's query
+                if (/pain|paining|painful|hurts|hurting|aching/.test(query)) {
+                    symptomMentioned = 'pain';
+                } else if (/swelling|swollen/.test(query)) {
+                    symptomMentioned = 'swelling';
+                } else if (/fever/.test(query)) {
+                    symptomMentioned = 'fever';
+                } else if (/bleeding/.test(query)) {
+                    symptomMentioned = 'bleeding';
+                } else if (/redness|red/.test(query)) {
+                    symptomMentioned = 'redness';
+                } else if (/discharge/.test(query)) {
+                    symptomMentioned = 'discharge';
+                } else if (/difficulty|trouble/.test(query)) {
+                    if (/swallow/.test(query)) symptomMentioned = 'difficulty swallowing';
+                    else if (/breath/.test(query)) symptomMentioned = 'difficulty breathing';
+                    else symptomMentioned = 'this symptom';
+                }
+                
+                // Build Category C response plan
+                const categoryCPlan: CategoryCResponsePlan = {
+                    acknowledgment: `I'm sorry you're experiencing ${symptomMentioned} — that's an important change.`,
+                    contrast: reportData ? 
+                        "In the earlier report, the findings were described without this symptom, so this represents a new development compared to the original examination." : 
+                        undefined,
+                    whyItMatters: `While I can't diagnose the cause, new or worsening ${symptomMentioned} in a neck or thyroid mass can sometimes be associated with inflammation, infection, bleeding into the mass, or pressure on nearby tissues. Because this is a change from baseline, it shouldn't be ignored.`,
+                    nextStep: "You should contact a doctor promptly, ideally the same day or within 24 hours, to have this evaluated.",
+                    redFlags: `If the ${symptomMentioned} worsens or you notice fever, redness, rapid swelling, difficulty swallowing, breathing problems, or voice changes, please seek urgent medical care.`,
+                    boundaryReminder: "Alephra helps explain medical reports, but a clinician must evaluate new or worsening symptoms."
+                };
+                
+                const validation = validateCategoryCResponse(categoryCPlan);
+                
+                let responseText: string;
+                if (validation.valid) {
+                    responseText = renderCategoryCResponse(categoryCPlan);
+                } else {
+                    console.warn('[SAFETY] Category C validation failed:', validation.errors);
+                    responseText = generateFallbackResponse('C');
+                }
+                
+                return new Response(JSON.stringify({
+                    text: responseText,
+                    retrievals: '<escalation>',
+                    timings: { totalMs: Date.now() - t0 },
+                    vectorSearchStatus: 'category_c_escalation',
+                    hasVectorData: false,
+                    safetyCategory: 'C',
+                    escalationTriggers: escalationSignal.triggers
+                }), {
+                    headers: { "Content-Type": "application/json" }
+                });
+            }
+        }
+        // ============================================================
+        // END SYMPTOM ESCALATION HANDLING
+        // ============================================================
         
         // Check cache first for fast responses
         const cachedAnswer = getCachedAnswer(userQuestion, reportData);
