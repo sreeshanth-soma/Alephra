@@ -62,7 +62,7 @@ export async function GET(req: NextRequest) {
       { reports: formattedReports },
       {
         headers: {
-          'Cache-Control': 'private, max-age=86400, stale-while-revalidate=3600', // Cache 24h, serve stale for 1h while refreshing
+          'Cache-Control': 'no-store, no-cache, must-revalidate', // No caching - always fetch fresh data
         }
       }
     );
