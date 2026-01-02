@@ -100,13 +100,60 @@ async function embedViaLocalTransformers(texts: string[], model: string): Promis
   const mod = await import('@xenova/transformers')
   const pipe = await mod.pipeline('feature-extraction', model)
   const outputs: any = await pipe(texts, { pooling: 'mean', normalize: true })
-  let arr = Array.isArray(outputs) ? outputs : [outputs]
-  arr = arr.map((v: any) => {
-    if (v && typeof v === 'object' && 'data' in v) return (v as any).data
-    if (Array.isArray(v) && Array.isArray(v[0])) return v[0]
-    return v
+  
+  // Handle various output formats from transformers
+  let arr: any[] = []
+  
+  if (Array.isArray(outputs)) {
+    arr = outputs
+  } else if (outputs && typeof outputs === 'object') {
+    // Single output case
+    arr = [outputs]
+  }
+  
+  // Normalize each embedding to a flat number array
+  const result = arr.map((v: any, idx: number) => {
+    try {
+      // Handle Tensor-like objects with .data property
+      if (v && typeof v === 'object' && 'data' in v) {
+        const data = (v as any).data
+        // data could be Float32Array, nested array, etc.
+        if (data && typeof data[Symbol.iterator] === 'function') {
+          return Array.from(data).map((x: any) => Number(x))
+        }
+      }
+      
+      // Handle nested arrays [[...]] -> [...]
+      if (Array.isArray(v)) {
+        if (Array.isArray(v[0]) && typeof v[0][0] === 'number') {
+          // Double nested: [[1,2,3]] -> [1,2,3]
+          return Array.from(v[0]).map((x: any) => Number(x))
+        }
+        if (typeof v[0] === 'number') {
+          // Already flat: [1,2,3]
+          return Array.from(v).map((x: any) => Number(x))
+        }
+        // Triple nested or deeper - flatten
+        const flat = v.flat(3)
+        if (flat.length > 0 && typeof flat[0] === 'number') {
+          return flat.map((x: any) => Number(x))
+        }
+      }
+      
+      // Fallback: try to convert whatever we have
+      if (v && typeof v[Symbol.iterator] === 'function') {
+        return Array.from(v).map((x: any) => Number(x))
+      }
+      
+      console.warn(`Unexpected embedding format at index ${idx}:`, typeof v)
+      return []
+    } catch (e) {
+      console.error(`Error processing embedding at index ${idx}:`, e)
+      return []
+    }
   })
-  return arr.map((v: any) => Array.from(v).map((x: any) => Number(x)))
+  
+  return result
 }
 
 function hashText(text: string): string {
@@ -249,17 +296,54 @@ async function sanitizeEmbeddings(texts: string[], model: string, vectors: numbe
     if (!isValidVector(vectors[i])) invalidIdx.push(i)
   }
   if (invalidIdx.length === 0) return vectors
-  // Recompute invalid indices using local transformers as authoritative fallback
+  
+  console.log(`Sanitizing ${invalidIdx.length} invalid embeddings at indices: ${invalidIdx.join(', ')}`)
+  
+  // Try multiple fallback strategies for invalid embeddings
   const payload = invalidIdx.map(i => texts[i])
-  const recomputed = await embedViaLocalTransformers(payload, model)
+  
+  // Strategy 1: Try local transformers
+  let recomputed: number[][] = []
+  try {
+    recomputed = await embedViaLocalTransformers(payload, model)
+  } catch (e) {
+    console.log('Local transformers fallback failed:', e)
+  }
+  
+  // Strategy 2: If local transformers failed or returned invalid, try HF API
   for (let j = 0; j < invalidIdx.length; j++) {
     const idx = invalidIdx[j]
     let v = recomputed[j]
+    
+    // Check if this embedding is valid
     if (!isValidVector(v)) {
-      throw new Error(`Embedding normalization failed for index ${idx}: invalid vector shape`)
+      console.log(`Embedding at index ${idx} still invalid after local transformers, trying HF API...`)
+      
+      // Try HuggingFace API as final fallback
+      if (process.env.HF_TOKEN) {
+        try {
+          const apiOutput: any = await hf.featureExtraction({ model, inputs: texts[idx] })
+          v = Array.from(apiOutput).map((x: any) => Number(x))
+          
+          // Handle nested arrays from HF API
+          if (Array.isArray(v) && Array.isArray(v[0])) {
+            v = v[0] as unknown as number[]
+          }
+        } catch (hfError) {
+          console.log(`HF API fallback failed for index ${idx}:`, hfError)
+        }
+      }
+      
+      // Strategy 3: If still invalid, create a zero vector (graceful degradation)
+      if (!isValidVector(v)) {
+        console.warn(`Could not generate valid embedding for index ${idx}, using zero vector`)
+        v = new Array(indexDim).fill(0)
+      }
     }
+    
     vectors[idx] = v
   }
+  
   return vectors
 }
 

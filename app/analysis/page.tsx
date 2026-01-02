@@ -183,7 +183,7 @@ const AnalysisPage = () => {
 
   return (
     <div className="fixed inset-0 top-4 md:top-16 bg-white dark:bg-gray-950 flex overflow-hidden">
-      {/* Loading overlay */}
+      {/* Loading overlay - no close button to prevent interruption */}
       <Loader 
         loadingStates={[
           { text: "Uploading report" },
@@ -194,7 +194,6 @@ const AnalysisPage = () => {
         ]} 
         loading={loading} 
         duration={2000}
-        onClose={() => setLoading(false)}
       />
 
       {/* Mobile sidebar backdrop */}
@@ -473,6 +472,7 @@ const AnalysisPage = () => {
         onClose={() => setShowUploadModal(false)}
         title="Upload Medical Report"
         size="upload"
+        preventClose={loading}
       >
         <ReportComponent 
           onReportConfirmation={(data) => {

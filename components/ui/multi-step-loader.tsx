@@ -2,6 +2,7 @@
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "motion/react";
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 
 const CheckIcon = ({ className }: { className?: string }) => {
   return (
@@ -103,6 +104,9 @@ export const MultiStepLoader = ({
   onClose?: () => void;
 }) => {
   const [currentState, setCurrentState] = useState(0);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => { setMounted(true) }, []);
 
   useEffect(() => {
     if (!loading) {
@@ -121,7 +125,8 @@ export const MultiStepLoader = ({
 
     return () => clearTimeout(timeout);
   }, [currentState, loading, loop, loadingStates.length, duration]);
-  return (
+
+  const content = (
     <AnimatePresence mode="wait">
       {loading && (
         <motion.div
@@ -134,7 +139,7 @@ export const MultiStepLoader = ({
           exit={{
             opacity: 0,
           }}
-          className="w-full h-full fixed inset-0 z-[100] flex items-center justify-center backdrop-blur-2xl"
+          className="w-full h-full fixed inset-0 z-[9999] flex items-center justify-center backdrop-blur-2xl bg-white/80 dark:bg-black/80"
         >
           <div className="h-96  relative">
             <LoaderCore value={currentState} loadingStates={loadingStates} />
@@ -145,7 +150,7 @@ export const MultiStepLoader = ({
           {/* Close button */}
           {onClose && (
             <button
-              className="fixed top-4 right-4 text-black dark:text-white z-[120]"
+              className="fixed top-4 right-4 text-black dark:text-white z-[10000]"
               onClick={onClose}
             >
               <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -157,6 +162,11 @@ export const MultiStepLoader = ({
       )}
     </AnimatePresence>
   );
+
+  // Use portal to render at the end of document.body (above modal portals)
+  if (!mounted) return null;
+  const target = typeof window !== 'undefined' ? document.body : null;
+  return target ? createPortal(content, target) : null;
 };
 
 export default MultiStepLoader;

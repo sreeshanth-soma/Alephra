@@ -152,6 +152,7 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
         }
         
         setIsLoading(true);
+        // Notify parent about loading state (for preventClose on modal)
         onLoadingChange?.(true);
 
         try {
@@ -223,6 +224,7 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
             });
         } finally {
             setIsLoading(false);
+            // Notify parent that loading is complete
             onLoadingChange?.(false);
         }
     }

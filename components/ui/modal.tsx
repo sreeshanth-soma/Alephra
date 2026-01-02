@@ -11,6 +11,7 @@ interface BasicModalProps {
   title?: string
   children: React.ReactNode
   size?: "sm" | "md" | "lg" | "xl" | "full" | "upload"
+  preventClose?: boolean // When true, prevents closing via outside click, X button, or Escape key
 }
 
 const modalSizes = {
@@ -28,6 +29,7 @@ export default function BasicModal({
   title,
   children,
   size = "md",
+  preventClose = false,
 }: BasicModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null)
   const modalRef = useRef<HTMLDivElement>(null) as React.RefObject<HTMLDivElement>
@@ -35,11 +37,11 @@ export default function BasicModal({
 
   useEffect(() => { setMounted(true) }, [])
 
-  // Close on outside click
+  // Close on outside click (unless preventClose is true)
   useEffect(() => {
     function handlePointerDown(e: MouseEvent | TouchEvent) {
       const target = e.target as Node | null
-      if (!isOpen) return
+      if (!isOpen || preventClose) return
       if (modalRef.current && target && !modalRef.current.contains(target)) {
         onClose()
       }
@@ -50,16 +52,16 @@ export default function BasicModal({
       document.removeEventListener("mousedown", handlePointerDown)
       document.removeEventListener("touchstart", handlePointerDown)
     }
-  }, [isOpen, onClose])
+  }, [isOpen, onClose, preventClose])
 
-  // Close on Escape key press
+  // Close on Escape key press (unless preventClose is true)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) onClose()
+      if (e.key === "Escape" && isOpen && !preventClose) onClose()
     }
     document.addEventListener("keydown", handleKeyDown)
     return () => document.removeEventListener("keydown", handleKeyDown)
-  }, [isOpen, onClose])
+  }, [isOpen, onClose, preventClose])
 
   // Prevent body scroll when modal is open
   useEffect(() => {
@@ -110,7 +112,8 @@ export default function BasicModal({
                   </h3>
                   <button
                     onClick={onClose}
-                    className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+                    disabled={preventClose}
+                    className={`text-gray-400 transition-colors ${preventClose ? 'opacity-30 cursor-not-allowed' : 'hover:text-gray-600 dark:hover:text-gray-300'}`}
                   >
                     <X className="h-5 w-5" />
                   </button>
