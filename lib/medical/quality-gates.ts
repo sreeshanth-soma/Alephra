@@ -49,10 +49,10 @@ export function validateMedicalResponse(response: MedicalResponseToValidate): Qu
     failedChecks.push("Missing urgency classification");
   }
 
-  // Check 6: Has Disclaimer
-  if (!hasDisclaimer(response.text)) {
-    failedChecks.push("Missing medical disclaimer");
-  }
+  // Check 6: Has Disclaimer - DISABLED (UI has footer disclaimer)
+  // if (!hasDisclaimer(response.text)) {
+  //   failedChecks.push("Missing medical disclaimer");
+  // }
 
   // Check 7: No Medication Dosage
   if (containsMedicationDosage(response.text)) {

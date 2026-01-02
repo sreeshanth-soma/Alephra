@@ -157,12 +157,12 @@ export function validateRegulatoryCompliance(text: string): {
     }
   }
   
-  // Check for disclaimer
-  if (!lowerText.includes('educational purposes') && 
-      !lowerText.includes('does not replace') &&
-      !lowerText.includes('professional medical advice')) {
-    violations.push('Missing required medical disclaimer');
-  }
+  // Check for disclaimer - DISABLED (UI has footer disclaimer)
+  // if (!lowerText.includes('educational purposes') && 
+  //     !lowerText.includes('does not replace') &&
+  //     !lowerText.includes('professional medical advice')) {
+  //   violations.push('Missing required medical disclaimer');
+  // }
   
   return {
     compliant: violations.length === 0,

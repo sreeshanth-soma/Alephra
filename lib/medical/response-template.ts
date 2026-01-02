@@ -63,13 +63,13 @@ export function generateMedicalResponse(input: MedicalResponseInput): MedicalRes
   // 5. Urgency Classification
   const urgency = URGENCY_MESSAGES[input.urgency];
 
-  // 6. Medical Disclaimer
-  const disclaimer = DEFAULT_DISCLAIMER;
+  // 6. Medical Disclaimer - REMOVED (UI has footer disclaimer)
+  const disclaimer = "";
 
   // 7. Follow-up Offer
   const followUp = input.followUpOffer || DEFAULT_FOLLOW_UP;
 
-  // Construct full response
+  // Construct full response (disclaimer removed)
   const fullResponse = [
     acknowledgement,
     "",
@@ -80,8 +80,6 @@ export function generateMedicalResponse(input: MedicalResponseInput): MedicalRes
     recommendations,
     "",
     urgency,
-    "",
-    disclaimer,
     "",
     followUp
   ].filter(Boolean).join('\n');

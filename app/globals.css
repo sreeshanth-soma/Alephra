@@ -167,6 +167,46 @@
     font-style: italic;
   }
 
+  /* Medical value highlighting - subtle color coding */
+  .markdown-content .medical-warning {
+    color: #b45309; /* amber-700 - darker for readability */
+    font-weight: 500;
+    background-color: transparent;
+    border-bottom: 2px solid #f59e0b;
+  }
+  
+  .dark .markdown-content .medical-warning {
+    color: #fcd34d; /* amber-300 */
+    background-color: transparent;
+    border-bottom: 2px solid #f59e0b;
+  }
+  
+  .markdown-content .medical-danger {
+    color: #b91c1c; /* red-700 */
+    font-weight: 500;
+    background-color: transparent;
+    border-bottom: 2px solid #ef4444;
+  }
+  
+  .dark .markdown-content .medical-danger {
+    color: #fca5a5; /* red-300 */
+    background-color: transparent;
+    border-bottom: 2px solid #ef4444;
+  }
+  
+  .markdown-content .medical-success {
+    color: #15803d; /* green-700 */
+    font-weight: 500;
+    background-color: transparent;
+    border-bottom: 2px solid #22c55e;
+  }
+  
+  .dark .markdown-content .medical-success {
+    color: #86efac; /* green-300 */
+    background-color: transparent;
+    border-bottom: 2px solid #22c55e;
+  }
+
   /* Report card animations */
   @keyframes subtle-pulse {
     0%, 100% {
