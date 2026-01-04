@@ -78,9 +78,12 @@ const AnalysisPage = () => {
   // Load prescriptions on component mount (using cache)
   useEffect(() => {
     const loadPrescriptions = async () => {
+      console.log('🔄 Loading prescriptions...');
       const all = await prescriptionStorage.getAllPrescriptions();
+      console.log('📦 Got prescriptions:', all.length, all);
       const sorted = all.sort((a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime());
       setPrescriptions(sorted);
+      console.log('✅ Set prescriptions state:', sorted.length);
     };
     loadPrescriptions();
   }, []);
