@@ -46,6 +46,7 @@ class PrescriptionStorage {
       const response = await fetch('/api/reports', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include', // Include session cookies
         body: JSON.stringify({
           fileName,
           fileUrl,
@@ -142,7 +143,9 @@ class PrescriptionStorage {
   private async fetchPrescriptions(): Promise<PrescriptionRecord[]> {
     try {
       // Try to fetch from server
-      const response = await fetch('/api/reports?full=true');
+      const response = await fetch('/api/reports?full=true', {
+        credentials: 'include' // Include session cookies
+      });
       
       if (response.ok) {
         const data = await response.json();
@@ -206,7 +209,9 @@ class PrescriptionStorage {
   async getPrescriptionById(id: string): Promise<PrescriptionRecord | null> {
     try {
       // Try to fetch from server with full reportText
-      const response = await fetch(`/api/reports/${id}`);
+      const response = await fetch(`/api/reports/${id}`, {
+        credentials: 'include' // Include session cookies
+      });
       
       if (response.ok) {
         const data = await response.json();
@@ -247,6 +252,7 @@ class PrescriptionStorage {
       // Try to delete from server
       const response = await fetch(`/api/reports?id=${id}`, {
         method: 'DELETE',
+        credentials: 'include' // Include session cookies
       });
 
       if (response.ok) {

@@ -58,7 +58,7 @@ Provide a brief, direct answer. If the question is about concerns or issues, men
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 15000);
         const result = await streamText({
-            model: model,
+            model: model as any, // Type assertion to fix AI SDK version conflict
             prompt: finalPrompt,
             // @ts-expect-error: streamText accepts signal in runtime
             signal: controller.signal,

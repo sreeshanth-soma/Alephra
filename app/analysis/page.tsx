@@ -129,7 +129,7 @@ const AnalysisPage = () => {
     if (!shareStatsLoaded) {
       refreshShareStats();
     }
-  }, []); // Empty dependency array - only run once
+  }, [refreshShareStats, shareStatsLoaded]); // Added dependencies
 
   const onReportConfirmation = async (data: string) => {
     setreportData(data);
