@@ -88,6 +88,8 @@ class PrescriptionStorage {
 
   // Save to localStorage only
   private saveToLocalStorage(prescription: PrescriptionRecord): void {
+    if (typeof window === 'undefined') return; // SSR safety
+    
     const prescriptions = this.getAllPrescriptionsLocal();
     prescriptions.unshift(prescription);
     
@@ -101,6 +103,8 @@ class PrescriptionStorage {
 
   // Get all prescriptions from localStorage
   private getAllPrescriptionsLocal(): PrescriptionRecord[] {
+    if (typeof window === 'undefined') return []; // SSR safety
+    
     try {
       const stored = localStorage.getItem(this.STORAGE_KEY);
       if (!stored) return [];
@@ -120,7 +124,20 @@ class PrescriptionStorage {
   async getAllPrescriptions(): Promise<PrescriptionRecord[]> {
     // Check if cache is valid (less than 30 seconds old)
     const now = Date.now();
+    
+    // If localStorage is empty but cache exists, invalidate cache
+    // This handles the case where user cleared localStorage
+    if (typeof window !== 'undefined') {
+      const localStorageEmpty = !localStorage.getItem(this.STORAGE_KEY);
+      if (localStorageEmpty && this.cache !== null) {
+        console.log('🗑️ localStorage empty but cache exists - invalidating cache');
+        this.cache = null;
+        this.cacheTimestamp = 0;
+      }
+    }
+    
     if (this.cache && (now - this.cacheTimestamp) < this.CACHE_DURATION) {
+      console.log('📦 Returning from cache:', this.cache.length, 'reports');
       return this.cache;
     }
 
@@ -142,55 +159,74 @@ class PrescriptionStorage {
 
   private async fetchPrescriptions(): Promise<PrescriptionRecord[]> {
     try {
-      // Try to fetch from server
-      const response = await fetch('/api/reports?full=true', {
-        credentials: 'include' // Include session cookies
+      // Try to fetch from server with 10s timeout - fetch LIGHTWEIGHT metadata only
+      console.log('🌐 Fetching metadata from /api/reports...');
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      
+      const response = await fetch('/api/reports?full=false', {
+        credentials: 'include', // Include session cookies
+        signal: controller.signal
       });
+      clearTimeout(timeoutId);
+      
+      console.log('📡 Response status:', response.status, response.statusText);
       
       if (response.ok) {
         const data = await response.json();
+        console.log('✅ Server returned', data.reports.length, 'reports (metadata)');
         const serverReports = data.reports.map((r: any) => ({
           id: r.id,
-          reportData: r.reportText,
-          summary: r.summary || r.reportText.substring(0, 250) + '...',
+          reportData: r.reportText || "", // Might be empty in metadata-only fetch
+          summary: r.summary || (r.reportText ? r.reportText.substring(0, 250) + '...' : ""),
           uploadedAt: new Date(r.uploadDate),
           fileName: r.fileName,
           fileUrl: r.fileUrl,
           fileType: r.fileType,
           fileSize: r.fileSize,
-          extractedData: r.extractedData,
+          extractedData: r.extractedData || null,
           category: r.category,
+          isMetadata: true // Flag to indicate partial data
         }));
         
         // Update cache
         this.cache = serverReports;
         this.cacheTimestamp = Date.now();
         
-        // Also cache to localStorage
-        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(serverReports));
+        // Also cache to localStorage (only in browser)
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(serverReports));
+          console.log('💾 Cached to localStorage');
+        }
         return serverReports;
       } else if (response.status === 401) {
         // User is not authenticated - use localStorage as fallback (don't clear local data)
+        console.warn('⚠️  401 Unauthorized - using localStorage fallback');
         const isDev = process.env.NODE_ENV !== 'production';
         if (isDev) console.log('User not authenticated, using localStorage');
         const localData = this.getAllPrescriptionsLocal();
+        console.log('📦 localStorage has', localData.length, 'reports');
         this.cache = localData;
         this.cacheTimestamp = Date.now();
         return localData;
       } else {
         // Server error - use localStorage as fallback
+        console.warn('⚠️  Server error', response.status, '- using localStorage fallback');
         const localData = this.getAllPrescriptionsLocal();
+        console.log('📦 localStorage has', localData.length, 'reports');
         this.cache = localData;
         this.cacheTimestamp = Date.now();
         return localData;
       }
     } catch (error) {
       // Network error, use localStorage (suppress error for expected 401)
+      console.error('❌ Network error:', error);
       const isDev = process.env.NODE_ENV !== 'production';
       if (isDev && !(error instanceof Error && error.message.includes('401'))) {
         console.error('Failed to fetch from server, using localStorage:', error);
       }
       const localData = this.getAllPrescriptionsLocal();
+      console.log('📦 localStorage has', localData.length, 'reports (after error)');
       this.cache = localData;
       this.cacheTimestamp = Date.now();
       return localData;

@@ -57,3 +57,7 @@ next-env.d.ts
 check_db.js
 check_reports.js
 test_reports_api.js
+
+
+#debug
+REPORTS_SYNC_DEBUG.md 

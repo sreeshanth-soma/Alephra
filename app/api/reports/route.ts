@@ -28,7 +28,8 @@ export async function GET(req: NextRequest) {
       select: {
         id: true,
         fileName: true,
-        fileUrl: true,
+        // Only fetch fileUrl if specifically requested (it might contain base64 data)
+        fileUrl: fetchFullData,
         fileType: true,
         fileSize: true,
         summary: true, // Keep summary (usually short)

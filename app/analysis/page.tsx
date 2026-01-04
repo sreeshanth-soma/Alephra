@@ -151,14 +151,34 @@ const AnalysisPage = () => {
     setLoading(isLoading);
   };
 
-  const handlePrescriptionSelect = (prescription: PrescriptionRecord) => {
+  const handlePrescriptionSelect = async (prescription: PrescriptionRecord) => {
     if (selectedPrescriptionId === prescription.id) {
       setreportData("");
       setSelectedPrescriptionId("");
     } else {
-      setreportData(prescription.reportData);
       setSelectedPrescriptionId(prescription.id);
-      toast({ description: `Loaded: ${prescription.fileName}` });
+      
+      // If reportData is missing (metadata only), fetch full content
+      if (!prescription.reportData || (prescription as any).isMetadata) {
+         setLoading(true);
+         try {
+             const fullReport = await prescriptionStorage.getPrescriptionById(prescription.id);
+             if (fullReport) {
+                 setreportData(fullReport.reportData);
+                 toast({ description: `Loaded: ${prescription.fileName}` });
+             } else {
+                 toast({ description: "Failed to load report content", variant: "destructive" });
+             }
+         } catch (e) {
+             console.error(e);
+             toast({ description: "Error loading report", variant: "destructive" });
+         } finally {
+             setLoading(false);
+         }
+      } else {
+          setreportData(prescription.reportData);
+          toast({ description: `Loaded: ${prescription.fileName}` });
+      }
     }
   };
 
