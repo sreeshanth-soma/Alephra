@@ -90,7 +90,7 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
             let objectUrl: string | null = null;
             img.onload = () => {
                 try {
-                    const maxDimension = 2000; // cap very large images to control memory
+                    const maxDimension = 1280; // Reduced from 2000 to save space
                     const { width: origW, height: origH } = img;
                     let targetW = origW;
                     let targetH = origH;
@@ -106,9 +106,10 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
                     canvas.height = targetH;
                     ctx!.drawImage(img, 0, 0, targetW, targetH);
 
-                    // Adaptive quality: keep medical text readable
+                    // Aggressive compression for database storage optimization
                     const sizeMB = file.size / (1024 * 1024);
-                    const quality = sizeMB > 8 ? 0.4 : sizeMB > 3 ? 0.55 : 0.7;
+                    // > 3MB: 0.3 quality | > 1MB: 0.4 quality | Default: 0.6
+                    const quality = sizeMB > 3 ? 0.3 : sizeMB > 1 ? 0.4 : 0.6;
 
                     canvas.toBlob((blob) => {
                         try {
@@ -193,7 +194,7 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
 
                 // Save prescription with distinct summary
                 if (uploadedFileName) {
-                    await prescriptionStorage.savePrescription(
+                    const savedRecord = await prescriptionStorage.savePrescription(
                         reportText, 
                         summaryText, 
                         uploadedFileName,
@@ -202,6 +203,20 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
                         base64Data.length, // approximate fileSize
                         reportText // extractedData
                     );
+
+                    if (savedRecord && savedRecord.id) {
+                         // Trigger background indexing (don't await response to keep UI likely)
+                         // This aligns vectors with the actual DB ID
+                         console.log("Triggering background indexing for:", savedRecord.id);
+                         fetch('/api/index-report', {
+                             method: 'POST',
+                             headers: { 'Content-Type': 'application/json' },
+                             body: JSON.stringify({
+                                 reportId: savedRecord.id,
+                                 reportText: reportText
+                             })
+                         }).catch(e => console.error("Background indexing trigger failed:", e));
+                    }
                 }
             } else {
                 const errorData = await response.json().catch(() => ({ error: "Unknown error occurred" }));

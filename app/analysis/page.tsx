@@ -78,12 +78,18 @@ const AnalysisPage = () => {
   // Load prescriptions on component mount (using cache)
   useEffect(() => {
     const loadPrescriptions = async () => {
-      console.log('🔄 Loading prescriptions...');
-      const all = await prescriptionStorage.getAllPrescriptions();
-      console.log('📦 Got prescriptions:', all.length, all);
-      const sorted = all.sort((a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime());
-      setPrescriptions(sorted);
-      console.log('✅ Set prescriptions state:', sorted.length);
+      console.log('🔄 Loading all prescriptions (Full Data)...');
+      try {
+        // Fetch FULL data immediately. 
+        // Since we optimized image size, this is fast enough (~8MB) and prevents loading spinners on click.
+        const all = await prescriptionStorage.getAllPrescriptions(true);
+        console.log('📦 Got full prescriptions:', all.length);
+        const sorted = all.sort((a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime());
+        setPrescriptions(sorted);
+      } catch (err) {
+        console.error("Failed to load prescriptions:", err);
+        toast({ description: "Failed to load reports. Please refresh.", variant: "destructive" });
+      }
     };
     loadPrescriptions();
   }, []);

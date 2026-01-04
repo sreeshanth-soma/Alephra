@@ -225,57 +225,83 @@ async function embedForVoice(texts: string[], model: string): Promise<number[][]
   return results as number[][]
 }
 
+import { GoogleGenerativeAI } from "@google/generative-ai";
+
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
+const geminiEmbeddingModel = genAI.getGenerativeModel({ model: "text-embedding-004" });
+
+async function embedViaGemini(texts: string[]): Promise<number[][]> {
+  const promises = texts.map(async (text) => {
+    try {
+      const result = await geminiEmbeddingModel.embedContent(text);
+      return result.embedding.values;
+    } catch (e) {
+      console.error("Gemini embedding failed:", e);
+      return [];
+    }
+  });
+  return await Promise.all(promises);
+}
+
 async function embedWithFallback(texts: string[], model: string): Promise<number[][]> {
   // serve from in-process cache if available
-  const keys = texts.map(t => `${model}|${hashText(t)}`)
+  const keys = texts.map(t => `gemini|${hashText(t)}`)
   const results: (number[]|undefined)[] = keys.map(k => cacheGet(k))
   const missingIdx: number[] = []
   for (let i = 0; i < results.length; i++) if (!results[i]) missingIdx.push(i)
+  
   let computed: number[][] = []
+  
   if (missingIdx.length > 0) {
-    // Try MCP server first
+    // Strategy 1: Try Gemini Embeddings (Fastest & Most Reliable)
     try {
-      const payload = missingIdx.map(i => texts[i])
-      const mcpVecs = await embedViaMCP(payload, model)
-      computed = mcpVecs
+        const payload = missingIdx.map(i => texts[i])
+        console.log(`Generating ${payload.length} embeddings via Gemini...`);
+        computed = await embedViaGemini(payload);
+        
+        // Check if any failed (empty arrays)
+        const hasFailures = computed.some(v => !v || v.length === 0);
+        if (hasFailures) throw new Error("Some Gemini embeddings failed");
+        
     } catch (e) {
-      // On Vercel, skip local transformers to avoid /vercel cache writes
-      const runningOnVercel = Boolean(process.env.VERCEL)
-      if (!runningOnVercel) {
+        console.warn("Gemini embedding failed, trying fallbacks...", e);
+        
+        // Strategy 2: MCP / Local / HF Fallbacks (Original Logic)
         try {
-          const payload = missingIdx.map(i => texts[i])
-          const localVecs = await embedViaLocalTransformers(payload, model)
-          computed = localVecs
-        } catch (e2) {
-          // Final fallback: HuggingFace inference if configured
-          if (!process.env.HF_TOKEN) throw e2
-          const mxbOutputs = [] as number[][]
-          for (const i of missingIdx) {
-            const apiOutput: any = await hf.featureExtraction({ model, inputs: texts[i] })
-            const vec = Array.from(apiOutput).map((x: any) => Number(x))
-            mxbOutputs.push(vec)
-          }
-          computed = mxbOutputs
+            const payload = missingIdx.map(i => texts[i])
+            const mcpVecs = await embedViaMCP(payload, model)
+            computed = mcpVecs
+        } catch (mcpError) {
+             try {
+                const payload = missingIdx.map(i => texts[i])
+                // Only try local if NOT on Vercel to avoid timeouts/size limits
+                if (!process.env.VERCEL) {
+                    computed = await embedViaLocalTransformers(payload, model)
+                } else {
+                    throw new Error("Skipping local transformers on Vercel");
+                }
+             } catch (localError) {
+                 // Final Fallback: HF API
+                 if (!process.env.HF_TOKEN) throw localError;
+                 const hfVecs = [] as number[][]
+                 for (const i of missingIdx) {
+                    const apiOutput: any = await hf.featureExtraction({ model, inputs: texts[i] })
+                    const vec = Array.from(apiOutput).map((x: any) => Number(x))
+                    hfVecs.push(vec)
+                 }
+                 computed = hfVecs
+             }
         }
-      } else {
-        // Vercel path: go straight to HF fallback to avoid local cache
-        if (!process.env.HF_TOKEN) throw e
-        const mxbOutputs = [] as number[][]
-        for (const i of missingIdx) {
-          const apiOutput: any = await hf.featureExtraction({ model, inputs: texts[i] })
-          const vec = Array.from(apiOutput).map((x: any) => Number(x))
-          mxbOutputs.push(vec)
-        }
-        computed = mxbOutputs
-      }
     }
 
     // write back to cache
     for (let j = 0; j < missingIdx.length; j++) {
       const idx = missingIdx[j]
       const vec = Array.isArray(computed[j]) ? computed[j] : []
-      cacheSet(keys[idx], vec)
-      results[idx] = vec
+      if (vec.length > 0) {
+          cacheSet(keys[idx], vec)
+          results[idx] = vec
+      }
     }
   }
   return results as number[][]

@@ -9,12 +9,12 @@ export const dynamic = 'force-dynamic'
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 const model = genAI.getGenerativeModel({
-    model: 'gemini-flash-lite-latest',
+    model: 'gemini-flash-lite-latest', 
 });
 
-const pinecone = new Pinecone({
-    apiKey: process.env.PINECONE_API_KEY ?? "",
-});
+// Note: Pinecone logic moved to /api/index-report for background processing
+
+// Pinecone initialization removed
 
 const validationPrompt = `Analyze the attached image and determine if it is a medical/clinical report (such as lab results, blood tests, radiology reports, pathology reports, diagnostic reports, etc.).
 
@@ -43,7 +43,7 @@ Go over the the clinical report and identify biomarkers that show slight or larg
 
 // Simple concurrency limiter to avoid thundering herd
 let inFlight = 0;
-const MAX_CONCURRENT = 1;
+const MAX_CONCURRENT = 3; // Increased concurrency for Flash model
 const waitForSlot = async () => {
     while (inFlight >= MAX_CONCURRENT) {
         await new Promise(r => setTimeout(r, 50));
@@ -107,35 +107,14 @@ export async function POST(req: Request) {
         }
 
         // Step 2: Document is valid, proceed with FULL TEXT extraction
-        console.log("Document validated as medical report. Extracting full report text with Gemini API...");
+        console.log("Document validated. Extracting text...");
         const fullTextResponse = await generateContentWithRetry(filePart, fullTextExtractionPrompt);
 
-        console.log("Successfully extracted full report text");
+        console.log("Successfully extracted text");
         
-        // Generate unique report ID
-        const reportId = `report_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-        
-        // Create and store vector embeddings using the full text
-        console.log("Creating vector embeddings from full report text...");
-        const vectorSuccess = await createAndStoreVectorEmbeddings(
-            pinecone,
-            'med-rag', // index name
-            'diagnosis2', // namespace
-            fullTextResponse || '',
-            reportId
-        );
-        
-        if (vectorSuccess) {
-            console.log("Successfully created and stored vector embeddings");
-        } else {
-            console.warn("Failed to create vector embeddings, but text extraction succeeded");
-        }
-        
-        // Return the FULL extracted text (not a summary)
+        // Return text ONLY (No embedding here)
         return new Response(JSON.stringify({ 
-            text: fullTextResponse, // Full report text, not summary
-            reportId: reportId,
-            vectorStored: vectorSuccess,
+            text: fullTextResponse, 
             isValidMedicalReport: true
         }), { 
             status: 200,

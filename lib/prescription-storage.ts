@@ -1,3 +1,5 @@
+import { idbStorage } from './idb-storage';
+
 export interface PrescriptionRecord {
   id: string;
   reportData: string;
@@ -9,14 +11,47 @@ export interface PrescriptionRecord {
   fileSize?: number;
   extractedData?: any;
   category?: string;
+  status?: string;
+  reportDate?: Date;
+  isMetadata?: boolean;
 }
 
-class PrescriptionStorage {
-  private readonly STORAGE_KEY = 'alephra_prescriptions';
+export class PrescriptionStorage {
+  private readonly STORAGE_KEY = 'medscan_prescriptions';
   private cache: PrescriptionRecord[] | null = null;
   private cacheTimestamp: number = 0;
-  private readonly CACHE_DURATION = 30000; // 30 seconds cache (was 24 hours - too long!)
+  private readonly CACHE_DURATION = 5 * 60 * 1000; // 5 minutes cache
   private pendingRequest: Promise<PrescriptionRecord[]> | null = null;
+  private isHydrated = false;
+
+  constructor() {
+    // Cannot hydrate async in constructor. 
+    // Hydration happens lazily in getAllPrescriptions or savePrescription.
+  }
+
+  // Hydrate cache from IDB (Async)
+  private async hydrateFromIDB() {
+    if (typeof window !== 'undefined') {
+      try {
+        const stored = await idbStorage.get<any[]>(this.STORAGE_KEY);
+        if (stored && Array.isArray(stored)) {
+          console.log(`📦 Hydrated ${stored.length} reports from IndexedDB`);
+          // Convert date strings back to Date objects
+          this.cache = stored.map((p: any) => ({
+            ...p,
+            uploadedAt: new Date(p.uploadedAt),
+            reportDate: p.reportDate ? new Date(p.reportDate) : undefined
+          }));
+          this.cacheTimestamp = Date.now(); 
+        } else {
+            // Optional: Try localStorage migration if IDB empty? 
+            // For now, let's start fresh or rely on server fetch.
+        }
+      } catch (e) {
+        console.error("Failed to hydrate from IndexedDB", e);
+      }
+    }
+  }
 
   // Save prescription (with server sync if user is logged in)
   async savePrescription(
@@ -65,90 +100,103 @@ class PrescriptionStorage {
         const isDev = process.env.NODE_ENV !== 'production';
         if (isDev) console.log('Report saved to server:', data.report.id);
         
-        // Invalidate cache to force fresh fetch
-        this.invalidateCache();
+        // Invalidate cache to force fresh fetch next time?
+        // Or update cache locally?
+        // Updating locally is faster.
         
         // Update local storage with server ID
         newPrescription.id = data.report.id;
-        this.saveToLocalStorage(newPrescription);
+        await this.saveToLocalCache(newPrescription);
         return newPrescription;
       } else {
         // Server failed, save locally
-        console.warn('Server save failed, using localStorage');
-        this.saveToLocalStorage(newPrescription);
+        console.warn('Server save failed, using local cache');
+        await this.saveToLocalCache(newPrescription);
         return newPrescription;
       }
     } catch (error) {
       // Network error, save locally
       console.error('Network error, saving locally:', error);
-      this.saveToLocalStorage(newPrescription);
+      await this.saveToLocalCache(newPrescription);
       return newPrescription;
     }
   }
 
-  // Save to localStorage only
-  private saveToLocalStorage(prescription: PrescriptionRecord): void {
-    if (typeof window === 'undefined') return; // SSR safety
+  // Save to IDB cache
+  private async saveToLocalCache(prescription: PrescriptionRecord): Promise<void> {
+    if (typeof window === 'undefined') return;
     
-    const prescriptions = this.getAllPrescriptionsLocal();
-    prescriptions.unshift(prescription);
-    
-    // Keep only last 50 prescriptions
-    if (prescriptions.length > 50) {
-      prescriptions.splice(50);
-    }
-
-    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(prescriptions));
-  }
-
-  // Get all prescriptions from localStorage
-  private getAllPrescriptionsLocal(): PrescriptionRecord[] {
-    if (typeof window === 'undefined') return []; // SSR safety
-    
+    // We need to fetch current cache (from IDB or memory)
+    // If not hydrated, hydrate first? 
+    // Actually, saveToLocalCache is usually called after we have data.
+    // Let's assume this.cache is partial?
+    // Safer: Read from IDB, append, Write.
     try {
-      const stored = localStorage.getItem(this.STORAGE_KEY);
-      if (!stored) return [];
-      
-      const prescriptions = JSON.parse(stored);
-      return prescriptions.map((p: any) => ({
-        ...p,
-        uploadedAt: new Date(p.uploadedAt)
-      }));
-    } catch (error) {
-      console.error('Error loading prescriptions:', error);
-      return [];
+        const stored = await idbStorage.get<any[]>(this.STORAGE_KEY) || [];
+        const prescriptions = stored;
+
+        // Add new prescription to start
+        prescriptions.unshift({
+        ...prescription,
+        uploadedAt: prescription.uploadedAt.toISOString(), // Store dates as strings
+        reportDate: prescription.reportDate ? prescription.reportDate.toISOString() : undefined
+        });
+
+        // Limit local history to 50
+        if (prescriptions.length > 50) {
+        prescriptions.splice(50);
+        }
+
+        // Update memory cache
+        this.cache = prescriptions.map((p: any) => ({
+             ...p,
+             uploadedAt: new Date(p.uploadedAt),
+             reportDate: p.reportDate ? new Date(p.reportDate) : undefined
+        }));
+        this.cacheTimestamp = Date.now();
+
+        await idbStorage.set(this.STORAGE_KEY, prescriptions);
+        console.log('💾 Saved new report to IndexedDB');
+    } catch (e) {
+        console.error("Failed to save to IDB", e);
     }
   }
 
-  // Get all prescriptions (server + localStorage hybrid with caching)
-  async getAllPrescriptions(): Promise<PrescriptionRecord[]> {
-    // Check if cache is valid (less than 30 seconds old)
+  // Get all prescriptions from IDB (now just returns cache)
+  getAllPrescriptionsLocal(): PrescriptionRecord[] {
+    return this.cache || [];
+  }
+
+  // Get all prescriptions (server + IDB hybrid with caching)
+  async getAllPrescriptions(fetchFull: boolean = false): Promise<PrescriptionRecord[]> {
+    
+    // Ensure IDB hydration is done
+    if (!this.isHydrated) {
+        await this.hydrateFromIDB();
+        this.isHydrated = true;
+    }
+
     const now = Date.now();
     
-    // If localStorage is empty but cache exists, invalidate cache
-    // This handles the case where user cleared localStorage
-    if (typeof window !== 'undefined') {
-      const localStorageEmpty = !localStorage.getItem(this.STORAGE_KEY);
-      if (localStorageEmpty && this.cache !== null) {
-        console.log('🗑️ localStorage empty but cache exists - invalidating cache');
-        this.cache = null;
-        this.cacheTimestamp = 0;
-      }
-    }
+    // Check if cache actually has full data
+    const isCacheFull = this.cache && this.cache.length > 0 && (!!this.cache[0].fileUrl || !!this.cache[0].reportData);
     
-    if (this.cache && (now - this.cacheTimestamp) < this.CACHE_DURATION) {
-      console.log('📦 Returning from cache:', this.cache.length, 'reports');
-      return this.cache;
+    // Use cache if:
+    // 1. We only want metadata (!fetchFull) AND cache exists
+    // 2. OR We want full data AND cache HAS full data
+    const canUseCache = this.cache && (now - this.cacheTimestamp) < this.CACHE_DURATION && (!fetchFull || isCacheFull);
+
+    if (canUseCache) {
+      console.log('📦 Returning from cache:', this.cache!.length, 'reports');
+      return this.cache!;
     }
 
-    // If there's already a pending request, wait for it instead of making a new one
-    if (this.pendingRequest) {
-      return this.pendingRequest;
+    // Existing pending request check...
+    if (this.pendingRequest && !fetchFull) {
+        return this.pendingRequest;
     }
 
-    // Create new request
-    this.pendingRequest = this.fetchPrescriptions();
-    
+    this.pendingRequest = this.fetchPrescriptions(fetchFull);
     try {
       const result = await this.pendingRequest;
       return result;
@@ -157,79 +205,59 @@ class PrescriptionStorage {
     }
   }
 
-  private async fetchPrescriptions(): Promise<PrescriptionRecord[]> {
+  private async fetchPrescriptions(fetchFull: boolean): Promise<PrescriptionRecord[]> {
     try {
-      // Try to fetch from server with 10s timeout - fetch LIGHTWEIGHT metadata only
-      console.log('🌐 Fetching metadata from /api/reports...');
+      // Try to fetch from server with 60s timeout (increased for full data load)
+      console.log(`🌐 Fetching reports from /api/reports?full=${fetchFull}...`);
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      const timeoutId = setTimeout(() => controller.abort(), 60000);
       
-      const response = await fetch('/api/reports?full=false', {
-        credentials: 'include', // Include session cookies
+      const response = await fetch(`/api/reports?full=${fetchFull}`, {
+        credentials: 'include', 
         signal: controller.signal
       });
       clearTimeout(timeoutId);
-      
-      console.log('📡 Response status:', response.status, response.statusText);
-      
+
       if (response.ok) {
         const data = await response.json();
-        console.log('✅ Server returned', data.reports.length, 'reports (metadata)');
-        const serverReports = data.reports.map((r: any) => ({
-          id: r.id,
-          reportData: r.reportText || "", // Might be empty in metadata-only fetch
-          summary: r.summary || (r.reportText ? r.reportText.substring(0, 250) + '...' : ""),
-          uploadedAt: new Date(r.uploadDate),
-          fileName: r.fileName,
-          fileUrl: r.fileUrl,
-          fileType: r.fileType,
-          fileSize: r.fileSize,
-          extractedData: r.extractedData || null,
-          category: r.category,
-          isMetadata: true // Flag to indicate partial data
-        }));
         
-        // Update cache
+        // Transform dates
+        const serverReports = data.reports.map((report: any) => ({
+          id: report.id,
+          fileName: report.fileName,
+          fileUrl: report.fileUrl,
+          fileType: report.fileType, 
+          fileSize: report.fileSize,
+          reportData: report.reportText || '',
+          summary: report.summary,
+          extractedData: report.extractedData,
+          uploadedAt: new Date(report.uploadDate),
+          reportDate: report.reportDate ? new Date(report.reportDate) : undefined,
+          category: report.category || 'General',
+          status: report.status || 'processed',
+          isMetadata: !fetchFull 
+        }));
+
         this.cache = serverReports;
         this.cacheTimestamp = Date.now();
         
-        // Also cache to localStorage (only in browser)
+        // Cache to IDB
         if (typeof window !== 'undefined') {
-          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(serverReports));
-          console.log('💾 Cached to localStorage');
+          // Fire and forget
+          idbStorage.set(this.STORAGE_KEY, serverReports).then(() => {
+              console.log('💾 Cached to IndexedDB');
+          }).catch(e => console.error("Failed to save to IDB", e));
         }
         return serverReports;
-      } else if (response.status === 401) {
-        // User is not authenticated - use localStorage as fallback (don't clear local data)
-        console.warn('⚠️  401 Unauthorized - using localStorage fallback');
-        const isDev = process.env.NODE_ENV !== 'production';
-        if (isDev) console.log('User not authenticated, using localStorage');
-        const localData = this.getAllPrescriptionsLocal();
-        console.log('📦 localStorage has', localData.length, 'reports');
-        this.cache = localData;
-        this.cacheTimestamp = Date.now();
-        return localData;
-      } else {
-        // Server error - use localStorage as fallback
-        console.warn('⚠️  Server error', response.status, '- using localStorage fallback');
-        const localData = this.getAllPrescriptionsLocal();
-        console.log('📦 localStorage has', localData.length, 'reports');
-        this.cache = localData;
-        this.cacheTimestamp = Date.now();
-        return localData;
       }
+      
+      throw new Error(`Response status: ${response.status}`);
+      
     } catch (error) {
-      // Network error, use localStorage (suppress error for expected 401)
       console.error('❌ Network error:', error);
-      const isDev = process.env.NODE_ENV !== 'production';
-      if (isDev && !(error instanceof Error && error.message.includes('401'))) {
-        console.error('Failed to fetch from server, using localStorage:', error);
-      }
-      const localData = this.getAllPrescriptionsLocal();
-      console.log('📦 localStorage has', localData.length, 'reports (after error)');
-      this.cache = localData;
-      this.cacheTimestamp = Date.now();
-      return localData;
+      // Fallback to cache (IDB already hydrated)
+      if (this.cache) return this.cache;
+      return [];
     }
   }
 
@@ -237,6 +265,7 @@ class PrescriptionStorage {
   invalidateCache(): void {
     this.cache = null;
     this.cacheTimestamp = 0;
+    this.isHydrated = false; 
     const isDev = process.env.NODE_ENV !== 'production';
     if (isDev) console.log('🗑️ Cache invalidated');
   }
@@ -277,7 +306,7 @@ class PrescriptionStorage {
       }
     }
     
-    // Fallback to cache/localStorage (but reportText will be empty)
+    // Fallback to cache/localStorage
     const prescriptions = await this.getAllPrescriptions();
     return prescriptions.find(p => p.id === id) || null;
   }
@@ -294,22 +323,30 @@ class PrescriptionStorage {
       if (response.ok) {
         const isDev = process.env.NODE_ENV !== 'production';
         if (isDev) console.log('Report deleted from server');
-        // Invalidate cache to force fresh fetch
         this.invalidateCache();
       }
     } catch (error) {
       console.error('Failed to delete from server:', error);
     }
 
-    // Always delete from localStorage too
-    const prescriptions = this.getAllPrescriptionsLocal();
-    const filtered = prescriptions.filter(p => p.id !== id);
-    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(filtered));
+    // Always delete from IDB too
+    if (typeof window !== 'undefined') {
+        const stored = await idbStorage.get<any[]>(this.STORAGE_KEY) || [];
+        const filtered = stored.filter((p: any) => p.id !== id);
+        await idbStorage.set(this.STORAGE_KEY, filtered);
+        this.cache = filtered.map((p: any) => ({
+            ...p,
+            uploadedAt: new Date(p.uploadedAt),
+            reportDate: p.reportDate ? new Date(p.reportDate) : undefined
+        }));
+    }
   }
 
   // Clear all prescriptions
-  clearAllPrescriptions(): void {
-    localStorage.removeItem(this.STORAGE_KEY);
+  async clearAllPrescriptions(): Promise<void> {
+    if (typeof window !== 'undefined') {
+        await idbStorage.set(this.STORAGE_KEY, []);
+    }
     this.invalidateCache();
   }
 
@@ -337,4 +374,3 @@ class PrescriptionStorage {
 }
 
 export const prescriptionStorage = new PrescriptionStorage();
-
