@@ -345,3 +345,65 @@ export async function loadMedicineDataHybrid(userId?: string): Promise<any> {
     };
   }
 }
+
+// Dashboard Data Sync
+export async function loadDashboardDataHybrid(userId?: string): Promise<{
+  vitals: any[],
+  labs: any[],
+  prescriptions: any[],
+  medicineData: any,
+  appointments?: any[],
+  reminders?: any[]
+}> {
+  if (!userId) {
+    return {
+      vitals: safeGetItem('alephra.vitals', []),
+      labs: safeGetItem('alephra.labs', []),
+      prescriptions: safeGetItem('alephra.prescriptions', []),
+      medicineData: {
+        stock: safeGetItem('alephra.medicineStock', {}),
+        frequency: safeGetItem('alephra.customFrequency', {}),
+        favorites: safeGetItem('alephra.favoriteMedicines', [])
+      },
+      appointments: safeGetItem('alephra.appointments', []),
+      reminders: safeGetItem('alephra.reminders', [])
+    };
+  }
+
+  try {
+    const data = await fetchAPI('/api/dashboard-data');
+    
+    // Check if migration is needed (if critical data is missing on server but present locally)
+    const hasServerData = data.vitals.length > 0 || 
+                         data.labs.length > 0 || 
+                         data.prescriptions.length > 0;
+                         
+    if (!hasServerData && !hasUserMigrated()) {
+      // Trigger background sync if needed, but return empty/server data to avoid blocking
+      migrateLocalDataToServer(userId).catch(console.error);
+    }
+    
+    return {
+      vitals: data.vitals || [],
+      labs: data.labs || [],
+      prescriptions: data.prescriptions || [],
+      medicineData: data.medicineData || { stock: {}, frequency: {}, favorites: [] },
+      appointments: data.appointments || [],
+      reminders: data.reminders || []
+    };
+  } catch (error) {
+    console.error('Server unavailable, using localStorage:', error);
+    return {
+      vitals: safeGetItem('alephra.vitals', []),
+      labs: safeGetItem('alephra.labs', []),
+      prescriptions: safeGetItem('alephra.prescriptions', []),
+      medicineData: {
+        stock: safeGetItem('alephra.medicineStock', {}),
+        frequency: safeGetItem('alephra.customFrequency', {}),
+        favorites: safeGetItem('alephra.favoriteMedicines', [])
+      },
+      appointments: safeGetItem('alephra.appointments', []),
+      reminders: safeGetItem('alephra.reminders', [])
+    };
+  }
+}

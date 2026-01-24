@@ -41,7 +41,8 @@ import {
   savePrescriptionToServer,
   deletePrescriptionFromServer,
   loadMedicineDataHybrid,
-  saveMedicineDataToServer
+  saveMedicineDataToServer,
+  loadDashboardDataHybrid
 } from "@/lib/data-sync";
 import { OnboardingTour } from "@/components/ui/onboarding-tour";
 import { onboardingSteps } from "@/app/onboarding-config";
@@ -728,72 +729,70 @@ export default function DashboardPage() {
     // Always reload data when component mounts (even if previously initialized)
     // This ensures data shows when navigating back to dashboard
     
-    const loadData = async () => {
-      // Load vitals and labs from localStorage first (instant)
-      if (isLocalStorageAvailable()) {
-        const localVitals = safeGetItem<VitalsPoint[]>("alephra.vitals", []);
-        const localLabs = safeGetItem<LabData[]>("alephra.labs", []);
-        const localReminders = safeGetItem<Reminder[]>("alephra.reminders", []);
-        const localAppointments = safeGetItem<Array<{id: string, title: string, date: string, time: string}>>("alephra.appointments", []);
-        const localCart = safeGetItem<any[]>("alephra.cart", []);
-        const localMedicineStock = safeGetItem<{[key: string]: {status: string, quantity: number}}>("alephra.medicineStock", {});
-        const localCustomFrequency = safeGetItem<{[key: string]: string}>("alephra.customFrequency", {});
-        const localFavorites = safeGetItem<string[]>("alephra.favoriteMedicines", []);
-        const localPrescriptions = safeGetItem<PrescriptionEntry[]>("alephra.prescriptions", []);
+      const loadData = async () => {
+    // Load vitals and labs from localStorage first (instant)
+    if (isLocalStorageAvailable()) {
+      const localVitals = safeGetItem<VitalsPoint[]>("alephra.vitals", []);
+      const localLabs = safeGetItem<LabData[]>("alephra.labs", []);
+      const localReminders = safeGetItem<Reminder[]>("alephra.reminders", []);
+      const localAppointments = safeGetItem<Array<{id: string, title: string, date: string, time: string}>>("alephra.appointments", []);
+      const localCart = safeGetItem<any[]>("alephra.cart", []);
+      const localMedicineStock = safeGetItem<{[key: string]: {status: string, quantity: number}}>("alephra.medicineStock", {});
+      const localCustomFrequency = safeGetItem<{[key: string]: string}>("alephra.customFrequency", {});
+      const localFavorites = safeGetItem<string[]>("alephra.favoriteMedicines", []);
+      const localPrescriptions = safeGetItem<PrescriptionEntry[]>("alephra.prescriptions", []);
+      
+      // Filter out old data (before 2025) and remove duplicates
+      const filteredVitals = localVitals.filter((v: VitalsPoint) => {
+        const dateStr = v.date || v.time;
+        if (!dateStr) return false;
+        const year = new Date(dateStr).getFullYear();
+        return year >= 2025;
+      });
+      
+      // Deduplicate vitals by date (keep last entry per date)
+      const dedupedVitals = filteredVitals.reduce((acc: VitalsPoint[], curr: VitalsPoint) => {
+        const currDate = curr.date || curr.time;
+        const existingIndex = acc.findIndex(v => (v.date || v.time) === currDate);
+        if (existingIndex >= 0) {
+          // Replace with newer data
+          acc[existingIndex] = curr;
+        } else {
+          acc.push(curr);
+        }
+        return acc;
+      }, []);
+      
+      const filteredLabs = localLabs.filter((l: LabData) => {
+        if (!l.date) return false;
+        const year = new Date(l.date).getFullYear();
+        return year >= 2025;
+      });
+      
+      setVitals(dedupedVitals);
+      setLabData(filteredLabs);
+      setReminders(localReminders);
+      setAppointments(localAppointments);
+      setCartItems(localCart);
+      setMedicineStock(localMedicineStock);
+      setCustomFrequency(localCustomFrequency);
+      setFavoriteMedicines(localFavorites);
+      setPrescriptions(localPrescriptions);
+    }
+    
+    // Then sync with server in background if logged in (no blocking)
+    // Optimized: fetches all dashboard data in a single request
+    if (session?.user?.email && !isInitialized) {
+      try {
+        const dashboardData = await loadDashboardDataHybrid(session.user.email);
         
-        // Filter out old data (before 2025) and remove duplicates
-        const filteredVitals = localVitals.filter((v: VitalsPoint) => {
+        // Filter out any data from before 2025
+        const filteredVitals = dashboardData.vitals.filter((v: VitalsPoint) => {
           const dateStr = v.date || v.time;
           if (!dateStr) return false;
           const year = new Date(dateStr).getFullYear();
           return year >= 2025;
         });
-        
-        // Deduplicate vitals by date (keep last entry per date)
-        const dedupedVitals = filteredVitals.reduce((acc: VitalsPoint[], curr: VitalsPoint) => {
-          const currDate = curr.date || curr.time;
-          const existingIndex = acc.findIndex(v => (v.date || v.time) === currDate);
-          if (existingIndex >= 0) {
-            // Replace with newer data
-            acc[existingIndex] = curr;
-          } else {
-            acc.push(curr);
-          }
-          return acc;
-        }, []);
-        
-        const filteredLabs = localLabs.filter((l: LabData) => {
-          if (!l.date) return false;
-          const year = new Date(l.date).getFullYear();
-          return year >= 2025;
-        });
-        
-        setVitals(dedupedVitals);
-        setLabData(filteredLabs);
-        setReminders(localReminders);
-        setAppointments(localAppointments);
-        setCartItems(localCart);
-        setMedicineStock(localMedicineStock);
-        setCustomFrequency(localCustomFrequency);
-        setFavoriteMedicines(localFavorites);
-        setPrescriptions(localPrescriptions);
-      }
-      
-      // Then sync with server in background if logged in (no blocking)
-      if (session?.user?.email && !isInitialized) {
-        try {
-          const serverVitals = await loadVitalsHybrid(session.user.email);
-          const serverLabs = await loadLabsHybrid(session.user.email);
-          const serverPrescriptions = await loadPrescriptionsHybrid(session.user.email);
-          const serverMedicineData = await loadMedicineDataHybrid(session.user.email);
-          
-          // Filter out any data from before 2025
-          const filteredVitals = serverVitals.filter((v: VitalsPoint) => {
-            const dateStr = v.date || v.time;
-            if (!dateStr) return false;
-            const year = new Date(dateStr).getFullYear();
-            return year >= 2025;
-          });
           
           // Deduplicate vitals by date (keep last entry per date)
           const dedupedVitals = filteredVitals.reduce((acc: VitalsPoint[], curr: VitalsPoint) => {
@@ -807,43 +806,58 @@ export default function DashboardPage() {
             }
             return acc;
           }, []);
-          
-          const filteredLabs = serverLabs.filter((l: LabData) => {
-            if (!l.date) return false;
-            const year = new Date(l.date).getFullYear();
-            return year >= 2025;
-          });
-          
-          // Update state with server data
-          setVitals(dedupedVitals);
-          setLabData(filteredLabs);
-          setPrescriptions(serverPrescriptions);
-          setMedicineStock(serverMedicineData.stock);
-          setCustomFrequency(serverMedicineData.frequency);
-          setFavoriteMedicines(serverMedicineData.favorites);
-          
-          // Mark that we loaded from server
-          loadedFromServer.current = true;
-          
-          // Also save to localStorage as backup
-          if (isLocalStorageAvailable()) {
-            safeSetItem("alephra.vitals", dedupedVitals);
-            safeSetItem("alephra.labs", filteredLabs);
-            safeSetItem("alephra.prescriptions", serverPrescriptions);
-            safeSetItem("alephra.medicineStock", serverMedicineData.stock);
-            safeSetItem("alephra.customFrequency", serverMedicineData.frequency);
-            safeSetItem("alephra.favoriteMedicines", serverMedicineData.favorites);
-          }
-        } catch (error) {
-          console.error('Background sync failed:', error);
-          // Keep using localStorage data, no need to show error
+        
+        const filteredLabs = dashboardData.labs.filter((l: LabData) => {
+          if (!l.date) return false;
+          const year = new Date(l.date).getFullYear();
+          return year >= 2025;
+        });
+        
+        // Update state with server data
+        setVitals(dedupedVitals);
+        setLabData(filteredLabs);
+        setPrescriptions(dashboardData.prescriptions);
+        setMedicineStock(dashboardData.medicineData.stock);
+        setCustomFrequency(dashboardData.medicineData.frequency);
+        setFavoriteMedicines(dashboardData.medicineData.favorites);
+        
+        // Also update appointments and reminders if they came from server
+        if (dashboardData.appointments && dashboardData.appointments.length > 0) {
+          setAppointments(dashboardData.appointments);
+        }
+        if (dashboardData.reminders && dashboardData.reminders.length > 0) {
+          setReminders(dashboardData.reminders);
         }
         
-        setIsInitialized(true);
+        // Mark that we loaded from server
+        loadedFromServer.current = true;
+        
+        // Also save to localStorage as backup
+        if (isLocalStorageAvailable()) {
+          safeSetItem("alephra.vitals", dedupedVitals);
+          safeSetItem("alephra.labs", filteredLabs);
+          safeSetItem("alephra.prescriptions", dashboardData.prescriptions);
+          safeSetItem("alephra.medicineStock", dashboardData.medicineData.stock);
+          safeSetItem("alephra.customFrequency", dashboardData.medicineData.frequency);
+          safeSetItem("alephra.favoriteMedicines", dashboardData.medicineData.favorites);
+          
+          if (dashboardData.appointments && dashboardData.appointments.length > 0) {
+            safeSetItem("alephra.appointments", dashboardData.appointments);
+          }
+          if (dashboardData.reminders && dashboardData.reminders.length > 0) {
+            safeSetItem("alephra.reminders", dashboardData.reminders);
+          }
+        }
+      } catch (error) {
+        console.error('Background sync failed:', error);
+        // Keep using localStorage data, no need to show error
       }
-    };
+      
+      setIsInitialized(true);
+    }
+  };
     
-    loadData();
+  loadData();
   }, [session, isInitialized]);
 
   // Load uploaded reports from prescription storage
@@ -873,20 +887,37 @@ export default function DashboardPage() {
 
     setIsSyncing(true);
     try {
-      const serverPrescriptions = await loadPrescriptionsHybrid(session.user.email);
-      const serverMedicineData = await loadMedicineDataHybrid(session.user.email);
+      const dashboardData = await loadDashboardDataHybrid(session.user.email);
       
-      setPrescriptions(serverPrescriptions);
-      setMedicineStock(serverMedicineData.stock);
-      setCustomFrequency(serverMedicineData.frequency);
-      setFavoriteMedicines(serverMedicineData.favorites);
+      setVitals(dashboardData.vitals);
+      setLabData(dashboardData.labs);
+      setPrescriptions(dashboardData.prescriptions);
+      setMedicineStock(dashboardData.medicineData.stock);
+      setCustomFrequency(dashboardData.medicineData.frequency);
+      setFavoriteMedicines(dashboardData.medicineData.favorites);
+      
+      if (dashboardData.appointments && dashboardData.appointments.length > 0) {
+        setAppointments(dashboardData.appointments);
+      }
+      if (dashboardData.reminders && dashboardData.reminders.length > 0) {
+        setReminders(dashboardData.reminders);
+      }
       
       // Update localStorage with server data
       if (isLocalStorageAvailable()) {
-        safeSetItem("alephra.prescriptions", serverPrescriptions);
-        safeSetItem("alephra.medicineStock", serverMedicineData.stock);
-        safeSetItem("alephra.customFrequency", serverMedicineData.frequency);
-        safeSetItem("alephra.favoriteMedicines", serverMedicineData.favorites);
+        safeSetItem("alephra.vitals", dashboardData.vitals);
+        safeSetItem("alephra.labs", dashboardData.labs);
+        safeSetItem("alephra.prescriptions", dashboardData.prescriptions);
+        safeSetItem("alephra.medicineStock", dashboardData.medicineData.stock);
+        safeSetItem("alephra.customFrequency", dashboardData.medicineData.frequency);
+        safeSetItem("alephra.favoriteMedicines", dashboardData.medicineData.favorites);
+        
+        if (dashboardData.appointments && dashboardData.appointments.length > 0) {
+          safeSetItem("alephra.appointments", dashboardData.appointments);
+        }
+        if (dashboardData.reminders && dashboardData.reminders.length > 0) {
+          safeSetItem("alephra.reminders", dashboardData.reminders);
+        }
       }
       
       toast({

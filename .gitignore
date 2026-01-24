@@ -61,3 +61,4 @@ test_reports_api.js
 
 #debug
 REPORTS_SYNC_DEBUG.md 
+MULTI_DEVICE_SYNC_GUIDE.md
