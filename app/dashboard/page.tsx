@@ -23,6 +23,8 @@ const LabTrendsChart = dynamic(() => import("@/components/dashboard/lab-trends-c
   ssr: false,
   loading: () => <div className="h-64 w-full animate-pulse bg-zinc-100 dark:bg-zinc-800 rounded-lg" />
 });
+
+import { MedicineCabinet } from "@/components/dashboard/medicine-cabinet";
 import BasicModal from "@/components/ui/modal";
 import { Noise } from "@/components/ui/noise";
 import { useSession } from "next-auth/react";
@@ -286,7 +288,54 @@ export default function DashboardPage() {
   const [selectedPrescriptionView, setSelectedPrescriptionView] = useState<PrescriptionEntry | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const [deletingPrescriptionId, setDeletingPrescriptionId] = useState<string | null>(null);
-  // Flag to prevent saving empty data on initial load
+  const [isExtracting, setIsExtracting] = useState(false);
+
+  const autoFillFromReport = async (reportId: string) => {
+    if (!reportId) return;
+    setIsExtracting(true);
+    try {
+      const report = uploadedReports.find(r => r.id === reportId);
+      if (!report || !report.reportData) {
+        toast({ title: "Error", description: "Report content not found", variant: "destructive" });
+        return;
+      }
+
+      const response = await fetch('/api/extract-medicines', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reportText: report.reportData })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const meds = data.medicines || [];
+        
+        if (meds.length === 0) {
+          toast({ title: "No medicines found", description: "AI couldn't identify any medicines in this report." });
+          return;
+        }
+
+        const mappedMeds = meds.map((m: any) => ({
+          id: Date.now().toString() + Math.random(),
+          name: m.name,
+          dosage: m.dosage || '',
+          frequency: m.frequency || 'As prescribed',
+          duration: m.duration || '',
+          instructions: m.instructions || ''
+        }));
+
+        setCurrentMedicines(prev => [...prev, ...mappedMeds]);
+        toast({ title: "Success", description: `Auto-filled ${meds.length} medicines!` });
+      } else {
+        throw new Error('Extraction failed');
+      }
+    } catch (error) {
+      console.error(error);
+      toast({ title: "Extraction Failed", description: "Could not auto-fill medicines", variant: "destructive" });
+    } finally {
+      setIsExtracting(false);
+    }
+  };
   const [isInitialized, setIsInitialized] = useState(false);
   // Refs to track if data came from server (to avoid re-syncing)
   const loadedFromServer = React.useRef(false);
@@ -2159,297 +2208,22 @@ export default function DashboardPage() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">
                 <div>
-                <div className="text-lg font-semibold text-gray-900 dark:text-white">Medicine Categories</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">Browse and manage your medicines</div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Selected: {cartItems.length} {cartItems.length === 1 ? 'item' : 'items'}</span>
-                  <button 
-                    onClick={() => setShowCart(!showCart)}
-                    className="h-8 px-3 rounded-lg bg-emerald-600 dark:bg-emerald-500 text-white text-xs font-medium hover:bg-emerald-700 dark:hover:bg-emerald-600 transition border border-emerald-600 dark:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
-                    aria-label="View selected medicines list"
-                  >
-                    View List
-                  </button>
+                  <div className="text-lg font-semibold text-gray-900 dark:text-white">Medicine Cabinet</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">Manage stock and reminders for your prescribed medicines</div>
                 </div>
               </div>
 
-              {/* Search Bar */}
-              <div className="mb-6">
-                <div className="relative">
-                  <input
-                    type="text"
-                    placeholder="Search medicines by name, category, or use..."
-                    value={medicineSearch}
-                    onChange={(e) => setMedicineSearch(e.target.value)}
-                    className="w-full h-12 pl-12 pr-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-emerald-500 focus:border-emerald-500 text-sm transition-all"
-                    aria-label="Search medicines by name, category, or use"
-                  />
-                  <svg className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-black dark:text-white opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                </div>
-              </div>
-
-              {/* Favorites Section */}
-              {favoriteMedicines.length > 0 && (
-                <div className="mb-6 p-4 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/20 dark:to-orange-950/20 rounded-lg border border-amber-200 dark:border-amber-800">
-                  <div className="flex items-center gap-2 mb-3">
-                    <svg className="w-5 h-5 text-amber-600 dark:text-amber-400" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                    </svg>
-                    <span className="font-semibold text-amber-800 dark:text-amber-200">Favorite Medicines</span>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {medicineCategories.flatMap(cat => cat.medicines).filter(med => favoriteMedicines.includes(med.name)).map((med, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => {
-                          if (!cartItems.find(item => item.name === med.name)) {
-                            addToCart(med);
-                          }
-                        }}
-                        className="px-3 py-1.5 bg-white dark:bg-zinc-800 rounded-lg border border-amber-300 dark:border-amber-700 text-sm font-medium text-black dark:text-white opacity-80 hover:bg-amber-100 dark:hover:bg-amber-900/20 transition-colors"
-                      >
-                        {med.name}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Cart Popup Modal */}
-              {showCart && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                  <div className="bg-white dark:bg-zinc-900 rounded-xl max-w-2xl w-full h-[80vh] flex flex-col">
-                    {/* Modal Header */}
-                    <div className="flex items-center justify-between p-6 border-b border-gray-300 dark:border-gray-700 sticky top-0 bg-white dark:bg-zinc-900 z-10">
-                      <h2 className="text-xl font-semibold text-black dark:text-white">Selected Medicines</h2>
-                      <button 
-                        onClick={() => setShowCart(false)}
-                        className="text-black dark:text-white opacity-60 hover:text-black dark:text-white opacity-80 dark:hover:text-black dark:text-white opacity-40"
-                      >
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                      </button>
-                    </div>
-
-                    {/* Modal Content */}
-                    <div className="p-6 overflow-y-auto flex-1">
-                      {cartItems.length === 0 ? (
-                        <div className="text-center py-12">
-                          <div className="text-black dark:text-white opacity-60 text-lg mb-2">No medicines selected</div>
-                          <div className="text-black dark:text-white opacity-50 text-sm">Select medicines from categories below</div>
-                        </div>
-                      ) : (
-                        <div className="space-y-4">
-                          {cartItems.map((item, index) => (
-                            <div key={index} className="flex items-center justify-between p-4 rounded-lg border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-zinc-800">
-                              <div className="flex-1">
-                                <div className="flex items-center gap-3 mb-2">
-                                  <div className="text-sm font-semibold text-black dark:text-white">{item.name}</div>
-                                  <Badge variant="secondary">{item.dose}</Badge>
-                                </div>
-                                <div className="text-xs text-black dark:text-white opacity-60 mb-1">{item.frequency}</div>
-                                <div className="text-xs text-black dark:text-white opacity-60">{item.category}</div>
-                              </div>
-                              <div className="flex items-center gap-3">
-                                <div className="text-right">
-                                  <div className="text-sm font-semibold text-cyan-600">₹{item.price}</div>
-                                </div>
-                                <button 
-                                  onClick={() => addMedicineReminder(item)}
-                                  className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition-colors"
-                                  title="Set reminder for this medicine"
-                                >
-                                  ⏰ Reminder
-                                </button>
-                                <button 
-                                  onClick={() => removeFromCart(index)}
-                                  className="text-red-600 hover:text-red-800 dark:hover:text-red-400 transition-colors"
-                                  title="Remove from list"
-                                >
-                                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                  </svg>
-                                </button>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Price Summary */}
-                    {cartItems.length > 0 && (
-                      <div className="border-t border-gray-300 dark:border-gray-700 p-6 sticky bottom-0 bg-white dark:bg-zinc-900 z-10">
-                        <div className="space-y-3">
-                          <div className="flex justify-between text-sm text-black dark:text-white opacity-70">
-                            <span>Total ({cartItems.length} items)</span>
-                            <span className="text-lg font-semibold text-cyan-600">₹{cartItems.reduce((sum, item) => sum + item.price, 0)}</span>
-                          </div>
-                          <div className="text-xs text-black dark:text-white opacity-60 italic">
-                            * Approximate prices for reference only
-                          </div>
-                        </div>
-                        
-                        {/* Action Buttons */}
-                        <div className="mt-6 space-y-3">
-                          <button 
-                            onClick={addAllMedicineReminders}
-                            className="w-full h-12 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors"
-                          >
-                            ⏰ Set All Reminders
-                          </button>
-                          <button 
-                            onClick={() => setCartItems([])}
-                            className="w-full h-12 rounded-lg bg-gray-200 dark:bg-zinc-800 text-black dark:text-white opacity-80 font-medium hover:bg-gray-300 dark:hover:bg-zinc-700 transition-colors"
-                          >
-                            Clear List
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Medicine Categories Dropdown */}
-              <div className="space-y-4">
-                {medicineCategories.map((category, categoryIndex) => {
-                  const filteredMedicines = category.medicines.filter(med => 
-                    medicineSearch === "" || 
-                    med.name.toLowerCase().includes(medicineSearch.toLowerCase()) ||
-                    med.category.toLowerCase().includes(medicineSearch.toLowerCase()) ||
-                    med.uses.toLowerCase().includes(medicineSearch.toLowerCase())
-                  );
-                  
-                  if (filteredMedicines.length === 0 && medicineSearch !== "") return null;
-                  
-                  return (
-                    <div key={categoryIndex} className="border-2 border-gray-300 dark:border-gray-700 rounded-xl overflow-hidden">
-                    <button
-                      onClick={() => {
-                        const newExpanded = [...expandedCategories];
-                        newExpanded[categoryIndex] = !newExpanded[categoryIndex];
-                        setExpandedCategories(newExpanded);
-                      }}
-                        className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors bg-gradient-to-r from-white to-gray-50 dark:from-zinc-900 dark:to-zinc-800"
-                    >
-                      <div className="flex items-center gap-3">
-                          <div className="text-black dark:text-white">{getCategoryIcon(category.name)}</div>
-                          <div>
-                            <div className="text-base font-bold text-black dark:text-white">{category.name}</div>
-                            <div className="text-xs text-black dark:text-white opacity-60">{filteredMedicines.length} {filteredMedicines.length === 1 ? 'medicine' : 'medicines'}</div>
-                          </div>
-                      </div>
-                      <div className={`transform transition-transform ${expandedCategories[categoryIndex] ? 'rotate-180' : ''}`}>
-                        <svg className="w-5 h-5 text-black dark:text-white opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                        </svg>
-                      </div>
-                    </button>
-                    
-                    {expandedCategories[categoryIndex] && (
-                        <div className="border-t-2 border-gray-300 dark:border-gray-700 p-4 bg-gray-50 dark:bg-zinc-800">
-                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {filteredMedicines.map((medicine, medicineIndex) => (
-                              <div key={medicineIndex} className="group relative p-4 rounded-xl border-2 border-gray-300 dark:border-gray-700 bg-white dark:bg-zinc-900 hover:shadow-lg transition-all duration-200 hover:border-cyan-500 dark:hover:border-cyan-400">
-                                {/* Favorite Star */}
-                                <button
-                                  onClick={() => {
-                                    if (favoriteMedicines.includes(medicine.name)) {
-                                      setFavoriteMedicines(prev => prev.filter(n => n !== medicine.name));
-                                    } else {
-                                      setFavoriteMedicines(prev => [...prev, medicine.name]);
-                                    }
-                                  }}
-                                  className="absolute top-2 right-2 p-1 rounded-full hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors"
-                                >
-                                  <svg className={`w-5 h-5 ${favoriteMedicines.includes(medicine.name) ? 'text-amber-500 fill-amber-500' : 'text-black dark:text-white opacity-50'}`} fill={favoriteMedicines.includes(medicine.name) ? "currentColor" : "none"} stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                                  </svg>
-                                </button>
-
-                                <div className="flex-1 mb-3">
-                                  <div className="text-base font-bold text-black dark:text-white mb-1">{medicine.name}</div>
-                                  <div className="flex items-center gap-2 mb-2">
-                                    <Badge className="text-xs">{medicine.dose}</Badge>
-                                    <button
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        const currentStock = medicineStock[medicine.name] || { status: medicine.stock, quantity: 30 };
-                                        const statuses = ['In Stock', 'Low Stock', 'Out of Stock'];
-                                        const currentIndex = statuses.indexOf(currentStock.status);
-                                        const nextStatus = statuses[(currentIndex + 1) % statuses.length];
-                                        setMedicineStock({
-                                          ...medicineStock,
-                                          [medicine.name]: { 
-                                            status: nextStatus, 
-                                            quantity: nextStatus === 'Out of Stock' ? 0 : nextStatus === 'Low Stock' ? 5 : 30 
-                                          }
-                                        });
-                                      }}
-                                      className={`text-xs px-2 py-0.5 rounded-full cursor-pointer hover:scale-105 transition-transform ${
-                                        (medicineStock[medicine.name]?.status || medicine.stock) === 'In Stock' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
-                                        (medicineStock[medicine.name]?.status || medicine.stock) === 'Low Stock' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
-                                        'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
-                                      }`}
-                                      title="Click to update stock status"
-                                    >
-                                      {medicineStock[medicine.name]?.status || medicine.stock}
-                                      {medicineStock[medicine.name]?.quantity !== undefined && ` (${medicineStock[medicine.name].quantity})`}
-                                    </button>
-                              </div>
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setFrequencyMedicine(medicine);
-                                      setShowFrequencyModal(true);
-                                      setSelectedTimes([]);
-                                    }}
-                                    className="text-xs text-black dark:text-white opacity-70 mb-2 hover:text-cyan-600 dark:hover:text-cyan-400 underline decoration-dotted cursor-pointer transition-colors"
-                                    title="Click to customize frequency"
-                                  >
-                                    📅 {customFrequency[medicine.name] || medicine.frequency}
-                                  </button>
-                                  <div className="text-xs text-black dark:text-white opacity-60 italic">{medicine.uses}</div>
-                                </div>
-                                
-                                <div className="flex items-center justify-between gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
-                                  <div className="text-sm font-bold text-cyan-600">₹{medicine.price}</div>
-                                  <div className="flex gap-2">
-                                    <button
-                                      onClick={() => setSelectedMedicine(medicine)}
-                                      className="px-3 py-1.5 rounded-lg border-2 border-gray-300 dark:border-gray-600 text-xs font-medium hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors flex items-center justify-center"
-                                      title="View details"
-                                      aria-label="View medicine details"
-                                    >
-                                      <Info className="w-4 h-4" strokeWidth={2} />
-                                    </button>
-                              <button 
-                                onClick={() => addToCart(medicine)}
-                                      disabled={medicine.stock === 'Out of Stock'}
-                                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                                        medicine.stock === 'Out of Stock' 
-                                          ? 'bg-gray-300 dark:bg-gray-700 text-black dark:text-white opacity-60 cursor-not-allowed'
-                                          : 'bg-gradient-to-r from-emerald-600 to-green-600 text-white hover:shadow-md'
-                                      }`}
-                                    >
-                                      + Add
-                              </button>
-                                  </div>
-                                </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  );
-                })}
-              </div>
+              <MedicineCabinet
+                prescriptions={prescriptions}
+                medicineStock={medicineStock}
+                onUpdateStock={(name, status, quantity) => {
+                  setMedicineStock(prev => ({
+                    ...prev,
+                    [name]: { status, quantity }
+                  }));
+                }}
+                onAddReminder={addMedicineReminder}
+              />
 
               {/* Frequency Customization Modal */}
               {showFrequencyModal && frequencyMedicine && (
@@ -2461,7 +2235,7 @@ export default function DashboardPage() {
                           <h3 className="text-xl font-bold text-black dark:text-white mb-1">Customize Frequency</h3>
                           <p className="text-sm text-black dark:text-white opacity-70">{frequencyMedicine.name}</p>
                         </div>
-                        <button 
+                        <button
                           onClick={() => {
                             setShowFrequencyModal(false);
                             setFrequencyMedicine(null);
@@ -2592,7 +2366,7 @@ export default function DashboardPage() {
                           <h3 className="text-2xl font-bold text-black dark:text-white mb-1">{selectedMedicine.name}</h3>
                           <Badge className="text-sm">{selectedMedicine.category}</Badge>
                         </div>
-                        <button 
+                        <button
                           onClick={() => setSelectedMedicine(null)}
                           className="text-black dark:text-white opacity-60 hover:text-black dark:text-white opacity-80 dark:hover:text-black dark:text-white opacity-40"
                         >
@@ -3289,18 +3063,39 @@ export default function DashboardPage() {
                   <label className="block text-xs font-bold text-black dark:text-white mb-2">
                     LINK TO MEDICAL REPORT (Optional)
                   </label>
-                  <select
-                    value={newPrescription.reportId}
-                    onChange={(e) => setNewPrescription({ ...newPrescription, reportId: e.target.value })}
-                    className="w-full px-3 py-2 border-2 border-black dark:border-white bg-white dark:bg-zinc-900 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-gray-400"
-                  >
-                    <option value="">No report linked</option>
-                    {uploadedReports.map((report) => (
-                      <option key={report.id} value={report.id}>
-                        {report.fileName} - {new Date(report.uploadedAt).toLocaleDateString()}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex gap-2">
+                    <select
+                      value={newPrescription.reportId}
+                      onChange={(e) => {
+                        setNewPrescription({ ...newPrescription, reportId: e.target.value });
+                      }}
+                      className="flex-1 px-3 py-2 border-2 border-black dark:border-white bg-white dark:bg-zinc-900 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-gray-400"
+                    >
+                      <option value="">No report linked</option>
+                      {uploadedReports.map((report) => (
+                        <option key={report.id} value={report.id}>
+                          {report.fileName} - {new Date(report.uploadedAt).toLocaleDateString()}
+                        </option>
+                      ))}
+                    </select>
+                    {newPrescription.reportId && (
+                      <button
+                        onClick={() => autoFillFromReport(newPrescription.reportId)}
+                        disabled={isExtracting}
+                        className="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded flex items-center gap-1 transition-colors disabled:opacity-50"
+                        title="Analyze report and auto-fill medicines"
+                      >
+                        {isExtracting ? (
+                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        ) : (
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                          </svg>
+                        )}
+                        Auto-Fill
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
 
