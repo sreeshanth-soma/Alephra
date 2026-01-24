@@ -188,7 +188,7 @@ export const MedicineCabinet: React.FC<MedicineCabinetProps> = ({
               <div className="px-3 pl-5 py-2 bg-zinc-50/50 dark:bg-zinc-800/20 border-t border-b border-zinc-100 dark:border-zinc-800/50 min-h-[60px]">
                 {med.instructions ? (
                   <p className="text-[10px] italic font-medium text-black dark:text-white line-clamp-2 leading-relaxed">
-                    "{med.instructions}"
+                    &quot;{med.instructions}&quot;
                   </p>
                 ) : (
                   <p className="text-[10px] text-black/60 dark:text-white/60 italic">No specific instructions.</p>
