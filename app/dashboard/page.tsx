@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import BlackTimePicker from "@/components/ui/black-time-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Heart, Activity, Calendar, Filter, CalendarDays, AlertTriangle, Trash2, Clock, Pill, Bug, Droplet, Stethoscope, Syringe, Brain, Eye, Wind, Bone, Shield, CheckCircle2, XCircle, AlertCircle, Info, Edit, Plus, Minus } from "lucide-react";
+import { Heart, Activity, Calendar, Filter, CalendarDays, AlertTriangle, Trash2, Clock, Pill, Bug, Droplet, Stethoscope, Syringe, Brain, Eye, Wind, Bone, Shield, CheckCircle2, XCircle, AlertCircle, Info, Edit, Plus, Minus, Bell, Check, X } from "lucide-react";
 import { openGoogleCalendar } from "@/lib/calendar-utils";
 import dynamic from "next/dynamic";
 
@@ -1219,17 +1219,17 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="bg-gradient-to-br from-gray-50 via-white to-emerald-50/30 dark:from-gray-950 dark:via-black dark:to-emerald-950/20 relative pt-16 pb-24">
+    <div className="bg-gradient-to-br from-gray-50 via-white to-emerald-50/30 dark:from-gray-950 dark:via-black dark:to-emerald-950/20 relative pt-16 pb-8">
       {/* Subtle ambient gradient glows */}
       <div className="pointer-events-none absolute top-0 left-1/4 h-96 w-96 rounded-full bg-emerald-500/5 dark:bg-emerald-500/10 blur-3xl z-0" />
       <div className="pointer-events-none absolute bottom-1/4 right-1/4 h-96 w-96 rounded-full bg-teal-500/5 dark:bg-teal-500/10 blur-3xl z-0" />
-      <div className="w-full px-6 py-10 relative z-10">
-        <div className="mb-8">
+      <div className="w-full px-3 sm:px-6 py-4 sm:py-10 relative z-10">
+        <div className="mb-4 sm:mb-8">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center shadow-lg">
+            <div className="flex items-center space-x-2 sm:space-x-4">
+              <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl bg-white flex items-center justify-center shadow-lg">
                 <svg 
-                  className="w-8 h-8 text-black" 
+                  className="w-5 h-5 sm:w-8 sm:h-8 text-black" 
                   fill="none" 
                   stroke="currentColor" 
                   viewBox="0 0 24 24"
@@ -1244,12 +1244,12 @@ export default function DashboardPage() {
                 </svg>
               </div>
               <div>
-                <div className="flex items-baseline gap-3 mb-2">
-                  <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">Alephra</h1>
-                  <span className="text-lg md:text-xl text-gray-400 dark:text-gray-500">.</span>
-                  <h2 className="text-xl md:text-2xl font-semibold text-emerald-600 dark:text-emerald-500">My Health Space</h2>
+                <div className="flex items-baseline gap-1.5 sm:gap-3 mb-1 sm:mb-2">
+                  <h1 className="text-lg sm:text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">Alephra</h1>
+                  <span className="text-sm sm:text-lg md:text-xl text-gray-400 dark:text-gray-500">.</span>
+                  <h2 className="text-base sm:text-xl md:text-2xl font-semibold text-emerald-600 dark:text-emerald-500">My Health Space</h2>
                 </div>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Overview of vitals, labs, medications, and care timeline</p>
+                <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Overview of vitals, labs, medications, and care timeline</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -1284,18 +1284,18 @@ export default function DashboardPage() {
           </div>
         </div>
         {/* Hero banner */}
-        <div className="mb-8">
+        <div className="mb-4 sm:mb-8">
           <div className="relative overflow-hidden border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-950 rounded-xl shadow-lg">
-            <div className="px-6 py-8 md:px-8 md:py-10 text-center">
-                <div className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">Welcome back</div>
-              <div className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white leading-tight">Your <span className="text-emerald-600 dark:text-emerald-500">Health</span> at a Glance</div>
-              <div className="mt-4 text-base md:text-lg text-gray-600 dark:text-gray-400">Track vitals, labs and care progress in one place.</div>
+            <div className="px-4 py-4 sm:px-6 sm:py-8 md:px-8 md:py-10 text-center">
+                <div className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400 mb-2 sm:mb-3">Welcome back</div>
+              <div className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white leading-tight">Your <span className="text-emerald-600 dark:text-emerald-500">Health</span> at a Glance</div>
+              <div className="mt-2 sm:mt-4 text-sm sm:text-base md:text-lg text-gray-600 dark:text-gray-400">Track vitals, labs and care progress in one place.</div>
             </div>
           </div>
         </div>
 
         {/* Quick actions */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-4 mb-4 sm:mb-8">
           {[
             { label: "Upload Report", description: "Simple upload & chat", classes: "bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600", href: "/analysis" },
             { label: "Health Analytics", description: "View health insights", classes: "bg-teal-600 hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-600", href: "/history" },
@@ -1304,13 +1304,13 @@ export default function DashboardPage() {
           ].map((b, i) => (
             <a key={i} href={b.href} className="block relative group">
               <motion.button 
-                className={`relative w-full h-16 rounded-xl font-semibold border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all px-6 overflow-hidden text-white ${b.classes}`} 
+                className={`relative w-full h-12 sm:h-16 rounded-lg sm:rounded-xl font-semibold border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all px-2 sm:px-6 overflow-hidden text-white ${b.classes}`} 
                 whileHover={{ scale: 1.02 }} 
                 whileTap={{ scale: 0.98 }}
               >
                 <div className="relative z-10 text-center">
-                  <div className="font-semibold text-sm">{b.label}</div>
-                  <div className="text-xs opacity-90 mt-1">{b.description}</div>
+                  <div className="font-semibold text-xs sm:text-sm">{b.label}</div>
+                  <div className="text-[10px] sm:text-xs opacity-90 mt-0.5 sm:mt-1 hidden sm:block">{b.description}</div>
                 </div>
               </motion.button>
             </a>
@@ -1318,7 +1318,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Time Range Selector & Export Buttons */}
-        <div className="mb-8 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between bg-white dark:bg-gray-950 p-4 rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg">
+        <div className="mb-4 sm:mb-8 flex flex-col md:flex-row gap-2 sm:gap-4 items-start md:items-center justify-between bg-white dark:bg-gray-950 p-2 sm:p-4 rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg">
           <TimeRangeSelector 
             selected={timeRange} 
             onChange={setTimeRange}
@@ -1396,7 +1396,7 @@ export default function DashboardPage() {
               className="mb-8"
             >
               <Card className={`${urgencyBg} backdrop-blur border-2 ${urgencyBorder} shadow-lg`}>
-                <CardContent className="p-6">
+                <CardContent className="p-3 sm:p-6">
                   <div className="flex items-start gap-4">
                     <div className={`flex items-center justify-center w-16 h-16 rounded-xl bg-gradient-to-br ${urgencyColor} shadow-lg`}>
                       <Calendar className="h-8 w-8 text-white" />
@@ -1439,17 +1439,17 @@ export default function DashboardPage() {
         })()}
 
         {/* Vitals Input Form - Moved here for better proximity to vital metrics */}
-        <div className="mb-8">
+        <div className="mb-4 sm:mb-8">
           <Card className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-200 dark:border-gray-700">
+            <CardContent className="p-3 sm:p-6">
+              <div className="flex items-center justify-between mb-2 sm:mb-4 pb-2 sm:pb-4 border-b border-gray-200 dark:border-gray-700">
                 <div className="flex items-center gap-3">
                   <div className="flex items-center justify-center w-10 h-10 bg-emerald-600 dark:bg-emerald-500 rounded-lg">
                     <Heart className="h-5 w-5 text-white" />
                   </div>
                   <div>
-                    <div className="text-lg font-semibold text-gray-900 dark:text-white">Record Vitals</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400">Track your health metrics</div>
+                    <div className="text-sm sm:text-lg font-semibold text-gray-900 dark:text-white">Record Vitals</div>
+                    <div className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Track your health metrics</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -1658,32 +1658,45 @@ export default function DashboardPage() {
         </div>
 
         {/* Medical Reminders */}
-        <div className="mb-8">
-          <Card className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-200 dark:border-gray-700">
-                <div className="text-lg font-semibold text-gray-900 dark:text-white">Medical Reminders</div>
-                <div className="flex items-center gap-3 flex-wrap">
-                  <button
-                    onClick={clearAllReminders}
-                    className="text-xs font-medium px-3 py-2 rounded-lg border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all"
-                    aria-label="Remove all reminders"
-                  >
-                    Remove All
-                  </button>
+        <div className="mb-4 sm:mb-8">
+          <Card className="bg-gradient-to-br from-white to-emerald-50/30 dark:from-gray-950 dark:to-emerald-950/10 border border-emerald-200 dark:border-emerald-800/30 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300">
+            <CardContent className="p-4 sm:p-6">
+              {/* Header */}
+              <div className="flex items-center justify-between mb-4 sm:mb-6 pb-3 sm:pb-4 border-b-2 border-emerald-100 dark:border-emerald-900/30">
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-lg flex items-center justify-center shadow-md">
+                    <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white">Medical Reminders</h3>
+                    <p className="text-xs text-gray-600 dark:text-gray-400">Stay on track with your medications</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  {reminders.length > 0 && (
+                    <button
+                      onClick={clearAllReminders}
+                      className="text-xs font-medium px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 transition-all duration-200 flex items-center gap-1"
+                      aria-label="Remove all reminders"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span className="hidden sm:inline">Clear All</span>
+                    </button>
+                  )}
                   {isSignedIn ? (
-                    <div className="flex items-center gap-1.5 text-xs text-green-600 dark:text-green-400">
-                      <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2.5} />
-                      <span>Synced with Google Calendar</span>
+                    <div className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800">
+                      <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-green-600 dark:text-green-400" strokeWidth={2.5} />
+                      <span className="text-xs text-green-600 dark:text-green-400 font-medium hidden sm:inline">Synced</span>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1.5 text-xs text-orange-600 dark:text-orange-400">
-                      <AlertCircle className="w-3.5 h-3.5" strokeWidth={2.5} />
-                      <span>Sign in to sync with Google Calendar</span>
+                    <div className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800">
+                      <AlertCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-orange-600 dark:text-orange-400" strokeWidth={2.5} />
+                      <span className="text-xs text-orange-600 dark:text-orange-400 font-medium hidden sm:inline">Not Synced</span>
                     </div>
                   )}
                 </div>
               </div>
+
               {/* Reminders Clear Modal */}
               <BasicModal
                 isOpen={showRemindersConfirm}
@@ -1718,44 +1731,105 @@ export default function DashboardPage() {
                   </div>
                 </div>
               </BasicModal>
-              <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-3">
-                <input
-                  value={newReminder}
-                  onChange={e => setNewReminder(e.target.value)}
-                  placeholder="e.g., Take Zoclar 500"
-                  className="md:col-span-3 h-11 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-zinc-900 px-3 text-sm text-black dark:text-white outline-none focus:ring-2 focus:ring-cyan-500"
-                />
-                <BlackTimePicker
-                  value={newTime}
-                  onChange={e => setNewTime(e.target.value)}
-                  className="md:col-span-1"
-                />
-                <button onClick={addReminder} className="h-11 px-4 rounded-lg bg-emerald-600 dark:bg-emerald-500 hover:bg-emerald-700 dark:hover:bg-emerald-600 text-white text-sm font-medium shadow-sm hover:shadow-md transition">📅 Add</button>
+
+              {/* Add Reminder Form */}
+              <div className="bg-white dark:bg-gray-900/50 rounded-lg p-3 sm:p-4 mb-4 border border-gray-200 dark:border-gray-700">
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-3">
+                  <input
+                    value={newReminder}
+                    onChange={e => setNewReminder(e.target.value)}
+                    placeholder="e.g., Take Zoclar 500"
+                    className="sm:col-span-7 h-10 sm:h-11 rounded-lg border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-zinc-900 px-3 text-sm text-black dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 outline-none focus:border-emerald-500 dark:focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                  />
+                  <BlackTimePicker
+                    value={newTime}
+                    onChange={e => setNewTime(e.target.value)}
+                    className="sm:col-span-3"
+                  />
+                  <button 
+                    onClick={addReminder} 
+                    className="sm:col-span-2 h-10 sm:h-11 px-4 rounded-lg bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white text-sm font-semibold shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span className="hidden sm:inline">Add</span>
+                  </button>
+                </div>
               </div>
 
+              {/* Reminders List */}
               <div className="space-y-2">
                 {reminders.length === 0 && (
-                  <div className="text-sm text-black dark:text-white opacity-60">No reminders yet. Add your first one above.</div>
+                  <div className="text-center py-8">
+                    <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+                      <Bell className="w-8 h-8 text-gray-400 dark:text-gray-600" />
+                    </div>
+                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">No reminders yet</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">Add your first reminder above</p>
+                  </div>
                 )}
                 {reminders.slice(0, 3).map(r => (
-                  <div key={r.id} className="flex items-center justify-between rounded-lg border border-gray-300 dark:border-gray-700 p-3">
-                    <div className="flex items-center gap-3">
-                      <input type="checkbox" checked={r.done} onChange={() => toggleReminder(r.id)} className="h-4 w-4" />
-                      <div className={`text-sm ${r.done ? 'line-through text-black dark:text-white opacity-50' : 'text-black dark:text-white'}`}>{r.text}</div>
-                      {r.time && <Badge variant="secondary" className="text-xs">{r.time}</Badge>}
+                  <div 
+                    key={r.id} 
+                    className={`group flex items-center justify-between rounded-lg p-3 sm:p-4 transition-all duration-200 ${
+                      r.done 
+                        ? 'bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700' 
+                        : 'bg-gradient-to-r from-emerald-50 to-cyan-50 dark:from-emerald-950/20 dark:to-cyan-950/20 border-2 border-emerald-200 dark:border-emerald-800/30 hover:shadow-md'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 flex-1">
+                      <div className="relative">
+                        <input 
+                          type="checkbox" 
+                          checked={r.done} 
+                          onChange={() => toggleReminder(r.id)} 
+                          className="w-5 h-5 rounded border-2 border-emerald-500 text-emerald-600 focus:ring-2 focus:ring-emerald-500/20 cursor-pointer transition-all" 
+                        />
+                        {r.done && (
+                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <Check className="w-3 h-3 text-emerald-600" strokeWidth={3} />
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className={`text-sm sm:text-base font-medium transition-all ${
+                          r.done 
+                            ? 'line-through text-gray-400 dark:text-gray-600' 
+                            : 'text-gray-900 dark:text-white'
+                        }`}>
+                          {r.text}
+                        </div>
+                        {r.time && (
+                          <div className="flex items-center gap-1.5 mt-1">
+                            <Clock className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                            <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30 px-2 py-0.5 rounded-full">
+                              {r.time}
+                            </span>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                    <button onClick={() => removeReminder(r.id)} className="text-xs text-rose-600 hover:text-rose-700 hover:underline transition-colors duration-200">Remove</button>
+                    <button 
+                      onClick={() => removeReminder(r.id)} 
+                      className="ml-2 p-2 rounded-lg text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all duration-200 opacity-0 group-hover:opacity-100"
+                      aria-label="Remove reminder"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
                   </div>
                 ))}
                 {reminders.length > 3 && (
                   <button
                     onClick={() => setShowRemindersModal(true)}
-                    className="w-full text-center text-xs font-medium text-cyan-700 dark:text-cyan-400 hover:underline"
+                    className="w-full text-center py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 hover:underline transition-colors"
                   >
-                    View {reminders.length - 3} more
+                    View {reminders.length - 3} more reminder{reminders.length - 3 > 1 ? 's' : ''}
                   </button>
                 )}
-                {remindersStatus && <div className="text-xs text-black dark:text-white opacity-60">{remindersStatus}</div>}
+                {remindersStatus && (
+                  <div className="text-xs text-center text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 rounded-lg p-2 border border-blue-200 dark:border-blue-800">
+                    {remindersStatus}
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -1799,31 +1873,44 @@ export default function DashboardPage() {
 
         {/* Appointments */}
         <div className="mb-8">
-          <Card className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-200 dark:border-gray-700">
-                <div className="text-lg font-semibold text-gray-900 dark:text-white">Appointments</div>
-                <div className="flex items-center gap-3 flex-wrap">
-                  <button
-                    onClick={() => setShowAppointmentsConfirm(true)}
-                    className="text-xs font-medium px-3 py-2 rounded-lg border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all"
-                    aria-label="Remove all appointments"
-                  >
-                    Remove All
-                  </button>
+          <Card className="bg-gradient-to-br from-white to-blue-50/30 dark:from-gray-950 dark:to-blue-950/10 border border-blue-200 dark:border-blue-800/30 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300">
+            <CardContent className="p-4 sm:p-6">
+              {/* Header */}
+              <div className="flex items-center justify-between mb-4 sm:mb-6 pb-3 sm:pb-4 border-b-2 border-blue-100 dark:border-blue-900/30">
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center shadow-md">
+                    <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white">Appointments</h3>
+                    <p className="text-xs text-gray-600 dark:text-gray-400">Manage your healthcare schedule</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  {appointments.length > 0 && (
+                    <button
+                      onClick={() => setShowAppointmentsConfirm(true)}
+                      className="text-xs font-medium px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 transition-all duration-200 flex items-center gap-1"
+                      aria-label="Remove all appointments"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span className="hidden sm:inline">Clear All</span>
+                    </button>
+                  )}
                   {isSignedIn ? (
-                    <div className="flex items-center gap-1.5 text-xs text-green-600 dark:text-green-400">
-                      <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2.5} />
-                      <span>Connected to Google Calendar</span>
+                    <div className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800">
+                      <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-green-600 dark:text-green-400" strokeWidth={2.5} />
+                      <span className="text-xs text-green-600 dark:text-green-400 font-medium hidden sm:inline">Connected</span>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1.5 text-xs text-orange-600 dark:text-orange-400">
-                      <AlertCircle className="w-3.5 h-3.5" strokeWidth={2.5} />
-                      <span>Sign in to sync with Google Calendar</span>
+                    <div className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800">
+                      <AlertCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-orange-600 dark:text-orange-400" strokeWidth={2.5} />
+                      <span className="text-xs text-orange-600 dark:text-orange-400 font-medium hidden sm:inline">Not Connected</span>
                     </div>
                   )}
                 </div>
               </div>
+
               {/* Appointments Clear Modal */}
               <BasicModal
                 isOpen={showAppointmentsConfirm}
@@ -1858,132 +1945,176 @@ export default function DashboardPage() {
                   </div>
                 </div>
               </BasicModal>
-              <div className="flex flex-col md:flex-row items-start gap-6">
-                <div className="flex-1">
-                  <div className="text-sm font-medium text-black dark:text-white mb-2">Create Appointment</div>
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                    <input
-                      value={apptTitle}
-                      onChange={e => setApptTitle(e.target.value)}
-                      placeholder="Title (e.g., Doctor Visit)"
-                      className="md:col-span-2 h-10 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-zinc-900 px-2 text-sm text-black dark:text-white outline-none focus:ring-2 focus:ring-cyan-500"
-                    />
-                    <input
-                      type="date"
-                      value={apptDate}
-                      onChange={e => setApptDate(e.target.value)}
-                      onClick={() => {
-                        const input = document.getElementById('appt-date') as HTMLInputElement;
-                        if (input && input.showPicker) {
-                          input.showPicker();
-                        }
-                      }}
-                      id="appt-date"
-                      className="h-10 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-zinc-900 px-2 text-sm text-black dark:text-white outline-none focus:ring-2 focus:ring-cyan-500 cursor-pointer"
-                    />
-                    <div className="h-10 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-zinc-900 hover:border-cyan-400 dark:hover:border-cyan-400 transition-colors">
-                      <input
-                        id="appt-time"
-                        type="time"
-                        value={apptTime}
-                        onChange={e => setApptTime(e.target.value)}
-                        onClick={() => {
-                          const input = document.getElementById('appt-time') as HTMLInputElement;
-                          if (input && input.showPicker) {
-                            input.showPicker();
-                          }
-                        }}
-                        className="w-full h-full rounded-lg bg-transparent px-2 text-sm text-black dark:text-white outline-none cursor-pointer"
-                      />
-                    </div>
-                    <button
-                      onClick={addAppointment}
-                      className="h-10 px-4 bg-black dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-200 text-white dark:text-black rounded-lg text-sm font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
-                    >
-                      📅 Add
-                    </button>
-                  </div>
-                  {appointmentsStatus && (
-                    <div className="mt-2 text-xs text-black dark:text-white opacity-70">
-                      {appointmentsStatus}
-                    </div>
-                  )}
+
+              {/* Add Appointment Form */}
+              <div className="bg-white dark:bg-gray-900/50 rounded-lg p-3 sm:p-4 mb-4 border border-gray-200 dark:border-gray-700">
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-3">
+                  <input
+                    value={apptTitle}
+                    onChange={e => setApptTitle(e.target.value)}
+                    placeholder="Title (e.g., Doctor Visit)"
+                    className="sm:col-span-5 h-10 sm:h-11 rounded-lg border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-zinc-900 px-3 text-sm text-black dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 outline-none focus:border-blue-500 dark:focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
+                  />
+                  <input
+                    type="date"
+                    value={apptDate}
+                    onChange={e => setApptDate(e.target.value)}
+                    onClick={() => {
+                      const input = document.getElementById('appt-date') as HTMLInputElement;
+                      if (input && input.showPicker) {
+                        input.showPicker();
+                      }
+                    }}
+                    id="appt-date"
+                    className="sm:col-span-3 h-10 sm:h-11 rounded-lg border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-zinc-900 px-3 text-sm text-black dark:text-white outline-none focus:border-blue-500 dark:focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 cursor-pointer transition-all"
+                  />
+                  <input
+                    id="appt-time"
+                    type="time"
+                    value={apptTime}
+                    onChange={e => setApptTime(e.target.value)}
+                    onClick={() => {
+                      const input = document.getElementById('appt-time') as HTMLInputElement;
+                      if (input && input.showPicker) {
+                        input.showPicker();
+                      }
+                    }}
+                    className="sm:col-span-2 h-10 sm:h-11 rounded-lg border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-zinc-900 px-3 text-sm text-black dark:text-white outline-none focus:border-blue-500 dark:focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 cursor-pointer transition-all"
+                  />
+                  <button
+                    onClick={addAppointment}
+                    className="sm:col-span-2 h-10 sm:h-11 px-4 rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white text-sm font-semibold shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span className="hidden sm:inline">Add</span>
+                  </button>
                 </div>
-                
-                {/* Appointments List */}
-                <div className="flex-1">
-                  <div className="text-sm font-medium text-black dark:text-white mb-2">Upcoming Appointments</div>
-                  <div className="space-y-2 max-h-32 overflow-y-auto">
-                    {appointments.length === 0 ? (
-                      <div className="text-xs text-black dark:text-white opacity-60 italic">No appointments scheduled</div>
-                    ) : (
-                      appointments.map((appointment) => (
-                        <div key={appointment.id} className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-300 dark:border-gray-700">
-                          <div className="flex-1">
-                            <div className="text-sm font-medium text-black dark:text-white">{appointment.title}</div>
-                            <div className="text-xs text-black dark:text-white opacity-60">
-                              {new Date(appointment.date).toLocaleDateString()} at {appointment.time}
+                {appointmentsStatus && (
+                  <div className="mt-2 text-xs text-center text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 rounded-lg p-2 border border-blue-200 dark:border-blue-800">
+                    {appointmentsStatus}
+                  </div>
+                )}
+              </div>
+
+              {/* Appointments List */}
+              <div className="space-y-2">
+                {appointments.length === 0 && (
+                  <div className="text-center py-8">
+                    <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+                      <Calendar className="w-8 h-8 text-gray-400 dark:text-gray-600" />
+                    </div>
+                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">No appointments scheduled</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">Add your first appointment above</p>
+                  </div>
+                )}
+                {appointments.map((appointment) => {
+                  const appointmentDate = new Date(appointment.date);
+                  const today = new Date();
+                  today.setHours(0, 0, 0, 0);
+                  const isToday = appointmentDate.toDateString() === today.toDateString();
+                  const isPast = appointmentDate < today;
+                  
+                  return (
+                    <div
+                      key={appointment.id}
+                      className={`group flex items-center justify-between rounded-lg p-3 sm:p-4 transition-all duration-200 ${
+                        isPast
+                          ? 'bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 opacity-60'
+                          : isToday
+                          ? 'bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/20 dark:to-orange-950/20 border-2 border-amber-300 dark:border-amber-700/50 hover:shadow-md'
+                          : 'bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-950/20 dark:to-cyan-950/20 border-2 border-blue-200 dark:border-blue-800/30 hover:shadow-md'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 flex-1">
+                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                          isPast
+                            ? 'bg-gray-200 dark:bg-gray-700'
+                            : isToday
+                            ? 'bg-gradient-to-br from-amber-500 to-orange-500'
+                            : 'bg-gradient-to-br from-blue-500 to-cyan-500'
+                        }`}>
+                          <CalendarDays className="w-5 h-5 text-white" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <div className="text-sm sm:text-base font-semibold text-gray-900 dark:text-white">
+                              {appointment.title}
                             </div>
+                            {isToday && (
+                              <span className="text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30 px-2 py-0.5 rounded-full">
+                                TODAY
+                              </span>
+                            )}
+                            {isPast && (
+                              <span className="text-xs font-medium text-gray-500 dark:text-gray-600 bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded-full">
+                                Past
+                              </span>
+                            )}
                           </div>
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => {
-                                const appointmentDateTime = new Date(`${appointment.date}T${appointment.time}`);
-                                const endDateTime = new Date(appointmentDateTime.getTime() + 30 * 60000);
-                                
-                                const formatDateTime = (date: Date): string => {
-                                  const year = date.getUTCFullYear();
-                                  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-                                  const day = String(date.getUTCDate()).padStart(2, '0');
-                                  const hours = String(date.getUTCHours()).padStart(2, '0');
-                                  const minutes = String(date.getUTCMinutes()).padStart(2, '0');
-                                  const seconds = String(date.getUTCSeconds()).padStart(2, '0');
-                                  return `${year}${month}${day}T${hours}${minutes}${seconds}Z`;
-                                };
-                                
-                                const calendarUrl = new URL('https://calendar.google.com/calendar/render');
-                                calendarUrl.searchParams.append('action', 'TEMPLATE');
-                                calendarUrl.searchParams.append('text', `📅 ${appointment.title}`);
-                                calendarUrl.searchParams.append('dates', `${formatDateTime(appointmentDateTime)}/${formatDateTime(endDateTime)}`);
-                                calendarUrl.searchParams.append('details', `Appointment: ${appointment.title}\n\nCreated by Alephra AI Healthcare Assistant`);
-                                
-                                window.open(calendarUrl.toString(), '_blank', 'noopener,noreferrer');
-                              }}
-                              className="text-blue-500 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-xs px-2 py-1 rounded hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all"
-                              title="Add to Google Calendar"
-                            >
-                              📅
-                            </button>
-                            <button
-                              onClick={() => removeAppointment(appointment.id)}
-                              className="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 text-xs px-2 py-1 rounded hover:bg-red-50 dark:hover:bg-red-900/20 transition-all"
-                              title="Remove appointment"
-                            >
-                              ✕
-                            </button>
+                          <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
+                            <Clock className="w-3 h-3" />
+                            <span>{new Date(appointment.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} at {appointment.time}</span>
                           </div>
                         </div>
-                      ))
-                    )}
-                  </div>
-                </div>
+                      </div>
+                      <div className="flex items-center gap-1 ml-2">
+                        <button
+                          onClick={() => {
+                            const appointmentDateTime = new Date(`${appointment.date}T${appointment.time}`);
+                            const endDateTime = new Date(appointmentDateTime.getTime() + 30 * 60000);
+                            
+                            const formatDateTime = (date: Date): string => {
+                              const year = date.getUTCFullYear();
+                              const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+                              const day = String(date.getUTCDate()).padStart(2, '0');
+                              const hours = String(date.getUTCHours()).padStart(2, '0');
+                              const minutes = String(date.getUTCMinutes()).padStart(2, '0');
+                              const seconds = String(date.getUTCSeconds()).padStart(2, '0');
+                              return `${year}${month}${day}T${hours}${minutes}${seconds}Z`;
+                            };
+                            
+                            const calendarUrl = new URL('https://calendar.google.com/calendar/render');
+                            calendarUrl.searchParams.append('action', 'TEMPLATE');
+                            calendarUrl.searchParams.append('text', `📅 ${appointment.title}`);
+                            calendarUrl.searchParams.append('dates', `${formatDateTime(appointmentDateTime)}/${formatDateTime(endDateTime)}`);
+                            calendarUrl.searchParams.append('details', `Appointment: ${appointment.title}\\n\\nCreated by Alephra AI Healthcare Assistant`);
+                            
+                            window.open(calendarUrl.toString(), '_blank', 'noopener,noreferrer');
+                          }}
+                          className="p-2 rounded-lg text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all duration-200 opacity-0 group-hover:opacity-100"
+                          title="Add to Google Calendar"
+                        >
+                          <Calendar className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => removeAppointment(appointment.id)}
+                          className="p-2 rounded-lg text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all duration-200 opacity-0 group-hover:opacity-100"
+                          title="Remove appointment"
+                          aria-label="Remove appointment"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </CardContent>
           </Card>
         </div>
 
         {/* Lipid Profile Snapshot */}
-        <div className="mb-8">
+        <div className="mb-4 sm:mb-8">
           <Card className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-emerald-600 dark:bg-emerald-500 rounded-lg flex items-center justify-center">
-                    <Heart className="w-5 h-5 text-white" />
+            <CardContent className="p-3 sm:p-6">
+              <div className="flex items-center justify-between mb-3 sm:mb-6 pb-2 sm:pb-4 border-b border-gray-200 dark:border-gray-700">
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 bg-emerald-600 dark:bg-emerald-500 rounded-lg flex items-center justify-center">
+                    <Heart className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                 </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Lipid Profile Snapshot</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Latest cholesterol and triglyceride levels</p>
+                    <h3 className="text-sm sm:text-lg font-semibold text-gray-900 dark:text-white">Lipid Profile Snapshot</h3>
+                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Latest cholesterol and triglyceride levels</p>
               </div>
                 </div>
                 <div className="text-sm text-gray-600 dark:text-gray-400">
@@ -1992,14 +2123,14 @@ export default function DashboardPage() {
                   </div>
                   
               {/* Lipid Profile Cards */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
                 {['HDL', 'LDL', 'Triglycerides', 'Total Cholesterol'].map((lipidType) => {
                   const lipidData = labData.find(lab => lab.name === lipidType);
                   if (!lipidData) {
                     return (
-                      <div key={lipidType} className="p-4 rounded-lg border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-zinc-800">
-                        <div className="text-sm font-medium text-black dark:text-white opacity-60 mb-1">{lipidType}</div>
-                        <div className="text-xs text-black dark:text-white opacity-50">No data</div>
+                      <div key={lipidType} className="p-2 sm:p-4 rounded-lg border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-zinc-800">
+                        <div className="text-xs sm:text-sm font-medium text-black dark:text-white opacity-60 mb-1">{lipidType}</div>
+                        <div className="text-[10px] sm:text-xs text-black dark:text-white opacity-50">No data</div>
                     </div>
                     );
                   }
@@ -2008,26 +2139,26 @@ export default function DashboardPage() {
                   const isNormal = status === "normal";
                   
                   return (
-                    <div key={lipidType} className={`p-4 rounded-lg border-2 transition-all hover:shadow-md ${
+                    <div key={lipidType} className={`p-2 sm:p-4 rounded-lg border-2 transition-all hover:shadow-md ${
                       isNormal 
                         ? 'border-gray-300 dark:border-gray-700 bg-green-50 dark:bg-green-900/20' 
                         : 'border-gray-300 dark:border-gray-700 bg-red-50 dark:bg-red-900/20'
                     }`}>
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="text-sm font-semibold text-black dark:text-white">{lipidType}</div>
-                        <div className={`w-3 h-3 rounded-full ${
+                      <div className="flex items-center justify-between mb-1 sm:mb-2">
+                        <div className="text-xs sm:text-sm font-semibold text-black dark:text-white">{lipidType}</div>
+                        <div className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full ${
                           isNormal ? 'bg-green-500' : 'bg-red-500'
                         }`}></div>
                         </div>
-                      <div className="text-2xl font-bold text-black dark:text-white mb-1">
-                        {lipidData.value} <span className="text-sm text-black dark:text-white opacity-60">{lipidData.unit}</span>
+                      <div className="text-lg sm:text-2xl font-bold text-black dark:text-white mb-0.5 sm:mb-1">
+                        {lipidData.value} <span className="text-xs sm:text-sm text-black dark:text-white opacity-60">{lipidData.unit}</span>
                       </div>
-                      <div className={`text-xs font-medium ${
+                      <div className={`text-[10px] sm:text-xs font-medium ${
                         isNormal ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
                       }`}>
                         {isNormal ? '✓ Normal' : '⚠ Abnormal'}
                       </div>
-                      <div className="text-xs text-black dark:text-white opacity-60 mt-1">
+                      <div className="text-[10px] sm:text-xs text-black dark:text-white opacity-60 mt-0.5 sm:mt-1">
                         Range: {lipidData.normalRange.min}-{lipidData.normalRange.max}
                       </div>
                     </div>
@@ -2036,7 +2167,7 @@ export default function DashboardPage() {
               </div>
               
               {/* Add Data Button */}
-              <div className="flex justify-center mt-6">
+              <div className="flex justify-center mt-3 sm:mt-6">
                           <button
                             onClick={() => {
                     // Check if user is signed in before showing form (only show prompt if authenticated and not signed in)
@@ -2050,7 +2181,7 @@ export default function DashboardPage() {
                       setNewLabDate(new Date().toISOString().split('T')[0]);
                     }
                   }}
-                  className="px-6 py-3 bg-emerald-600 dark:bg-emerald-500 hover:bg-emerald-700 dark:hover:bg-emerald-600 text-white font-medium rounded-lg transition-all duration-200 shadow-sm hover:shadow-md"
+                  className="px-4 py-2 sm:px-6 sm:py-3 bg-emerald-600 dark:bg-emerald-500 hover:bg-emerald-700 dark:hover:bg-emerald-600 text-white text-sm sm:text-base font-medium rounded-lg transition-all duration-200 shadow-sm hover:shadow-md"
                 >
                   + Add Data
                           </button>
@@ -2059,11 +2190,11 @@ export default function DashboardPage() {
           </Card>
                     </div>
                     
-        <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-1 xl:grid-cols-4 gap-3 sm:gap-6 mb-4 sm:mb-8">
           <Card className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg xl:col-span-3">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-200 dark:border-gray-700">
-                <div className="text-lg font-semibold text-gray-900 dark:text-white">Heart Rate & SpO2</div>
+            <CardContent className="p-3 sm:p-6">
+              <div className="flex items-center justify-between mb-2 sm:mb-4 pb-2 sm:pb-4 border-b border-gray-200 dark:border-gray-700">
+                <div className="text-sm sm:text-lg font-semibold text-gray-900 dark:text-white">Heart Rate & SpO2</div>
                 <div className="flex items-center gap-2">
                   {/* <a href="/dashboard/vitals" className="text-xs text-cyan-600">View details →</a> */}
                     </div>
@@ -2075,9 +2206,9 @@ export default function DashboardPage() {
           </Card>
 
           <Card className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-200 dark:border-gray-700">
-                <div className="text-lg font-semibold text-gray-900 dark:text-white">Lab Results</div>
+            <CardContent className="p-3 sm:p-6">
+              <div className="flex items-center justify-between mb-2 sm:mb-4 pb-2 sm:pb-4 border-b border-gray-200 dark:border-gray-700">
+                <div className="text-sm sm:text-lg font-semibold text-gray-900 dark:text-white">Lab Results</div>
                 <div className="flex items-center gap-2">
                   <Link
                     href="/dashboard/labs"
@@ -2203,13 +2334,13 @@ export default function DashboardPage() {
         </div>
 
         {/* Medicine Categories Section */}
-        <div className="mb-8">
+        <div className="mb-4 sm:mb-8">
           <Card className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">
+            <CardContent className="p-3 sm:p-6">
+              <div className="flex items-center justify-between mb-3 sm:mb-6 pb-2 sm:pb-4 border-b border-gray-200 dark:border-gray-700">
                 <div>
-                  <div className="text-lg font-semibold text-gray-900 dark:text-white">Medicine Cabinet</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">Manage stock and reminders for your prescribed medicines</div>
+                  <div className="text-sm sm:text-lg font-semibold text-gray-900 dark:text-white">Medicine Cabinet</div>
+                  <div className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-0.5 sm:mt-1">Manage stock and reminders for your prescribed medicines</div>
                 </div>
               </div>
 
@@ -2545,7 +2676,7 @@ export default function DashboardPage() {
                       <div 
                         key={prescription.id} 
                         onClick={() => setSelectedPrescriptionView(prescription)}
-                        className="relative bg-white dark:bg-zinc-900 border-4 border-black dark:border-white rounded-xl p-5 shadow-lg font-mono cursor-pointer hover:shadow-2xl hover:scale-102 transition-all duration-200"
+                        className="relative flex flex-col h-full bg-white dark:bg-zinc-900 border-4 border-black dark:border-white rounded-xl p-5 shadow-lg font-mono cursor-pointer hover:shadow-2xl hover:scale-102 transition-all duration-200"
                       >
                         {/* Delete Button */}
                         <div className="absolute top-2 right-2 z-10">
@@ -2624,7 +2755,7 @@ export default function DashboardPage() {
                           </div>
                         </div>
 
-                        <div className="mt-4 pt-3 border-t-2 border-dashed border-gray-300 dark:border-gray-600">
+                        <div className="mt-auto pt-3 border-t-2 border-dashed border-gray-300 dark:border-gray-600">
                           <div className="text-xs font-bold text-center text-black dark:text-white opacity-60">
                             Click to view full prescription →
                           </div>
@@ -2638,12 +2769,7 @@ export default function DashboardPage() {
           </Card>
         </div>
 
-        {/* Additional functional placeholders (UI only, no handlers) */}
-        <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
-         
 
-          
-        </div>
       </div>
 
       {/* Floating Lab Form Modal */}

@@ -18,9 +18,10 @@ type Props = {
   selectedReportId?: string
   allPrescriptions?: any[]
   onChangeReport?: () => void
+  onToggleSidebar?: () => void
 }
 
-const ChatComponent = ({ reportData, selectedReportId, allPrescriptions, onChangeReport }: Props) => {
+const ChatComponent = ({ reportData, selectedReportId, allPrescriptions, onChangeReport, onToggleSidebar }: Props) => {
   const { data: session } = useSession();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState<string>("");
@@ -125,8 +126,19 @@ const ChatComponent = ({ reportData, selectedReportId, allPrescriptions, onChang
   return (
     <div className="flex-1 h-full max-h-full bg-white dark:bg-black relative flex flex-col rounded-xl border-2 border-black dark:border-white shadow-[8px_8px_0px_0px_rgba(0,0,0,0.1)] dark:shadow-[8px_8px_0px_0px_rgba(255,255,255,0.1)] overflow-hidden">
       {/* New Prominent Header */}
-      <div className="border-b-2 border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 p-2 sm:p-4 pl-14 lg:pl-2 sm:pl-4 rounded-t-lg flex items-center justify-between shrink-0">
+      <div className="border-b-2 border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 p-2 sm:p-4 pl-2 sm:pl-4 rounded-t-lg flex items-center justify-between shrink-0">
         <div className="flex items-center justify-center gap-1.5 sm:gap-3 min-w-0 flex-1 mr-2 sm:mr-4">
+          
+          {/* Mobile Sidebar Toggle - Integrated into Header */}
+          <button
+            onClick={onToggleSidebar}
+            className="lg:hidden p-2 -ml-1 mr-1 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 transition-colors"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
           <div className="bg-white dark:bg-black border-2 border-neutral-200 dark:border-neutral-700 p-1.5 sm:p-2.5 rounded-lg sm:rounded-xl shrink-0 shadow-sm">
             <FileText className="w-4 h-4 sm:w-6 sm:h-6 text-black dark:text-white" strokeWidth={2} />
           </div>

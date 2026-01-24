@@ -339,7 +339,7 @@ const HealthMetricsChart: React.FC<HealthMetricsChartProps> = ({ vitalsData }) =
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={data}
-              margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+              margin={{ top: 5, right: 5, left: 25, bottom: 5 }}
               onClick={handleChartClick}
             >
               <CartesianGrid strokeDasharray="3 3" className="stroke-gray-300 dark:stroke-gray-700" />
@@ -356,7 +356,7 @@ const HealthMetricsChart: React.FC<HealthMetricsChartProps> = ({ vitalsData }) =
                 className="fill-gray-600 dark:fill-gray-400"
                 hide={selectedMetric === 'spo2'}
                 fontSize={10}
-                label={{ value: 'Heart Rate (bpm)', angle: -90, position: 'insideLeft', style: { fill: '#ef4444' } }}
+                width={40}
               />
               <YAxis 
                 yAxisId="spo2"
@@ -365,7 +365,7 @@ const HealthMetricsChart: React.FC<HealthMetricsChartProps> = ({ vitalsData }) =
                 className="fill-gray-600 dark:fill-gray-400"
                 hide={selectedMetric === 'heartRate'}
                 fontSize={10}
-                label={{ value: 'SpO2 (%)', angle: 90, position: 'insideRight', style: { fill: '#3b82f6' } }}
+                width={40}
               />
               <Tooltip content={<CustomTooltip />} />
               
@@ -421,14 +421,16 @@ const HealthMetricsChart: React.FC<HealthMetricsChartProps> = ({ vitalsData }) =
       </div>
 
       {/* Legend */}
-      <div className="flex items-center justify-center gap-6 text-xs text-black dark:text-white opacity-60">
+      <div className="flex items-center justify-center gap-4 sm:gap-8 text-xs">
         <div className="flex items-center gap-2">
-          <div className="w-3 h-0.5 bg-red-500"></div>
-          <span>Heart Rate (60-100 bpm normal)</span>
+          <div className="w-6 h-0.5 bg-red-500"></div>
+          <Heart className="w-3.5 h-3.5 text-red-500" />
+          <span className="font-medium text-gray-700 dark:text-gray-300">Heart Rate (60-100 bpm)</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-3 h-0.5 bg-blue-500"></div>
-          <span>SpO2 (95%+ normal)</span>
+          <div className="w-6 h-0.5 bg-blue-500"></div>
+          <Activity className="w-3.5 h-3.5 text-blue-500" />
+          <span className="font-medium text-gray-700 dark:text-gray-300">SpO2 (95%+)</span>
         </div>
       </div>
     </div>

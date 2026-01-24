@@ -447,22 +447,13 @@ const AnalysisPage = () => {
       {/* MAIN CONTENT AREA */}
       <main className="flex-1 flex flex-col bg-white dark:bg-gray-950 relative overflow-hidden h-full">
         {/* Toggle sidebar button for mobile and tablet */}
-        <button
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="lg:hidden fixed top-[688px] md:top-[72px] left-3 md:left-4 z-50 p-2 md:p-2.5 bg-gradient-to-br from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 rounded-lg shadow-lg border border-emerald-400/20 transition-all duration-200 hover:scale-105 active:scale-95"
-          aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
-        >
-          <svg className="h-5 w-5 md:h-6 md:w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-
         {/* Chat Content - Always Show Chat */}
         <div className="flex-1 flex flex-col h-full w-full p-2 pt-16 pb-24 md:p-4 md:pt-4 md:pb-4 overflow-hidden">
           <ChatComponent 
             reportData={reportData} 
             selectedReportId={selectedPrescriptionId}
             allPrescriptions={prescriptions}
+            onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
             onChangeReport={() => {
               // On mobile, open the sidebar
               if (window.innerWidth < 1024) {
