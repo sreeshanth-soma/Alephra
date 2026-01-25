@@ -192,7 +192,30 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
                 }
                 // --- END NEW ---
 
-                // Save prescription with distinct summary
+                // --- AUTO-EXTRACT MEDICINES ---
+                let extractedMedicines = { medicines: [] };
+                try {
+                    console.log("🔍 Auto-extracting medicines from report...");
+                    const medicinesResponse = await fetch('/api/extract-medicines', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ reportText: reportText })
+                    });
+
+                    if (medicinesResponse.ok) {
+                        const medicinesData = await medicinesResponse.json();
+                        extractedMedicines = { medicines: medicinesData.medicines || [] };
+                        console.log(`✅ Extracted ${extractedMedicines.medicines.length} medicines during analysis`);
+                    } else {
+                        console.warn("Failed to extract medicines, continuing without them");
+                    }
+                } catch (error) {
+                    console.error("Medicine extraction error:", error);
+                    // Continue without medicines - non-critical
+                }
+                // --- END AUTO-EXTRACT ---
+
+                // Save prescription with distinct summary and extracted medicines
                 if (uploadedFileName) {
                     const savedRecord = await prescriptionStorage.savePrescription(
                         reportText, 
@@ -201,7 +224,7 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
                         base64Data, // fileUrl
                         uploadedFileName.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg', // fileType
                         base64Data.length, // approximate fileSize
-                        reportText // extractedData
+                        extractedMedicines // extractedData with medicines
                     );
 
                     if (savedRecord && savedRecord.id) {

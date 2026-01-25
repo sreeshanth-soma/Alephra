@@ -1,5 +1,15 @@
 import { idbStorage } from './idb-storage';
 
+export interface ExtractedMedicines {
+  medicines: Array<{
+    name: string;
+    dosage: string;
+    frequency: string;
+    duration: string;
+    instructions?: string;
+  }>;
+}
+
 export interface PrescriptionRecord {
   id: string;
   reportData: string;
@@ -9,7 +19,7 @@ export interface PrescriptionRecord {
   fileUrl?: string;
   fileType?: string;
   fileSize?: number;
-  extractedData?: any;
+  extractedData?: ExtractedMedicines;
   category?: string;
   status?: string;
   reportDate?: Date;

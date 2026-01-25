@@ -296,40 +296,59 @@ export default function DashboardPage() {
     setIsExtracting(true);
     try {
       const report = uploadedReports.find(r => r.id === reportId);
-      if (!report || !report.reportData) {
-        toast({ title: "Error", description: "Report content not found", variant: "destructive" });
+      if (!report) {
+        toast({ title: "Error", description: "Report not found", variant: "destructive" });
         return;
       }
 
-      const response = await fetch('/api/extract-medicines', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reportText: report.reportData })
-      });
+      let meds: any[] = [];
 
-      if (response.ok) {
-        const data = await response.json();
-        const meds = data.medicines || [];
+      // Check if medicines were already extracted during report analysis
+      if (report.extractedData && report.extractedData.medicines && report.extractedData.medicines.length > 0) {
+        console.log("✅ Using pre-extracted medicines from report");
+        meds = report.extractedData.medicines;
+        toast({ title: "Success", description: `Auto-filled ${meds.length} medicines from report!` });
+      } else {
+        // Fallback: Extract medicines now (for backward compatibility with old reports)
+        console.log("⚠️ No pre-extracted medicines found, extracting now...");
         
-        if (meds.length === 0) {
-          toast({ title: "No medicines found", description: "AI couldn't identify any medicines in this report." });
+        if (!report.reportData) {
+          toast({ title: "Error", description: "Report content not found", variant: "destructive" });
           return;
         }
 
-        const mappedMeds = meds.map((m: any) => ({
-          id: Date.now().toString() + Math.random(),
-          name: m.name,
-          dosage: m.dosage || '',
-          frequency: m.frequency || 'As prescribed',
-          duration: m.duration || '',
-          instructions: m.instructions || ''
-        }));
+        const response = await fetch('/api/extract-medicines', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reportText: report.reportData })
+        });
 
-        setCurrentMedicines(prev => [...prev, ...mappedMeds]);
-        toast({ title: "Success", description: `Auto-filled ${meds.length} medicines!` });
-      } else {
-        throw new Error('Extraction failed');
+        if (response.ok) {
+          const data = await response.json();
+          meds = data.medicines || [];
+          
+          if (meds.length === 0) {
+            toast({ title: "No medicines found", description: "AI couldn't identify any medicines in this report." });
+            return;
+          }
+          
+          toast({ title: "Success", description: `Auto-filled ${meds.length} medicines!` });
+        } else {
+          throw new Error('Extraction failed');
+        }
       }
+
+      // Map medicines to the expected format
+      const mappedMeds = meds.map((m: any) => ({
+        id: Date.now().toString() + Math.random(),
+        name: m.name,
+        dosage: m.dosage || '',
+        frequency: m.frequency || 'As prescribed',
+        duration: m.duration || '',
+        instructions: m.instructions || ''
+      }));
+
+      setCurrentMedicines(prev => [...prev, ...mappedMeds]);
     } catch (error) {
       console.error(error);
       toast({ title: "Extraction Failed", description: "Could not auto-fill medicines", variant: "destructive" });
