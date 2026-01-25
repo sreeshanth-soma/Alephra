@@ -198,6 +198,7 @@ export default function DashboardPage() {
   const [newReminder, setNewReminder] = useState("");
   const [newTime, setNewTime] = useState("");
   const [showRemindersConfirm, setShowRemindersConfirm] = useState(false);
+  const [showClearDataConfirm, setShowClearDataConfirm] = useState(false);
   const [showAppointmentsConfirm, setShowAppointmentsConfirm] = useState(false);
   const [remindersStatus, setRemindersStatus] = useState<string>("");
   const [apptTitle, setApptTitle] = useState<string>("");
@@ -1254,27 +1255,7 @@ export default function DashboardPage() {
             </div>
             <div className="flex items-center gap-2">
               <button
-                onClick={() => {
-                  const success = clearAllAlephraData();
-                  if (success) {
-                    toast({
-                      title: "Data Cleared",
-                      description: "All your data has been successfully cleared.",
-                    });
-                  } else {
-                    toast({
-                      title: "Clear Warning",
-                      description: "Some data may not have been cleared properly.",
-                      variant: "destructive",
-                    });
-                  }
-                  setVitals([]);
-                  setLabData([]);
-                  setReminders([]);
-                  setCartItems([]);
-                  setAppointments([]);
-                  window.location.reload();
-                }}
+                onClick={() => setShowClearDataConfirm(true)}
                 className="px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-sm rounded-lg transition-colors"
                 title="Clear all data (for testing)"
               >
@@ -1316,6 +1297,62 @@ export default function DashboardPage() {
             </a>
           ))}
         </div>
+
+        {/* Clear Data Confirmation Modal */}
+        <BasicModal
+          isOpen={showClearDataConfirm}
+          onClose={() => setShowClearDataConfirm(false)}
+          title="Clear All Data"
+          size="sm"
+        >
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center gap-3">
+              <div className="flex-shrink-0 w-10 h-10 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center">
+                <AlertTriangle className="h-5 w-5 text-rose-600 dark:text-rose-400" />
+              </div>
+              <div>
+                <h4 className="text-lg font-semibold text-black dark:text-white">Are you sure?</h4>
+                <p className="text-sm text-black dark:text-white opacity-70">This will permanently delete all your health data including vitals, labs, prescriptions, reminders, and appointments.</p>
+              </div>
+            </div>
+            
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                className="px-4 h-9 rounded-md border border-gray-300 dark:border-gray-700 text-sm"
+                onClick={() => setShowClearDataConfirm(false)}
+              >
+                Cancel
+              </button>
+              <button
+                className="px-4 h-9 rounded-md bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white text-sm inline-flex items-center shadow-sm hover:shadow-md transition-all duration-200"
+                onClick={() => {
+                  const success = clearAllAlephraData();
+                  if (success) {
+                    toast({
+                      title: "Data Cleared",
+                      description: "All your data has been successfully cleared.",
+                    });
+                  } else {
+                    toast({
+                      title: "Clear Warning",
+                      description: "Some data may not have been cleared properly.",
+                      variant: "destructive",
+                    });
+                  }
+                  setVitals([]);
+                  setLabData([]);
+                  setReminders([]);
+                  setCartItems([]);
+                  setAppointments([]);
+                  setShowClearDataConfirm(false);
+                  window.location.reload();
+                }}
+              >
+                <Trash2 className="h-4 w-4 mr-2" /> Clear All Data
+              </button>
+            </div>
+          </div>
+        </BasicModal>
 
         {/* Time Range Selector & Export Buttons */}
         <div className="mb-4 sm:mb-8 flex flex-col md:flex-row gap-2 sm:gap-4 items-start md:items-center justify-between bg-white dark:bg-gray-950 p-2 sm:p-4 rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg">
@@ -1455,10 +1492,10 @@ export default function DashboardPage() {
                 <div className="flex items-center gap-2">
                   <Link
                     href="/dashboard/vitals"
-                    className="px-4 py-2 text-sm font-medium text-cyan-600 hover:text-cyan-700 dark:text-cyan-400 dark:hover:text-cyan-300 hover:bg-cyan-50 dark:hover:bg-cyan-900/20 rounded-lg transition-colors flex items-center gap-1.5 border border-cyan-500"
+                    className="px-3 sm:px-4 py-2 text-sm font-medium text-cyan-600 hover:text-cyan-700 dark:text-cyan-400 dark:hover:text-cyan-300 hover:bg-cyan-50 dark:hover:bg-cyan-900/20 rounded-lg transition-colors flex items-center gap-1.5 border border-cyan-500"
                   >
                     <Activity className="h-4 w-4" />
-                    View History
+                    <span className="hidden sm:inline">View History</span>
                   </Link>
                   <button
                     onClick={() => {
@@ -1474,7 +1511,7 @@ export default function DashboardPage() {
                       }
                     }}
                     className={`
-                      px-5 py-2.5 text-sm font-semibold rounded-lg shadow-sm hover:shadow-md transition-all duration-200
+                      px-3 sm:px-5 py-2 sm:py-2.5 text-sm font-semibold rounded-lg shadow-sm hover:shadow-md transition-all duration-200
                       ${showVitalsForm 
                         ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700' 
                         : 'bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white'
@@ -1487,14 +1524,14 @@ export default function DashboardPage() {
                         <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                         </svg>
-                        Cancel
+                        <span className="hidden sm:inline">Cancel</span>
                       </>
                     ) : (
                       <>
                         <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                         </svg>
-                        Add Vitals Data
+                        <span className="hidden sm:inline">Add Vitals Data</span>
                       </>
                     )}
                   </button>
@@ -2201,7 +2238,9 @@ export default function DashboardPage() {
                   </div>
                   
               {/* Advanced Health Metrics Chart */}
-              <HealthMetricsChart vitalsData={vitals} />
+              <div className="w-full overflow-hidden">
+                <HealthMetricsChart vitalsData={vitals} />
+              </div>
             </CardContent>
           </Card>
 
@@ -2301,18 +2340,7 @@ export default function DashboardPage() {
                   );
                 })}
                 
-                {/* More results indicator */}
-                {labData.length > 3 && !showAllLabs && (
-                  <div className="text-center py-2 border border-dashed border-gray-300 dark:border-gray-700 rounded-lg hover:border-cyan-400 dark:hover:border-cyan-500 transition-colors cursor-pointer"
-                       onClick={() => setShowAllLabs(true)}>
-                    <div className="text-black dark:text-white opacity-60 text-xs">
-                      +{labData.length - 3} more results
-                    </div>
-                    <div className="text-cyan-600 hover:text-cyan-700 text-xs font-medium mt-0.5">
-                      Click to view all
-                    </div>
-                  </div>
-                )}
+                
                 
                 {labData.length === 0 && (
                   <div className="text-center py-12 text-black dark:text-white opacity-60">
@@ -2614,33 +2642,33 @@ export default function DashboardPage() {
         <div className="mb-8">
           <Card className="bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg">
             <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 pb-4 border-b border-gray-200 dark:border-gray-700 gap-3">
                 <div>
                   <div className="text-lg font-semibold text-gray-900 dark:text-white">My Prescriptions</div>
                   <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">Track your medications and dosage schedule</div>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-2 flex-shrink-0">
                   {session?.user?.email && (
                     <button 
                       onClick={syncFromCloud}
                       disabled={isSyncing}
-                      className="h-10 px-4 bg-emerald-600 dark:bg-emerald-500 text-white text-xs font-medium hover:bg-emerald-700 dark:hover:bg-emerald-600 transition border border-emerald-600 dark:border-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg"
+                      className="h-10 px-3 sm:px-4 bg-emerald-600 dark:bg-emerald-500 text-white text-xs font-medium hover:bg-emerald-700 dark:hover:bg-emerald-600 transition border border-emerald-600 dark:border-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg whitespace-nowrap"
                       title="Sync from cloud"
                     >
                       {isSyncing ? (
                         <>
-                          <svg className="animate-spin h-4 w-4 inline-block mr-2" fill="none" viewBox="0 0 24 24" strokeWidth={2.5}>
+                          <svg className="animate-spin h-4 w-4 inline-block sm:mr-2" fill="none" viewBox="0 0 24 24" strokeWidth={2.5}>
                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                           </svg>
-                          SYNCING...
+                          <span className="hidden sm:inline">SYNCING...</span>
                         </>
                       ) : (
                         <>
-                          <svg className="h-4 w-4 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
+                          <svg className="h-4 w-4 inline-block sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                           </svg>
-                          SYNC
+                          <span className="hidden sm:inline">SYNC</span>
                         </>
                       )}
                     </button>
@@ -2652,7 +2680,7 @@ export default function DashboardPage() {
                       setNewMedicine({ name: '', dosage: '', frequency: '2 times daily', duration: '', instructions: '' });
                       setNewPrescription({ doctorName: '', reason: '', prescriptionDate: new Date().toISOString().split('T')[0], reportId: '', comments: '' });
                     }}
-                    className="h-10 px-4 bg-emerald-600 dark:bg-emerald-500 text-white text-xs font-medium hover:bg-emerald-700 dark:hover:bg-emerald-600 transition border border-emerald-600 dark:border-emerald-500 rounded-lg"
+                    className="h-10 px-3 sm:px-4 bg-emerald-600 dark:bg-emerald-500 text-white text-xs font-medium hover:bg-emerald-700 dark:hover:bg-emerald-600 transition border border-emerald-600 dark:border-emerald-500 rounded-lg whitespace-nowrap"
                   >
                     + ADD PRESCRIPTION
                   </button>
@@ -2676,7 +2704,7 @@ export default function DashboardPage() {
                       <div 
                         key={prescription.id} 
                         onClick={() => setSelectedPrescriptionView(prescription)}
-                        className="relative flex flex-col h-full bg-white dark:bg-zinc-900 border-4 border-black dark:border-white rounded-xl p-5 shadow-lg font-mono cursor-pointer hover:shadow-2xl hover:scale-102 transition-all duration-200"
+                        className="relative flex flex-col h-full bg-white dark:bg-zinc-900 border-2 sm:border-4 border-black dark:border-white rounded-xl p-3 sm:p-5 shadow-lg font-mono cursor-pointer hover:shadow-2xl hover:scale-102 transition-all duration-200"
                       >
                         {/* Delete Button */}
                         <div className="absolute top-2 right-2 z-10">
@@ -2715,12 +2743,12 @@ export default function DashboardPage() {
                             className="text-black dark:text-white opacity-50 hover:text-red-600 transition-colors p-1 disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             {deletingPrescriptionId === prescription.id ? (
-                              <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                              <svg className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" fill="none" viewBox="0 0 24 24">
                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                               </svg>
                             ) : (
-                              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                               </svg>
                             )}
@@ -2728,18 +2756,18 @@ export default function DashboardPage() {
                         </div>
                         
                         {/* Preview Card Content */}
-                        <div className="text-3xl font-bold mb-2 text-black dark:text-white">℞</div>
-                        <div className="border-b-2 border-black dark:border-white pb-3 mb-3">
-                          <div className="text-base font-bold text-black dark:text-white mb-1">Dr. {prescription.doctorName}</div>
+                        <div className="text-2xl sm:text-3xl font-bold mb-2 text-black dark:text-white">℞</div>
+                        <div className="border-b-2 border-black dark:border-white pb-2 sm:pb-3 mb-2 sm:mb-3">
+                          <div className="text-sm sm:text-base font-bold text-black dark:text-white mb-1">Dr. {prescription.doctorName}</div>
                           <div className="text-xs text-black dark:text-white opacity-70">{new Date(prescription.prescriptionDate).toLocaleDateString()}</div>
                         </div>
 
-                        <div className="mb-3">
+                        <div className="mb-2 sm:mb-3">
                           <div className="text-xs font-bold text-black dark:text-white opacity-60 mb-1">DIAGNOSIS</div>
-                          <div className="text-sm font-semibold text-black dark:text-white line-clamp-2">{prescription.reason}</div>
+                          <div className="text-xs sm:text-sm font-semibold text-black dark:text-white line-clamp-2">{prescription.reason}</div>
                         </div>
 
-                        <div className="mb-3">
+                        <div className="mb-2 sm:mb-3">
                           <div className="text-xs font-bold text-black dark:text-white opacity-60 mb-1">MEDICINES</div>
                           <div className="space-y-1">
                             {prescription.medicines.slice(0, 3).map((med) => (
@@ -2755,7 +2783,7 @@ export default function DashboardPage() {
                           </div>
                         </div>
 
-                        <div className="mt-auto pt-3 border-t-2 border-dashed border-gray-300 dark:border-gray-600">
+                        <div className="mt-auto pt-2 sm:pt-3 border-t-2 border-dashed border-gray-300 dark:border-gray-600">
                           <div className="text-xs font-bold text-center text-black dark:text-white opacity-60">
                             Click to view full prescription →
                           </div>
