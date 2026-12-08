@@ -1,0 +1,136 @@
+{
+  "base": "http://localhost:3000",
+  "at": "2026-12-08T08:03:42.773Z",
+  "uploads": [
+    {
+      "file": "lab-report.pdf",
+      "totalMs": 7201,
+      "recall": {
+        "found": 23,
+        "total": 23
+      },
+      "medicines": [
+        "Metformin",
+        "Atorvastatin",
+        "Ferrous ascorbate"
+      ],
+      "steps": [
+        {
+          "label": "lab-report.pdf: extractreportgemini",
+          "status": 200,
+          "ms": 4966
+        },
+        {
+          "label": "lab-report.pdf: summarize-report",
+          "status": 200,
+          "ms": 1085
+        },
+        {
+          "label": "lab-report.pdf: extract-medicines",
+          "status": 200,
+          "ms": 1150
+        }
+      ],
+      "text": "Sunrise Diagnostics\nNABL accredited laboratory · Plot 14, Madhapur, Hyderabad\n\nReport ID: SD-2026-118734\nPage 1 of 2\n\n**Patient:** Test Patient A  \n**Referred by:** Dr. R. Menon  \n**Age/Sex:** 46 Y / M  \n**Sample:** Whole blood (EDTA), Serum  \n**Sample collected:** 02-Nov-2026 08:10  \n**Reported:** 02-Nov-2026 17:45  \n\n### COMPLETE BLOOD COUNT (CBC)\n| Test | Result | Unit | Biological Reference Interval |\n| :--- | :--- | :--- | :--- |\n| Haemoglobin | **11.2 L** | g/dL | 13.0 - 17.0 |\n| Total RBC Count | 4.62 | million/µL | 4.5 - 5.5 |\n| Packed Cell Volume (PCV) | **36.1 L** | % | 40 - 50 |\n| MCV | **78.1 L** | fL | 83 - 101 |\n| MCH | **24.2 L** | pg | 27 - 32 |\n| MCHC | 31.0 | g/dL | 31.5 - 34.5 |\n| Total WBC Count | 7,850 | cells/µL | 4,000 - 10,000 |\n| Neutrophils | 62 | % | 40 - 80 |\n| Lymphocytes | 29 | % | 20 - 40 |\n| Eosinophils | **7 H** | % | 1 - 6 |\n| Platelet Count | 2.45 | lakh/µL | 1.5 - 4.1 |\n\n### DIABETES PANEL\n| Test | Result | Unit | Biological Reference Interval |\n| :--- | :--- | :--- | :--- |\n| Fasting Blood Glucose | **132 H** | mg/dL | 70 - 100 |\n| HbA1c | **7.1 H** | % | Non-diabetic < 5.7; Pre-diabetic 5.7 - 6.4; Diabetic ≥ 6.5 |\n\nInterpretation: Microcytic hypochromic picture; correlate with iron studies. Mild eosinophilia.\n\n---\n\nSunrise Diagnostics\nNABL accredited laboratory · Plot 14, Madhapur, Hyderabad\n\nReport ID: SD-2026-118734\nPage 2 of 2\n\n### LIPID PROFILE\n| Test | Result | Unit | Biological Reference Interval |\n| :--- | :--- | :--- | :--- |\n| Total Cholesterol | **226 H** | mg/dL | < 200 |\n| Triglycerides | **188 H** | mg/dL | < 150 |\n| HDL Cholesterol | **38 L** | mg/dL | > 40 |\n| LDL Cholesterol (calculated) | **150 H** | mg/dL | < 100 |\n| VLDL Cholesterol | 37.6 | mg/dL | < 40 |\n\n### LIVER FUNCTION TEST\n| Test | Result | Unit | Biological Reference Interval |\n| :--- | :--- | :--- | :--- |\n| Total Bilirubin | 0.8 | mg/dL | 0.3 - 1.2 |\n| SGOT (AST) | 31 | U/L | < 40 |\n| SGPT (ALT) | **58 H** | U/L | < 41 |\n| Alkaline Phosphatase | 96 | U/L | 40 - 129 |\n\n### THYROID\n| Test | Result | Unit | Biological Reference Interval |\n| :--- | :--- | :--- | :--- |\n| TSH | 3.42 | µIU/mL | 0.27 - 4.20 |\n\n### CLINICIAN NOTE / ADVICE\nTab. Metformin 500 mg — 1 tablet twice daily after food — 3 months.  \nTab. Atorvastatin 10 mg — 1 tablet at bedtime — 3 months.  \nCap. Ferrous ascorbate 100 mg — once daily before breakfast — 1 month.  \nRepeat HbA1c and lipid profile after 3 months.  \n\n*** End of report *** · Electronically verified by Dr. S. Rao, MD (Pathology)"
+    },
+    {
+      "file": "lab-photo.jpg",
+      "totalMs": 6812,
+      "recall": {
+        "found": 23,
+        "total": 23
+      },
+      "medicines": [
+        "Metformin",
+        "Atorvastatin",
+        "Ferrous ascorbate"
+      ],
+      "steps": [
+        {
+          "label": "lab-photo.jpg: extractreportgemini",
+          "status": 200,
+          "ms": 5076
+        },
+        {
+          "label": "lab-photo.jpg: summarize-report",
+          "status": 200,
+          "ms": 983
+        },
+        {
+          "label": "lab-photo.jpg: extract-medicines",
+          "status": 200,
+          "ms": 753
+        }
+      ],
+      "text": "Sunrise Diagnostics\nNABL accredited laboratory Plot 14, Madhapur, Hyderabad\n\nReport ID: SD-2026-118734\nPage 1 of 2\n\nPatient: Test Patient A\nReferred by: Dr. R. Menon\n\nAge/Sex: 46 Y / M\nSample: Whole blood (EDTA), Serum\n\nSample collected: 02-Nov-2026 08:10\nReported: 02-Nov-2026 17:45\n\nCOMPLETE BLOOD COUNT (CBC)\n\n| Test | Result | Unit | Biological Reference Interval |\n| :--- | :--- | :--- | :--- |\n| Haemoglobin | 11.2 L | g/dL | 13.0 - 17.0 |\n| Total RBC Count | 4.62 | million/$\\mu$L | 4.5 - 5.5 |\n| Packed Cell Volume (PCV) | 36.1 L | % | 40 - 50 |\n| MCV | 78.1 L | fL | 83 - 101 |\n| MCH | 24.2 L | pg | 27 - 32 |\n| MCHC | 31.0 | g/dL | 31.5 - 34.5 |\n| Total WBC Count | 7,850 | cells/$\\mu$L | 4,000 - 10,000 |\n| Neutrophils | 62 | % | 40 - 80 |\n| Lymphocytes | 29 | % | 20 - 40 |\n| Eosinophils | 7 H | % | 1 - 6 |\n| Platelet Count | 2.45 | lakh/$\\mu$L | 1.5 - 4.1 |\n\nDIABETES PANEL\n\n| Test | Result | Unit | Biological Reference Interval |\n| :--- | :--- | :--- | :--- |\n| Fasting Blood Glucose | 132 H | mg/dL | 70 - 100 |\n| HbA1c | 7.1 H | % | Non-diabetic < 5.7; Pre-diabetic 5.7 - 6.4; Diabetic $\\ge$ 6.5 |\n\nInterpretation: Microcytic hypochromic picture; correlate with iron studies. Mild eosinophilia.\n\nSunrise Diagnostics\nNABL accredited laboratory Plot 14, Madhapur, Hyderabad\n\nReport ID: SD-2026-118734\nPage 2 of 2\n\nLIPID PROFILE\n\n| Test | Result | Unit | Biological Reference Interval |\n| :--- | :--- | :--- | :--- |\n| Total Cholesterol | 226 H | mg/dL | < 200 |\n| Triglycerides | 188 H | mg/dL | < 150 |\n| HDL Cholesterol | 38 L | mg/dL | > 40 |\n| LDL Cholesterol (calculated) | 150 H | mg/dL | < 100 |\n| VLDL Cholesterol | 37.6 | mg/dL | < 40 |\n\nLIVER FUNCTION TEST\n\n| Test | Result | Unit | Biological Reference Interval |\n| :--- | :--- | :--- | :--- |\n| Total Bilirubin | 0.8 | mg/dL | 0.3 - 1.2 |\n| SGOT (AST) | 31 | U/L | < 40 |\n| SGPT (ALT) | 58 H | U/L | < 41 |\n| Alkaline Phosphatase | 96 | U/L | 40 - 129 |\n\nTHYROID\n\n| Test | Result | Unit | Biological Reference Interval |\n| :--- | :--- | :--- | :--- |\n| TSH | 3.42 | $\\mu$IU/mL | 0.27 - 4.20 |\n\nCLINICIAN NOTE / ADVICE\n\nTab. Metformin 500 mg — 1 tablet twice daily after food — 3 months.\nTab. Atorvastatin 10 mg — 1 tablet at bedtime — 3 months.\nCap. Ferrous ascorbate 100 mg — once daily before breakfast — 1 month.\nRepeat HbA1c and lipid profile after 3 months.\n\n*** End of report *** — Electronically verified by Dr. S. Rao, MD (Pathology)"
+    },
+    {
+      "file": "invoice.pdf",
+      "totalMs": 2290,
+      "recall": null,
+      "medicines": null,
+      "rejected": true,
+      "steps": [
+        {
+          "label": "invoice.pdf: extractreportgemini",
+          "status": 400,
+          "ms": 2290
+        }
+      ],
+      "text": ""
+    }
+  ],
+  "chat": [
+    {
+      "q": "What is my HbA1c and what does it mean?",
+      "status": 200,
+      "ms": 1967,
+      "timings": {
+        "totalMs": 1845,
+        "pineconeMs": 0,
+        "geminiMs": 1843,
+        "modelUsed": "gemini-flash-lite-latest",
+        "queryComplexity": "simple"
+      },
+      "answer": "Your HbA1c is **7.1%**, which falls into the diabetic range (≥ 6.5%). \n\nThis connects to the medications prescribed in your report, including Tab. Metformin 500 mg twice daily after food for 3 months, as well as the instruction to repeat your HbA1c after 3 months."
+    },
+    {
+      "q": "Which values are outside the normal range?",
+      "status": 200,
+      "ms": 1555,
+      "timings": {
+        "totalMs": 1541,
+        "pineconeMs": 0,
+        "geminiMs": 1539,
+        "modelUsed": "gemini-flash-lite-latest",
+        "queryComplexity": "simple"
+      },
+      "answer": "Abnormal findings:\n• Haemoglobin: 11.2 g/dL (reference 13.0 - 17.0) — below range\n• Packed Cell Volume (PCV): 36.1% (reference 40 - 50) — below range\n• MCV: 78.1 fL (reference 83 - 101) — below range\n• MCH: 24.2 pg (reference 27 - 32) — below range\n• Eosinophils: 7% (reference 1 - 6) — above range\n• Fasting Blood Glucose: 132 mg/dL (reference 70 - 100) — above range\n• HbA1c: 7.1% (reference Non-diabetic < 5.7; Pre-diabetic 5.7 - 6.4; Diabetic ≥ 6.5) — above range\n• Total Cholesterol: 226 mg/dL (reference < 200) — above range\n• Triglycerides: 188 mg/dL (reference < 150) — above range\n• HDL Cholesterol: 38 mg/dL (reference > 40) — below range\n• LDL Cholesterol (calculated): 150 mg/dL (reference < 100) — above range\n• SGPT (ALT): 58 U/L (reference < 41) — above range\n\nAll other values are within reference intervals."
+    },
+    {
+      "q": "What medicines were prescribed?",
+      "status": 200,
+      "ms": 1100,
+      "timings": {
+        "totalMs": 1060,
+        "pineconeMs": 0,
+        "geminiMs": 1056,
+        "modelUsed": "gemini-flash-lite-latest",
+        "queryComplexity": "simple"
+      },
+      "answer": "The report lists the following prescribed medications:\n\n• Tab. Metformin 500 mg — 1 tablet twice daily after food — 3 months  \n• Tab. Atorvastatin 10 mg — 1 tablet at bedtime — 3 months  \n• Cap. Ferrous ascorbate 100 mg — once daily before breakfast — 1 month"
+    }
+  ],
+  "voice": [
+    {
+      "status": 200,
+      "ms": 1041,
+      "timings": {
+        "totalMs": 1025,
+        "geminiMs": 741,
+        "pineconeMs": 1024
+      },
+      "answer": "Yes, your total cholesterol is high at 226 mg/dL, alongside elevated LDL cholesterol and triglycerides. Please consult your doctor for personalized advice and treatment recommendations."
+    }
+  ]
+}

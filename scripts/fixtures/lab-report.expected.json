@@ -1,0 +1,35 @@
+{
+  "isMedicalReport": true,
+  "reportDate": "2026-11-02",
+  "tests": [
+    { "name": "Haemoglobin", "value": "11.2", "unit": "g/dL", "flag": "low" },
+    { "name": "Total RBC Count", "value": "4.62", "unit": "million/µL", "flag": "normal" },
+    { "name": "Packed Cell Volume", "value": "36.1", "unit": "%", "flag": "low" },
+    { "name": "MCV", "value": "78.1", "unit": "fL", "flag": "low" },
+    { "name": "MCH", "value": "24.2", "unit": "pg", "flag": "low" },
+    { "name": "MCHC", "value": "31.0", "unit": "g/dL", "flag": "low" },
+    { "name": "Total WBC Count", "value": "7850", "unit": "cells/µL", "flag": "normal" },
+    { "name": "Neutrophils", "value": "62", "unit": "%", "flag": "normal" },
+    { "name": "Lymphocytes", "value": "29", "unit": "%", "flag": "normal" },
+    { "name": "Eosinophils", "value": "7", "unit": "%", "flag": "high" },
+    { "name": "Platelet Count", "value": "2.45", "unit": "lakh/µL", "flag": "normal" },
+    { "name": "Fasting Blood Glucose", "value": "132", "unit": "mg/dL", "flag": "high" },
+    { "name": "HbA1c", "value": "7.1", "unit": "%", "flag": "high" },
+    { "name": "Total Cholesterol", "value": "226", "unit": "mg/dL", "flag": "high" },
+    { "name": "Triglycerides", "value": "188", "unit": "mg/dL", "flag": "high" },
+    { "name": "HDL Cholesterol", "value": "38", "unit": "mg/dL", "flag": "low" },
+    { "name": "LDL Cholesterol", "value": "150", "unit": "mg/dL", "flag": "high" },
+    { "name": "VLDL Cholesterol", "value": "37.6", "unit": "mg/dL", "flag": "normal" },
+    { "name": "Total Bilirubin", "value": "0.8", "unit": "mg/dL", "flag": "normal" },
+    { "name": "SGOT (AST)", "value": "31", "unit": "U/L", "flag": "normal" },
+    { "name": "SGPT (ALT)", "value": "58", "unit": "U/L", "flag": "high" },
+    { "name": "Alkaline Phosphatase", "value": "96", "unit": "U/L", "flag": "normal" },
+    { "name": "TSH", "value": "3.42", "unit": "µIU/mL", "flag": "normal" }
+  ],
+  "medicines": [
+    { "name": "Metformin", "dosage": "500 mg" },
+    { "name": "Atorvastatin", "dosage": "10 mg" },
+    { "name": "Ferrous ascorbate", "dosage": "100 mg" }
+  ],
+  "notes": "MCHC 31.0 is below range (31.5-34.5) but the report does not print an L flag; a correct extractor should still flag it low from the reference interval."
+}

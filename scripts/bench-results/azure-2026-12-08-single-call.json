@@ -1,0 +1,536 @@
+{
+  "at": "2026-12-08T08:37:09.338Z",
+  "runs": 2,
+  "warmup": {
+    "astra": 2509,
+    "sol": 2340,
+    "luna": 1232
+  },
+  "extraction": [
+    {
+      "config": "OCR -> astra",
+      "file": "lab-report.pdf",
+      "run": 1,
+      "ocrMs": 4216,
+      "llmMs": 17166,
+      "totalMs": 21382,
+      "tokens": {
+        "in": 2070,
+        "out": 1332,
+        "reasoning": 0
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": []
+    },
+    {
+      "config": "OCR -> sol",
+      "file": "lab-report.pdf",
+      "run": 1,
+      "ocrMs": 4216,
+      "llmMs": 10288,
+      "totalMs": 14504,
+      "tokens": {
+        "in": 2070,
+        "out": 1407,
+        "reasoning": 105
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": []
+    },
+    {
+      "config": "file -> astra",
+      "file": "lab-report.pdf",
+      "run": 1,
+      "ocrMs": 0,
+      "llmMs": 18216,
+      "totalMs": 18216,
+      "tokens": {
+        "in": 4041,
+        "out": 1317,
+        "reasoning": 0
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": []
+    },
+    {
+      "config": "file -> sol",
+      "file": "lab-report.pdf",
+      "run": 1,
+      "ocrMs": 0,
+      "llmMs": 12072,
+      "totalMs": 12072,
+      "tokens": {
+        "in": 4041,
+        "out": 1404,
+        "reasoning": 93
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": []
+    },
+    {
+      "config": "OCR -> astra",
+      "file": "lab-photo.jpg",
+      "run": 1,
+      "ocrMs": 4010,
+      "llmMs": 18256,
+      "totalMs": 22266,
+      "tokens": {
+        "in": 2042,
+        "out": 1324,
+        "reasoning": 0
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": []
+    },
+    {
+      "config": "OCR -> sol",
+      "file": "lab-photo.jpg",
+      "run": 1,
+      "ocrMs": 4010,
+      "llmMs": 10608,
+      "totalMs": 14618,
+      "tokens": {
+        "in": 2042,
+        "out": 1474,
+        "reasoning": 189
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": []
+    },
+    {
+      "config": "file -> astra",
+      "file": "lab-photo.jpg",
+      "run": 1,
+      "ocrMs": 0,
+      "llmMs": 19049,
+      "totalMs": 19049,
+      "tokens": {
+        "in": 3647,
+        "out": 1333,
+        "reasoning": 0
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": []
+    },
+    {
+      "config": "file -> sol",
+      "file": "lab-photo.jpg",
+      "run": 1,
+      "ocrMs": 0,
+      "llmMs": 13904,
+      "totalMs": 13904,
+      "tokens": {
+        "in": 3647,
+        "out": 1579,
+        "reasoning": 283
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": []
+    },
+    {
+      "config": "OCR -> astra",
+      "file": "invoice.pdf",
+      "run": 1,
+      "ocrMs": 3437,
+      "llmMs": 3112,
+      "totalMs": 6549,
+      "tokens": {
+        "in": 822,
+        "out": 53,
+        "reasoning": 0
+      },
+      "isMedicalReport": false,
+      "rejected": true,
+      "rejectReason": "This is a tax invoice for electronics, not a medical report."
+    },
+    {
+      "config": "OCR -> sol",
+      "file": "invoice.pdf",
+      "run": 1,
+      "ocrMs": 3437,
+      "llmMs": 2055,
+      "totalMs": 5492,
+      "tokens": {
+        "in": 822,
+        "out": 53,
+        "reasoning": 0
+      },
+      "isMedicalReport": false,
+      "rejected": true,
+      "rejectReason": "This is a tax invoice for electronics, not a medical report."
+    },
+    {
+      "config": "file -> astra",
+      "file": "invoice.pdf",
+      "run": 1,
+      "ocrMs": 0,
+      "llmMs": 2977,
+      "totalMs": 2977,
+      "tokens": {
+        "in": 1477,
+        "out": 53,
+        "reasoning": 0
+      },
+      "isMedicalReport": false,
+      "rejected": true,
+      "rejectReason": "This is a tax invoice for electronics, not a medical report."
+    },
+    {
+      "config": "file -> sol",
+      "file": "invoice.pdf",
+      "run": 1,
+      "ocrMs": 0,
+      "llmMs": 2456,
+      "totalMs": 2456,
+      "tokens": {
+        "in": 1477,
+        "out": 54,
+        "reasoning": 0
+      },
+      "isMedicalReport": false,
+      "rejected": true,
+      "rejectReason": "This is a tax invoice for electronic products, not a medical report."
+    },
+    {
+      "config": "OCR -> astra",
+      "file": "lab-report.pdf",
+      "run": 2,
+      "ocrMs": 4255,
+      "llmMs": 17409,
+      "totalMs": 21664,
+      "tokens": {
+        "in": 2070,
+        "out": 1311,
+        "reasoning": 0
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": []
+    },
+    {
+      "config": "OCR -> sol",
+      "file": "lab-report.pdf",
+      "run": 2,
+      "ocrMs": 4255,
+      "llmMs": 11227,
+      "totalMs": 15482,
+      "tokens": {
+        "in": 2070,
+        "out": 1458,
+        "reasoning": 160
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": []
+    },
+    {
+      "config": "file -> astra",
+      "file": "lab-report.pdf",
+      "run": 2,
+      "ocrMs": 0,
+      "llmMs": 19474,
+      "totalMs": 19474,
+      "tokens": {
+        "in": 4041,
+        "out": 1315,
+        "reasoning": 0
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": []
+    },
+    {
+      "config": "file -> sol",
+      "file": "lab-report.pdf",
+      "run": 2,
+      "ocrMs": 0,
+      "llmMs": 12259,
+      "totalMs": 12259,
+      "tokens": {
+        "in": 4041,
+        "out": 1480,
+        "reasoning": 151
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": []
+    },
+    {
+      "config": "OCR -> astra",
+      "file": "lab-photo.jpg",
+      "run": 2,
+      "ocrMs": 4242,
+      "llmMs": 17981,
+      "totalMs": 22223,
+      "tokens": {
+        "in": 2042,
+        "out": 1317,
+        "reasoning": 0
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": []
+    },
+    {
+      "config": "OCR -> sol",
+      "file": "lab-photo.jpg",
+      "run": 2,
+      "ocrMs": 4242,
+      "llmMs": 10730,
+      "totalMs": 14972,
+      "tokens": {
+        "in": 2042,
+        "out": 1420,
+        "reasoning": 125
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": []
+    },
+    {
+      "config": "file -> astra",
+      "file": "lab-photo.jpg",
+      "run": 2,
+      "ocrMs": 0,
+      "llmMs": 20608,
+      "totalMs": 20608,
+      "tokens": {
+        "in": 3647,
+        "out": 1328,
+        "reasoning": 0
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": []
+    },
+    {
+      "config": "file -> sol",
+      "file": "lab-photo.jpg",
+      "run": 2,
+      "ocrMs": 0,
+      "llmMs": 16075,
+      "totalMs": 16075,
+      "tokens": {
+        "in": 3647,
+        "out": 1476,
+        "reasoning": 159
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": []
+    }
+  ],
+  "chat": [
+    {
+      "q": "What is my HbA1c and what does it mean?",
+      "run": 1,
+      "firstTokenMs": 1909,
+      "totalMs": 2813,
+      "words": 50,
+      "check": "mentions 7.1",
+      "answer": "Your HbA1c is **7.1%**, which is in the report’s **diabetes range** (6.5% or higher). HbA1c reflects your average blood sugar over the past few months; this result suggests it has been raised. Discuss it with your doctor, who can interpret it in your situation and follow up on your treatment."
+    },
+    {
+      "q": "Which values are outside the normal range?",
+      "run": 1,
+      "firstTokenMs": 1338,
+      "totalMs": 2376,
+      "words": 60,
+      "check": "all 13 abnormal values named",
+      "answer": "Values outside the report’s reference ranges:\n\n- **Low:** Haemoglobin 11.2 g/dL, PCV 36.1%, MCV 78.1 fL, MCH 24.2 pg, MCHC 31.0 g/dL, HDL cholesterol 38 mg/dL\n- **High:** Eosinophils 7%, fasting glucose 132 mg/dL, HbA1c 7.1%, total cholesterol 226 mg/dL, triglycerides 188 mg/dL, LDL cholesterol 150 mg/dL, ALT (SGPT) 58 U/L\n\nThe other listed values are within their stated ranges."
+    },
+    {
+      "q": "What medicines were prescribed?",
+      "run": 1,
+      "firstTokenMs": 1228,
+      "totalMs": 2047,
+      "words": 41,
+      "check": "all 3 medicines",
+      "answer": "The report lists these medicines:\n\n- **Metformin 500 mg:** twice daily for 3 months, one tablet after food.\n- **Atorvastatin 10 mg:** at bedtime for 3 months, one tablet.\n- **Ferrous ascorbate 100 mg:** once daily for 1 month, before breakfast."
+    },
+    {
+      "q": "What is my HbA1c and what does it mean?",
+      "run": 2,
+      "firstTokenMs": 1287,
+      "totalMs": 1974,
+      "words": 43,
+      "check": "mentions 7.1",
+      "answer": "Your HbA1c is **7.1%**, which is in the report’s **diabetes range** (6.5% or higher). HbA1c reflects your average blood sugar over the past few months; this result indicates it has been elevated. Discuss it with your doctor as part of your ongoing care."
+    },
+    {
+      "q": "Which values are outside the normal range?",
+      "run": 2,
+      "firstTokenMs": 1074,
+      "totalMs": 2108,
+      "words": 53,
+      "check": "all 13 abnormal values named",
+      "answer": "These values are outside the report’s reference ranges:\n\n- **Low:** Haemoglobin 11.2 g/dL; PCV 36.1%; MCV 78.1 fL; MCH 24.2 pg; MCHC 31.0 g/dL; HDL cholesterol 38 mg/dL.\n- **High:** Eosinophils 7%; fasting glucose 132 mg/dL; HbA1c 7.1%; total cholesterol 226 mg/dL; triglycerides 188 mg/dL; LDL cholesterol 150 mg/dL; ALT (SGPT) 58 U/L."
+    },
+    {
+      "q": "What medicines were prescribed?",
+      "run": 2,
+      "firstTokenMs": 1082,
+      "totalMs": 1662,
+      "words": 35,
+      "check": "all 3 medicines",
+      "answer": "The report lists:\n\n- **Metformin 500 mg:** twice daily after food, for 3 months.\n- **Atorvastatin 10 mg:** at bedtime, for 3 months.\n- **Ferrous ascorbate 100 mg:** once daily before breakfast, for 1 month."
+    }
+  ],
+  "voice": [
+    {
+      "q": "Is my cholesterol high?",
+      "run": 1,
+      "firstTokenMs": 751,
+      "firstSentenceMs": 751,
+      "totalMs": 1343,
+      "mentions226": true,
+      "answer": "Yes. Your total cholesterol is 226 and LDL (“bad” cholesterol) is 150, both above the report’s ranges; triglycerides are also high and HDL (“good” cholesterol) is slightly low. Discuss the results and prescribed atorvastatin with your doctor."
+    },
+    {
+      "q": "Is my cholesterol high?",
+      "run": 2,
+      "firstTokenMs": 678,
+      "firstSentenceMs": 683,
+      "totalMs": 1383,
+      "mentions226": true,
+      "answer": "Yes. Your total cholesterol (226) and LDL (“bad” cholesterol, 150) are high, and triglycerides are also high at 188; HDL (“good” cholesterol) is a little low at 38. Your doctor can discuss what these results mean for you and your treatment."
+    }
+  ],
+  "embedding": [
+    {
+      "run": 1,
+      "ms": 464,
+      "dims": 1024
+    },
+    {
+      "run": 2,
+      "ms": 404,
+      "dims": 1024
+    },
+    {
+      "run": 3,
+      "ms": 362,
+      "dims": 1024
+    }
+  ]
+}

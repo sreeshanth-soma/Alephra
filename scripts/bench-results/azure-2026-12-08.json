@@ -1,0 +1,219 @@
+{
+  "at": "2026-12-08T08:58:43.266Z",
+  "runs": 2,
+  "settings": {
+    "report": "gpt-5.6-sol / effort low",
+    "chat": "gpt-6-luna / effort none",
+    "voice": "gpt-6-luna / effort none",
+    "embedding": "text-embedding-3-large"
+  },
+  "warmup": {
+    "report": 2184,
+    "chat": 2118
+  },
+  "extraction": [
+    {
+      "file": "lab-report.pdf",
+      "run": 1,
+      "firstRowMs": 4462,
+      "tableDoneMs": 8859,
+      "totalMs": 10094,
+      "tokens": {
+        "in": 4044,
+        "out": 1266,
+        "reasoning": 101
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": [],
+      "summaryMentionsMCHC": false,
+      "summary": "Haemoglobin and several red-cell measurements are low, which relates to the report’s microcytic, hypochromic blood picture. Fasting glucose and HbA1c are high, while total cholesterol, triglycerides and LDL are high and HDL is low. Eosinophils and the liver enzyme ALT are mildly elevated. The remaining white-cell, platelet, bilirubin, AST, alkaline phosphatase and thyroid results are within their printed reference intervals."
+    },
+    {
+      "file": "lab-photo.jpg",
+      "run": 1,
+      "firstRowMs": 6107,
+      "tableDoneMs": 10590,
+      "totalMs": 11991,
+      "tokens": {
+        "in": 3650,
+        "out": 1403,
+        "reasoning": 231
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": [],
+      "summaryMentionsMCHC": false,
+      "summary": "Haemoglobin and several red-cell measurements are low, which relates to reduced oxygen-carrying capacity and small, pale red blood cells. Fasting glucose and HbA1c are high, showing elevated short- and longer-term blood sugar levels. Total cholesterol, triglycerides and LDL are high while HDL is low, and the ALT liver enzyme is elevated. Eosinophils are mildly high; the remaining white-cell, platelet, thyroid and most liver results are within their printed ranges."
+    },
+    {
+      "file": "invoice.pdf",
+      "run": 1,
+      "tableDoneMs": 1742,
+      "totalMs": 1945,
+      "tokens": {
+        "in": 1480,
+        "out": 50,
+        "reasoning": 0
+      },
+      "isMedicalReport": false,
+      "rejected": true,
+      "rejectReason": "This is a tax invoice for electronics, not a medical report."
+    },
+    {
+      "file": "lab-report.pdf",
+      "run": 2,
+      "firstRowMs": 4194,
+      "tableDoneMs": 8644,
+      "totalMs": 9958,
+      "tokens": {
+        "in": 4044,
+        "out": 1304,
+        "reasoning": 134
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": [],
+      "summaryMentionsMCHC": false,
+      "summary": "Haemoglobin and several red blood cell measurements are low, indicating small, less deeply coloured red cells and relating to the blood's oxygen-carrying capacity. Fasting glucose and HbA1c are high, while total cholesterol, triglycerides and LDL are high and protective HDL is low. Eosinophils are mildly raised, and the liver enzyme ALT is also elevated. White blood cells, platelets, thyroid level and the other listed liver measurements are within their printed reference intervals."
+    },
+    {
+      "file": "lab-photo.jpg",
+      "run": 2,
+      "firstRowMs": 5362,
+      "tableDoneMs": 9943,
+      "totalMs": 11525,
+      "tokens": {
+        "in": 3650,
+        "out": 1376,
+        "reasoning": 198
+      },
+      "isMedicalReport": true,
+      "values": "23/23",
+      "units": "23/23",
+      "flags": "23/23",
+      "extras": [],
+      "medicines": "3/3",
+      "dateOk": true,
+      "mchcFlag": "low",
+      "leaksName": false,
+      "misses": [],
+      "summaryMentionsMCHC": true,
+      "summary": "Fasting glucose and HbA1c are high, indicating elevated current and longer-term blood sugar levels. Total cholesterol, triglycerides, and LDL cholesterol are high, while protective HDL cholesterol is low. Haemoglobin, PCV, MCV, MCH, and MCHC are low, reflecting small, less haemoglobin-rich red blood cells; eosinophils are mildly high. ALT is elevated, while the other listed liver tests, thyroid level, white cell count, and platelet count are within their printed ranges."
+    }
+  ],
+  "chat": [
+    {
+      "q": "What is my HbA1c and what does it mean?",
+      "run": 1,
+      "firstTokenMs": 1750,
+      "totalMs": 2396,
+      "words": 42,
+      "check": "mentions 7.1",
+      "answer": "Your HbA1c is **7.1%**. HbA1c reflects your average blood sugar over roughly the past 2–3 months. The report’s range classifies **6.5% or higher as diabetic**, so 7.1% is in that range. Please discuss the result and your treatment plan with your doctor."
+    },
+    {
+      "q": "Which values are outside the normal range?",
+      "run": 1,
+      "firstTokenMs": 841,
+      "totalMs": 1843,
+      "words": 52,
+      "check": "all 13 abnormal values named",
+      "answer": "Values outside the report’s reference ranges are:\n\n- **Low:** Haemoglobin 11.2 g/dL, PCV 36.1%, MCV 78.1 fL, MCH 24.2 pg, MCHC 31.0 g/dL, HDL cholesterol 38 mg/dL.\n- **High:** Eosinophils 7%, fasting glucose 132 mg/dL, HbA1c 7.1%, total cholesterol 226 mg/dL, triglycerides 188 mg/dL, LDL cholesterol 150 mg/dL, ALT (SGPT) 58 U/L."
+    },
+    {
+      "q": "What medicines were prescribed?",
+      "run": 1,
+      "firstTokenMs": 754,
+      "totalMs": 1368,
+      "words": 39,
+      "check": "all 3 medicines",
+      "answer": "The report lists:\n\n- **Metformin 500 mg:** 1 tablet twice daily after food for 3 months.\n- **Atorvastatin 10 mg:** 1 tablet at bedtime for 3 months.\n- **Ferrous ascorbate 100 mg:** once daily before breakfast for 1 month."
+    },
+    {
+      "q": "What is my HbA1c and what does it mean?",
+      "run": 2,
+      "firstTokenMs": 674,
+      "totalMs": 1306,
+      "words": 44,
+      "check": "mentions 7.1",
+      "answer": "Your HbA1c is **7.1%**. HbA1c reflects your average blood sugar over roughly the past 2–3 months. In this report, **6.5% or higher is in the diabetic range**, so 7.1% is above that threshold. Please discuss the result and your treatment plan with your doctor."
+    },
+    {
+      "q": "Which values are outside the normal range?",
+      "run": 2,
+      "firstTokenMs": 793,
+      "totalMs": 1726,
+      "words": 51,
+      "check": "all 13 abnormal values named",
+      "answer": "Values outside the report’s reference ranges:\n\n- **Low:** Haemoglobin 11.2 g/dL, PCV 36.1%, MCV 78.1 fL, MCH 24.2 pg, MCHC 31.0 g/dL, HDL cholesterol 38 mg/dL.\n- **High:** Eosinophils 7%, fasting glucose 132 mg/dL, HbA1c 7.1%, total cholesterol 226 mg/dL, triglycerides 188 mg/dL, LDL cholesterol 150 mg/dL, ALT (SGPT) 58 U/L."
+    },
+    {
+      "q": "What medicines were prescribed?",
+      "run": 2,
+      "firstTokenMs": 1181,
+      "totalMs": 2207,
+      "words": 39,
+      "check": "all 3 medicines",
+      "answer": "The report lists:\n- **Metformin 500 mg:** 1 tablet twice daily after food for 3 months.\n- **Atorvastatin 10 mg:** 1 tablet at bedtime for 3 months.\n- **Ferrous ascorbate 100 mg:** once daily before breakfast for 1 month."
+    }
+  ],
+  "voice": [
+    {
+      "q": "Is my cholesterol high?",
+      "run": 1,
+      "firstTokenMs": 991,
+      "firstSentenceMs": 1004,
+      "totalMs": 1725,
+      "mentions226": true,
+      "answer": "Yes. Your total cholesterol is 226 and LDL (“bad” cholesterol) is 150, both above the report’s ranges; triglycerides are also high and HDL (“good” cholesterol) is slightly low. The report lists atorvastatin, so discuss your results and treatment with your doctor."
+    },
+    {
+      "q": "Is my cholesterol high?",
+      "run": 2,
+      "firstTokenMs": 1263,
+      "firstSentenceMs": 1275,
+      "totalMs": 1960,
+      "mentions226": true,
+      "answer": "Yes. Your total cholesterol is 226 and LDL is 150, both above the report’s ranges; triglycerides are also high, and HDL is slightly low. The report includes a cholesterol medicine, so discuss your results and treatment with your doctor."
+    }
+  ],
+  "embedding": [
+    {
+      "run": 1,
+      "ms": 407,
+      "dims": 1024
+    },
+    {
+      "run": 2,
+      "ms": 412,
+      "dims": 1024
+    },
+    {
+      "run": 3,
+      "ms": 467,
+      "dims": 1024
+    }
+  ]
+}

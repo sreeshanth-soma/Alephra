@@ -1,0 +1,97 @@
+<!doctype html>
+<!-- Synthetic lab report for benchmarking extraction. Not a real patient. Values must match lab-report.expected.json. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 14mm; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: #111; }
+  .hdr { display: flex; justify-content: space-between; border-bottom: 2px solid #1d4e89; padding-bottom: 6px; }
+  .lab { font-size: 18px; font-weight: bold; color: #1d4e89; }
+  .meta { width: 100%; margin: 8px 0 12px; border-collapse: collapse; }
+  .meta td { padding: 2px 4px; }
+  h2 { font-size: 13px; background: #e8eef6; padding: 4px 6px; margin: 14px 0 4px; }
+  table.r { width: 100%; border-collapse: collapse; }
+  table.r th, table.r td { border: 1px solid #999; padding: 3px 5px; text-align: left; }
+  table.r th { background: #f2f2f2; }
+  .H, .L { font-weight: bold; }
+  .page { page-break-after: always; }
+  .foot { margin-top: 18px; font-size: 10px; color: #444; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hdr">
+    <div><div class="lab">Sunrise Diagnostics</div>NABL accredited laboratory · Plot 14, Madhapur, Hyderabad</div>
+    <div style="text-align:right">Report ID: SD-2026-118734<br>Page 1 of 2</div>
+  </div>
+  <table class="meta">
+    <tr><td><b>Patient:</b> Test Patient A</td><td><b>Age/Sex:</b> 46 Y / M</td><td><b>Sample collected:</b> 02-Nov-2026 08:10</td></tr>
+    <tr><td><b>Referred by:</b> Dr. R. Menon</td><td><b>Sample:</b> Whole blood (EDTA), Serum</td><td><b>Reported:</b> 02-Nov-2026 17:45</td></tr>
+  </table>
+
+  <h2>COMPLETE BLOOD COUNT (CBC)</h2>
+  <table class="r">
+    <tr><th>Test</th><th>Result</th><th>Unit</th><th>Biological Reference Interval</th></tr>
+    <tr><td>Haemoglobin</td><td class="L">11.2 L</td><td>g/dL</td><td>13.0 - 17.0</td></tr>
+    <tr><td>Total RBC Count</td><td>4.62</td><td>million/µL</td><td>4.5 - 5.5</td></tr>
+    <tr><td>Packed Cell Volume (PCV)</td><td class="L">36.1 L</td><td>%</td><td>40 - 50</td></tr>
+    <tr><td>MCV</td><td class="L">78.1 L</td><td>fL</td><td>83 - 101</td></tr>
+    <tr><td>MCH</td><td class="L">24.2 L</td><td>pg</td><td>27 - 32</td></tr>
+    <tr><td>MCHC</td><td>31.0</td><td>g/dL</td><td>31.5 - 34.5</td></tr>
+    <tr><td>Total WBC Count</td><td>7,850</td><td>cells/µL</td><td>4,000 - 10,000</td></tr>
+    <tr><td>Neutrophils</td><td>62</td><td>%</td><td>40 - 80</td></tr>
+    <tr><td>Lymphocytes</td><td>29</td><td>%</td><td>20 - 40</td></tr>
+    <tr><td>Eosinophils</td><td class="H">7 H</td><td>%</td><td>1 - 6</td></tr>
+    <tr><td>Platelet Count</td><td>2.45</td><td>lakh/µL</td><td>1.5 - 4.1</td></tr>
+  </table>
+
+  <h2>DIABETES PANEL</h2>
+  <table class="r">
+    <tr><th>Test</th><th>Result</th><th>Unit</th><th>Biological Reference Interval</th></tr>
+    <tr><td>Fasting Blood Glucose</td><td class="H">132 H</td><td>mg/dL</td><td>70 - 100</td></tr>
+    <tr><td>HbA1c</td><td class="H">7.1 H</td><td>%</td><td>Non-diabetic &lt; 5.7; Pre-diabetic 5.7 - 6.4; Diabetic &ge; 6.5</td></tr>
+  </table>
+  <div class="foot">Interpretation: Microcytic hypochromic picture; correlate with iron studies. Mild eosinophilia.</div>
+</div>
+
+<div>
+  <div class="hdr">
+    <div><div class="lab">Sunrise Diagnostics</div>NABL accredited laboratory · Plot 14, Madhapur, Hyderabad</div>
+    <div style="text-align:right">Report ID: SD-2026-118734<br>Page 2 of 2</div>
+  </div>
+
+  <h2>LIPID PROFILE</h2>
+  <table class="r">
+    <tr><th>Test</th><th>Result</th><th>Unit</th><th>Biological Reference Interval</th></tr>
+    <tr><td>Total Cholesterol</td><td class="H">226 H</td><td>mg/dL</td><td>&lt; 200</td></tr>
+    <tr><td>Triglycerides</td><td class="H">188 H</td><td>mg/dL</td><td>&lt; 150</td></tr>
+    <tr><td>HDL Cholesterol</td><td class="L">38 L</td><td>mg/dL</td><td>&gt; 40</td></tr>
+    <tr><td>LDL Cholesterol (calculated)</td><td class="H">150 H</td><td>mg/dL</td><td>&lt; 100</td></tr>
+    <tr><td>VLDL Cholesterol</td><td>37.6</td><td>mg/dL</td><td>&lt; 40</td></tr>
+  </table>
+
+  <h2>LIVER FUNCTION TEST</h2>
+  <table class="r">
+    <tr><th>Test</th><th>Result</th><th>Unit</th><th>Biological Reference Interval</th></tr>
+    <tr><td>Total Bilirubin</td><td>0.8</td><td>mg/dL</td><td>0.3 - 1.2</td></tr>
+    <tr><td>SGOT (AST)</td><td>31</td><td>U/L</td><td>&lt; 40</td></tr>
+    <tr><td>SGPT (ALT)</td><td class="H">58 H</td><td>U/L</td><td>&lt; 41</td></tr>
+    <tr><td>Alkaline Phosphatase</td><td>96</td><td>U/L</td><td>40 - 129</td></tr>
+  </table>
+
+  <h2>THYROID</h2>
+  <table class="r">
+    <tr><th>Test</th><th>Result</th><th>Unit</th><th>Biological Reference Interval</th></tr>
+    <tr><td>TSH</td><td>3.42</td><td>µIU/mL</td><td>0.27 - 4.20</td></tr>
+  </table>
+
+  <h2>CLINICIAN NOTE / ADVICE</h2>
+  <p>Tab. Metformin 500 mg — 1 tablet twice daily after food — 3 months.<br>
+     Tab. Atorvastatin 10 mg — 1 tablet at bedtime — 3 months.<br>
+     Cap. Ferrous ascorbate 100 mg — once daily before breakfast — 1 month.<br>
+     Repeat HbA1c and lipid profile after 3 months.</p>
+  <div class="foot">*** End of report *** · Electronically verified by Dr. S. Rao, MD (Pathology)</div>
+</div>
+</body>
+</html>
