@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { toClientReport } from "@/lib/report-format";
 
 // GET /api/reports - Fetch user's medical reports
 export async function GET(req: NextRequest) {
@@ -136,23 +137,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // Return in frontend format
-    const formattedReport = {
-      id: report.id,
-      fileName: report.fileName,
-      fileUrl: report.fileUrl,
-      fileType: report.fileType,
-      fileSize: report.fileSize,
-      reportText: report.reportText,
-      summary: report.summary,
-      extractedData: report.extractedData ? JSON.parse(report.extractedData) : null,
-      uploadDate: report.uploadDate.toISOString(),
-      reportDate: report.reportDate?.toISOString(),
-      category: report.category,
-      status: report.status,
-    };
-
-    return NextResponse.json({ report: formattedReport });
+    return NextResponse.json({ report: toClientReport(report) });
   } catch (error) {
     console.error("Error creating report:", error);
     return NextResponse.json(

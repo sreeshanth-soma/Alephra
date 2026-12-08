@@ -11,6 +11,8 @@ import { prescriptionStorage } from '@/lib/prescription-storage'
 import { FileUpload } from '@/components/ui/file-upload'
 import { useSession } from 'next-auth/react'
 import { SignInPromptModal } from '@/components/ui/signin-prompt-modal'
+import type { AnalyzeEvent } from '@/app/api/reports/analyze/route'
+import type { ReportExtraction } from '@/lib/ai/report-schema'
 
 type Props = {
     onReportConfirmation: (data: string) => void
@@ -20,10 +22,10 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
     const { toast } = useToast()
     const { data: session } = useSession()
 
-    const [base64Data, setBase64Data] = useState('')
+    const [selectedFile, setSelectedFile] = useState<File | null>(null)
     const [isLoading, setIsLoading] = useState(false);
     const [reportData, setReportData] = useState("");
-    const [uploadedFileName, setUploadedFileName] = useState("");
+    const [rows, setRows] = useState<ReportExtraction["tests"]>([]);
     const [showSignInPrompt, setShowSignInPrompt] = useState(false);
     const [showSummaryModal, setShowSummaryModal] = useState(false);
     const [tempReportData, setTempReportData] = useState("");
@@ -37,7 +39,6 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
 
         const file = files[0];
         if (file) {
-            setUploadedFileName(file.name);
             let isValidImage = false;
             let isValidDoc = false;
             const validImages = ['image/jpeg', 'image/png', 'image/webp'];
@@ -57,23 +58,11 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
             }
 
             if (isValidImage) {
-                compressImage(file, (compressedFile) => {
-                    const reader = new FileReader();
-                    reader.onloadend = () => {
-                        const base64String = reader.result as string;
-                        setBase64Data(base64String);
-                    };
-                    reader.readAsDataURL(compressedFile);
-                });
+                compressImage(file, setSelectedFile);
             }
 
             if (isValidDoc) {
-                const reader = new FileReader();
-                reader.onloadend = () => {
-                    const base64String = reader.result as string;
-                    setBase64Data(base64String);
-                };
-                reader.readAsDataURL(file);
+                setSelectedFile(file);
             }
         }
     }
@@ -143,116 +132,67 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
         reader.readAsArrayBuffer(file);
     }
 
+    // One request: the server reads the report, saves it, and streams test rows as they're read
+    // (see app/api/reports/analyze/route.ts). Indexing for search is added back in the retrieval step.
+    async function handleEvent(event: AnalyzeEvent): Promise<void> {
+        if (event.type === 'tests') {
+            setRows((prev) => [...prev, ...event.rows]);
+        } else if (event.type === 'done') {
+            setReportData(event.report.reportText);
+            await prescriptionStorage.addSavedReport(event.report);
+        } else if (event.type === 'rejected') {
+            toast({ variant: 'destructive', title: 'Not a medical report', description: event.reason, duration: 6000 });
+        } else {
+            toast({ variant: 'destructive', description: event.message });
+        }
+    }
+
     async function extractDetails(): Promise<void> {
-        if (!base64Data) {
+        if (!selectedFile) {
             toast({
                 variant: 'destructive',
                 description: "Upload a valid report!",
             });
             return;
         }
-        
+
         setIsLoading(true);
+        setRows([]);
+        setReportData("");
         // Notify parent about loading state (for preventClose on modal)
         onLoadingChange?.(true);
 
         try {
-            const response = await fetch("/api/extractreportgemini", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    base64: base64Data,
-                }),
-            });
+            const body = new FormData();
+            body.append('file', selectedFile);
+            const response = await fetch('/api/reports/analyze', { method: 'POST', body });
 
-            if (response.ok) {
-                const responseData = await response.json();
-                
-                const reportText = responseData.text;
-                const reportId = responseData.reportId;
-                const vectorStored = responseData.vectorStored;
-                
-                setReportData(reportText);
-                
-                // --- NEW: Generate a concise summary ---
-                const summaryResponse = await fetch("/api/summarize-report", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ reportText: reportText }),
-                });
-
-                let summaryText = reportText.substring(0, 250) + "..."; // Fallback summary
-                if (summaryResponse.ok) {
-                    const summaryData = await summaryResponse.json();
-                    summaryText = summaryData.summary;
-                } else {
-                    console.warn("Failed to generate concise summary, using fallback.");
+            if (!response.ok || !response.body) {
+                if (response.status === 401) {
+                    setShowSignInPrompt(true);
+                    return;
                 }
-                // --- END NEW ---
-
-                // --- AUTO-EXTRACT MEDICINES ---
-                let extractedMedicines = { medicines: [] };
-                try {
-                    console.log("🔍 Auto-extracting medicines from report...");
-                    const medicinesResponse = await fetch('/api/extract-medicines', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ reportText: reportText })
-                    });
-
-                    if (medicinesResponse.ok) {
-                        const medicinesData = await medicinesResponse.json();
-                        extractedMedicines = { medicines: medicinesData.medicines || [] };
-                        console.log(`✅ Extracted ${extractedMedicines.medicines.length} medicines during analysis`);
-                    } else {
-                        console.warn("Failed to extract medicines, continuing without them");
-                    }
-                } catch (error) {
-                    console.error("Medicine extraction error:", error);
-                    // Continue without medicines - non-critical
-                }
-                // --- END AUTO-EXTRACT ---
-
-                // Save prescription with distinct summary and extracted medicines
-                if (uploadedFileName) {
-                    const savedRecord = await prescriptionStorage.savePrescription(
-                        reportText, 
-                        summaryText, 
-                        uploadedFileName,
-                        base64Data, // fileUrl
-                        uploadedFileName.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg', // fileType
-                        base64Data.length, // approximate fileSize
-                        extractedMedicines // extractedData with medicines
-                    );
-
-                    if (savedRecord && savedRecord.id) {
-                         // Trigger background indexing (don't await response to keep UI likely)
-                         // This aligns vectors with the actual DB ID
-                         console.log("Triggering background indexing for:", savedRecord.id);
-                         fetch('/api/index-report', {
-                             method: 'POST',
-                             headers: { 'Content-Type': 'application/json' },
-                             body: JSON.stringify({
-                                 reportId: savedRecord.id,
-                                 reportText: reportText
-                             })
-                         }).catch(e => console.error("Background indexing trigger failed:", e));
-                    }
-                }
-            } else {
-                const errorData = await response.json().catch(() => ({ error: "Unknown error occurred" }));
-                
-                // Handle validation errors with more detail
-                const errorMessage = errorData.message || errorData.error || "Failed to extract report details";
-                
+                const errorData = await response.json().catch(() => null);
                 toast({
                     variant: 'destructive',
-                    title: errorData.error || "Error",
-                    description: errorMessage,
-                    duration: 6000, // Show longer for validation errors
+                    description: errorData?.error?.message ?? "Couldn't analyze this report. Please try again.",
+                    duration: 6000,
                 });
+                return;
+            }
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffered = '';
+            while (true) {
+                const { value, done } = await reader.read();
+                if (done) break;
+                buffered += decoder.decode(value, { stream: true });
+                const lines = buffered.split('\n');
+                buffered = lines.pop() ?? '';
+                for (const line of lines) {
+                    if (line.trim()) await handleEvent(JSON.parse(line) as AnalyzeEvent);
+                }
             }
         } catch (error) {
             console.error("Error extracting details:", error);
@@ -291,7 +231,7 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
                                 }
                                 extractDetails();
                             }}
-                            disabled={!base64Data || isLoading}
+                            disabled={!selectedFile || isLoading}
                             className="w-full rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 disabled:text-gray-500 dark:disabled:bg-gray-800 dark:disabled:text-gray-600 transition-all font-medium text-sm text-white shadow-sm hover:shadow py-2 md:py-3"
                         >
                             {isLoading ? (
@@ -311,6 +251,7 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
                             <Label className="text-sm font-medium text-gray-900 dark:text-white">Report summary <span className="text-gray-500 dark:text-gray-400">(click to edit)</span></Label>
                             <div
                                 onClick={() => {
+                                    if (isLoading) return;
                                     setTempReportData(reportData);
                                     setShowSummaryModal(true);
                                 }}
@@ -318,6 +259,32 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
                                 >
                                 {reportData ? (
                                     <p className="text-gray-900 dark:text-white whitespace-pre-wrap leading-relaxed">{reportData}</p>
+                                ) : isLoading ? (
+                                    <div className="space-y-2">
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                                            {rows.length ? `Reading report: ${rows.length} results so far` : 'Reading report...'}
+                                        </p>
+                                        {rows.length > 0 && (
+                                            <table className="w-full text-xs">
+                                                <tbody>
+                                                    {rows.map((row, i) => {
+                                                        const outOfRange = row.flag === 'low' || row.flag === 'high' || row.flag === 'abnormal';
+                                                        return (
+                                                            <tr key={i} className="border-t border-gray-200 dark:border-gray-800">
+                                                                <td className="py-1 pr-2 text-gray-900 dark:text-white">{row.name}</td>
+                                                                <td className="py-1 pr-2 text-right tabular-nums text-gray-900 dark:text-white">
+                                                                    {row.value} <span className="text-gray-500 dark:text-gray-400">{row.unit}</span>
+                                                                </td>
+                                                                <td className={`py-1 text-right capitalize ${outOfRange ? 'font-medium text-red-600 dark:text-red-400' : 'text-gray-400 dark:text-gray-500'}`}>
+                                                                    {row.flag === 'unknown' ? '' : row.flag}
+                                                                </td>
+                                                            </tr>
+                                                        );
+                                                    })}
+                                                </tbody>
+                                            </table>
+                                        )}
+                                    </div>
                                 ) : (
                                     <p className="text-gray-500 dark:text-gray-400">Summary will appear here (click to edit)</p>
                                 )}

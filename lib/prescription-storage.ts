@@ -172,6 +172,28 @@ export class PrescriptionStorage {
     }
   }
 
+  // Add a report the server already saved (POST /api/reports/analyze) to the local cache.
+  async addSavedReport(report: {
+    id: string; fileName: string; fileUrl: string | null; fileType: string | null; fileSize: number | null;
+    reportText: string; summary: string | null; extractedData: any; uploadDate: string; reportDate?: string;
+    category: string | null; status: string;
+  }): Promise<void> {
+    await this.saveToLocalCache({
+      id: report.id,
+      reportData: report.reportText,
+      summary: report.summary ?? '',
+      uploadedAt: new Date(report.uploadDate),
+      fileName: report.fileName,
+      fileUrl: report.fileUrl ?? undefined,
+      fileType: report.fileType ?? undefined,
+      fileSize: report.fileSize ?? undefined,
+      extractedData: report.extractedData ?? undefined,
+      category: report.category ?? 'General',
+      status: report.status,
+      reportDate: report.reportDate ? new Date(report.reportDate) : undefined,
+    });
+  }
+
   // Get all prescriptions from IDB (now just returns cache)
   getAllPrescriptionsLocal(): PrescriptionRecord[] {
     return this.cache || [];

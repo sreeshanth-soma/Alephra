@@ -153,8 +153,10 @@ const AnalysisPage = () => {
     setShareStatsLoaded(false);
   };
 
+  // Uploads show their own progress (test rows as they're read), so they don't use the full-screen loader.
+  const [uploading, setUploading] = useState(false);
   const handleLoadingChange = (isLoading: boolean) => {
-    setLoading(isLoading);
+    setUploading(isLoading);
   };
 
   const handlePrescriptionSelect = async (prescription: PrescriptionRecord) => {
@@ -492,7 +494,7 @@ const AnalysisPage = () => {
         onClose={() => setShowUploadModal(false)}
         title="Upload Medical Report"
         size="upload"
-        preventClose={loading}
+        preventClose={uploading}
       >
         <ReportComponent 
           onReportConfirmation={(data) => {
