@@ -96,3 +96,123 @@ That isn't enough to rule out mistakes on harder reference ranges. With luna, `n
 - One synthetic 2-page report (PDF and a tilted photo) and one invoice. Real reports (longer, other layouts, Indian
   languages) still need checking once uploads go through the new route.
 - Run from a laptop on home internet. Vercel's servers will add or remove a little network time.
+
+## Chat over a whole health record (step 3), 2026-12-08/09
+
+The question: with 30–40 reports per user, some of them long, how should chat find the part of the record a question
+is about? Sending everything is ~17k tokens at 40 reports and ~61k when the reports are long; the old vector search
+returned other users' reports. Four approaches were compared against a decision rule written down before any run.
+
+Scripts: `scripts/bench-chat/` (`run.ts` runs and scores, `selftest.ts` checks the test itself, `judge.ts` gives a
+second opinion on narrative answers). Raw output: `scripts/bench-results/chat-*.json`.
+
+### The test
+- **Two synthetic patients**, generated from a seed: patient 1 for tuning, patient 2 held back for the decision. Each
+  has 80 reports over 8 years from 3 made-up labs that name and unit tests differently (Hb / Haemoglobin; platelets in
+  lakh/cumm, x10^3/µL or /cumm), prescriptions with dose changes, scans and a discharge summary with printed findings,
+  and storylines (HbA1c and metformin, TSH and levothyroxine, dengue with low platelets, rising creatinine and losartan…).
+  Every report is in the form upload stores (`ReportExtraction`). Flags come from code, so expected answers are computed,
+  not typed. "40 reports" means the latest 40; "40 long" makes every lab visit a ~70-test checkup.
+- **42 questions per patient (48 turns)** in 11 kinds: a single value, the latest report, a trend, a count, "have I
+  ever…", a test never done, medicine and dose history, scan and discharge findings, comparisons, "this report", and
+  three 3-turn conversations ("and about a year before that?").
+- **Scored by code**: required values (any of the labs' units), dates, the count the answer states first, "no record"
+  for a test never done (stating a value counts as **fabrication**), and nothing from the other patient. Narrative
+  answers also get a second opinion from `gpt-5.6-sol` at high effort, reported separately.
+- Same model and settings for all: `gpt-6-luna`, effort `none`, the same answer instructions. Approaches alternate
+  question by question so Azure's drift hits each equally. A random tag per conversation stops prompt caching across
+  questions; follow-up turns share it, as in the app.
+
+### The approaches
+| | Approach | What the model gets |
+|---|---|---|
+| A | Everything | All reports in the compact upload form |
+| B | Vector search, done properly | The 8 chunks of this user's reports closest to the question (`text-embedding-3-large`) |
+| C | Structured lookup | One line per report; the full history of the tests the question matches (question embedding vs. test names); all medicines; the 2 most related reports, reports from months the question names, and the latest report, in full |
+| D | Tools | `list_reports`, `get_report`, `get_test_history`, `get_medicines`, `search_reports`, up to 5 steps |
+| Cp, Dp | C and D grouping tests by the name as printed | Kept to measure what a standard test name is worth |
+| C2 | C after the fixes below | Same as C, plus three changes |
+
+### Decision rule (fixed before running)
+On patient 2 at 40 reports, 3 runs: no fabrication, nothing from the other patient, accuracy ≥ 95% overall and ≥ 90% for
+every kind. Of those that pass, the fastest median time to first word wins if its 90th percentile is ≤ 3 s. If none
+passes: tune the closest approach with general fixes checked on patient 1, then run patient 2 once more.
+
+### Results
+Patient 2, 40 reports, 3 runs (144 answers each). First word = time until the first word appears.
+
+| Approach | Accuracy | Worst kind | Fabricated | First word p50 / p90 | Prompt tokens |
+|---|---|---|---|---|---|
+| A: everything | 88.2% | count 0% | 0 | 1.08 / 2.32 s | 17.6k |
+| B: vector search | 86.8% | count 56% | 0 | 1.48 / 2.61 s | 2.5k |
+| C: structured | 96.5% | count 78% | 0 | 1.50 / 2.11 s | 5.3k |
+| D: tools | 96.5% | count 67% | 0 | **3.40 / 4.99 s** | 3.0k (2.3 calls) |
+| Cp: C, printed names | 95.1% | count 67% | 0 | 1.48 / 2.37 s | 4.8k |
+| Dp: D, printed names | 89.6% | count 44% | 0 | 3.43 / 5.18 s | 3.1k |
+
+**Nothing passed.** C was closest (fast enough; failed counts, "this report" and one scan question). C2 fixes the three
+failure types, in general ways, none tied to a question's wording:
+1. Each test history starts with counts and first/latest computed by code ("13 results: 9 HIGH, 4 normal…"). Models
+   miscount long lists: A once wrote "six reports" above a list of nine dates.
+2. The report the user has open goes last in the prompt, labelled, and the latest report is no longer added in full
+   beside it (C had described the latest report when asked about the open one).
+3. Scans and discharge summaries are answered from the printed findings and impression, not only the plain summary.
+
+Patient 1, C vs C2: both 100%, same median time to first word (1.52 s; p90 2.0 vs 2.4 s). Then patient 2 once more, C and C2 in one batch:
+
+| Approach | Accuracy | Worst kind | Fabricated | First word p50 / p90 | Prompt tokens |
+|---|---|---|---|---|---|
+| C | 97.9% | count, scan, "this report" 89% | 0 | 1.46 / 2.48 s | 5.3k |
+| **C2** | **100%** | — | 0 | **1.50 / 2.33 s** | 5.4k |
+
+**C2 is the only approach that passes, so it is the one that ships** (`lib/ai/health-context.ts` in Phase 3).
+
+### How it grows (patient 2, 1 run each)
+| Reports | A: accuracy, first word p50 / p90, tokens | C2: accuracy, first word p50 / p90, tokens |
+|---|---|---|
+| 5 | 100%, 0.98 / 1.09 s, 2.1k | 100%, 1.38 / 1.68 s, 2.0k |
+| 15 | 96.3% (counts 50%), 1.01 / 1.60 s, 6.4k | 100%, 1.46 / 2.52 s, 3.5k |
+| 40 | 88.2% (from the table above) | 100%, 1.50 / 2.33 s, 5.4k |
+| 80 | not run | 100%, 1.56 / 2.56 s, 7.5k |
+| 40 long (~70 tests each) | 93.8% (counts 33%), 1.98 / 7.74 s, **61k** | 100%, 1.57 / 2.29 s, 11k |
+
+C2's prompt grows slowly (2k → 11k tokens) and its speed barely moves. With 40 long reports A sends 61k tokens per
+question. Run in the same batch as A, C2's p90 rose to 7.7 s as well: the slow questions were exactly the ones where two of
+A's 61k-token requests ran back to back, which fits throttling of the shared deployment. C2 alone: 2.29 s.
+
+### What it showed
+- **Sending everything loses data as records grow.** At 40 reports A dropped the oldest values from trends and
+  miscounted; counts fell to 0–50% from 15 reports up. With few reports (5) it is accurate and ~0.4 s faster than C2.
+- **Vector search misses history**: 8 chunks can't hold a test's whole history ("first lipid test" answered with the
+  second one).
+- **Standard test names matter**: grouping by printed name split the same test across labs. Dp told a patient whose
+  platelets fell to 62,000 during dengue that they had been normal on every test.
+- **Tools are accurate but slow**: 2.3 model calls per answer, first word 3.4 s.
+- **C2's extra time over A is the question's embedding call** (~0.5 s); model time is the same (~1.0–1.1 s).
+- No approach stated a value for a test the patient never had.
+
+### Checks on the test itself
+- `selftest.ts`: every expected value and keyword is present in the records, never-tested tests and the other
+  patient's words appear nowhere in them, and 26 scorer cases (right answers pass, wrong ones fail).
+- Every miss in the pilot and the first patient-2 run was read by hand, as were 20 passing C2 answers (three of their
+  claims checked against the data). The scorer fixes this found, applied to every approach by re-scoring the saved
+  answers (`run.ts --rescore`):
+  - accept synonyms the records use: "fatty changes" and "PLT" (7 false fails);
+  - read curly apostrophes ("couldn’t find" had been scored as a fabrication for D);
+  - score the count an answer states first ("HIGH 3 times … so 2 distinct results" no longer passes as 2; 4 answers).
+- Judge on narrative answers: it agreed with the automatic score except where it was more lenient (C's "grade I changes
+  in the kidney tissue", which leaves out the printed "medical renal disease"; kept as a miss) and once stricter (B gave
+  the scan the wrong date). C2: 9/9 judged correct.
+- D: its last step may not call tools (once it spent all 5 steps on look-ups and answered nothing).
+- Data version 2 (`DATA_VERSION`): a value equal to the limit of a "< limit" range is high. It changed one value
+  (patient 2, triglycerides 150 on 2026-05-19). Results files record the version they ran on and are re-scored with it.
+
+### Limits
+- C2's fixes were designed after seeing what failed in patient 2's first run (the failure types, not the questions),
+  so patient 2 is no longer fully unseen. They were checked on patient 1 first and the second patient-2 run was fresh
+  model output, but a third patient would be the clean check. Phase 4 runs the question set through the real
+  `/api/chat` and spot-checks real reports.
+- Synthetic data, one model setting, 1–3 runs per configuration, a laptop on home internet.
+- Standard test names are simulated with the generator's catalog keys. In the app the upload model must pick them from
+  a fixed list, and that mapping has to be measured (Phase 2).
+- Tokens used: about 14M prompt tokens for the whole comparison, mostly approach A.
