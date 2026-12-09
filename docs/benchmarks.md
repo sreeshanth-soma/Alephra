@@ -213,6 +213,88 @@ A's 61k-token requests ran back to back, which fits throttling of the shared dep
   model output, but a third patient would be the clean check. Phase 4 runs the question set through the real
   `/api/chat` and spot-checks real reports.
 - Synthetic data, one model setting, 1–3 runs per configuration, a laptop on home internet.
-- Standard test names are simulated with the generator's catalog keys. In the app the upload model must pick them from
-  a fixed list, and that mapping has to be measured (Phase 2).
+- Standard test names are simulated with the generator's catalog keys. In the app the upload model picks them from
+  a fixed list; that mapping was measured in phase 2 (276/276, below).
 - Tokens used: about 14M prompt tokens for the whole comparison, mostly approach A.
+
+## Upload with standard test names and printed findings (step 3, phase 2), 2026-12-09
+
+Chat groups a test's history by a standard name and answers scan and discharge questions from the printed findings
+(above), so upload now fills two more fields in the same call: `standardName` per test, picked from the fixed list in
+`lib/ai/standard-tests.ts` (142 names, "other" for the rest), and `notes` (findings, impression and advice as printed).
+
+### The test
+`scripts/bench-extraction.ts`: the app's `extractReport` ("after") against the same call without the two fields and
+their two instruction lines ("before"), alternating on every file, 3 runs each, gpt-5.6-sol at effort low. Three new
+synthetic fixtures join the lab report and its photo:
+- `lab-variants`: another lab's names (Hb, TLC, PLT, FBS, PPBS, S. Creatinine, TG, SGPT, AEC, 25-OH Vit. D,
+  Cyanocobalamin...), urine rows printed as "Albumin", "Sugar" and "RBCs", and two tests not on the list (must be
+  "other"); 43 rows.
+- `radiology`: an abdominal ultrasound (organ findings, impression, advice).
+- `discharge`: a dengue discharge summary (three platelet counts, three medicines, advice).
+
+Gate, fixed before running: values, units, flags, medicines and dates no worse than before; median total time within
++10% over all files.
+
+### Results (`extraction-2026-12-09-findings.json`, with the final instructions)
+| | before | after |
+|---|---|---|
+| Values, units and flags | 828/828 | 828/828 |
+| Medicines / dates / invoice rejected | 27/27, 15/15, yes | 27/27, 15/15, yes |
+| `standardName` correct | n/a | 276/276 |
+| Findings checks in `notes` | n/a | all pass |
+| Organ sizes turned into "tests" on the scan | 9 per run | 0 |
+| Median total time, all files | | x1.075 |
+
+Median seconds, both runs pooled (6 per setup per file):
+
+| File | Total, before -> after | First row | Output tokens |
+|---|---|---|---|
+| lab-report.pdf | 12.5 -> 13.5 (x1.08) | 5.7 -> 6.7 | 1300 -> 1592 |
+| lab-photo.jpg | 13.2 -> 14.1 (x1.07) | 7.2 -> 7.0 | 1348 -> 1613 |
+| lab-variants.pdf | 15.1 -> 17.2 (x1.14) | 6.2 -> 6.4 | 1888 -> 2240 |
+| radiology.pdf | 7.1 -> 4.5 (x0.63) | 4.8 -> none | 667 -> 334 |
+| discharge.pdf | 6.1 -> 9.2 (x1.52) | 4.3 -> 6.4 | 403 -> 791 |
+
+### What it showed
+- Mapping printed names to the list was right every time, including PLT, TLC, AEC, PPBS, Cyanocobalamin, urine
+  "Albumin" (urine protein, not serum albumin) and urine "RBCs" (not the blood RBC count).
+- The cost is output tokens: about 300 more on a 23-43 row lab report, nearly all `standardName`, so 1-2 s more in
+  total (lab files alone x1.10). The first rows arrive at about the same time. Over all files the gate passes because
+  scans no longer produce invented rows. The discharge summary takes 3 s longer because its course and advice are now
+  kept; before, they were lost.
+- The first run (`extraction-2026-12-09-first.json`) measured x1.106 and found that 2 of 3 scan extractions copied
+  only the impression and dropped organ findings such as "No calculi". The instruction now asks for every organ or
+  region line; the second run is the one above. Run-to-run noise in total time is about +-15%.
+
+### Where the data for chat matching lives
+Embedding at chat time, measured (12 alternating rounds, `text-embedding-3-large`, 1024 dimensions):
+
+| Embedded per question | p50 | p90 |
+|---|---|---|
+| the question alone | 0.58 s | 1.28 s |
+| + 40 report descriptors | 1.53 s | 1.97 s |
+| + 40 descriptors + 70 test labels | 1.89 s | 2.50 s |
+| + 80 report descriptors | 2.08 s | 2.61 s |
+
+About 1 s more per question would take C2's first word past the 3 s p90 limit, so:
+- each report's descriptor vector (type, lab, date, summary, notes) is computed once at upload and stored with the
+  report;
+- the vectors of the 142 standard names are a fixed list: computed once per server and kept in memory;
+- tests named "other" are matched by the words in the question, since they are rare and asked about by name;
+- everything else stays in `MedicalReport.extractedData`.
+
+Added 2026-12-09 as `MedicalReport.descriptorEmbedding` (nullable `BYTEA`, migration
+`20261209112619_add_report_descriptor_embedding`): 1024 float32, 4 KB per report. Storing float32 loses nothing:
+the API already returns float32, so all 727,040 values in the benchmark's embedding cache are exact float32, and
+re-ranking 600 cached vectors against each other after a float32 round trip changed no top-1 or top-2 match.
+Upload stores the vector after it sends "done", so the user doesn't wait for it; if embedding fails the report is
+still saved without one. The descriptor text is `lib/ai/report-descriptor.ts`, which the benchmark now imports, so
+what was measured is what ships.
+
+### Limits
+- Synthetic fixtures made for this test; real reports are checked in Phase 4.
+- 3 runs per setup per file and one model setting; the time ratio moved between x1.075 and x1.106 across two runs.
+- Reports saved before this change were not re-extracted: the 40 in the database belong mostly to test accounts, so
+  the backfill was dropped on 2026-12-09. 36 of them have no test table (34 text only, 2 medicines only), the other 4
+  have no `standardName` or `notes`, and none has a vector. Chat must not treat their missing values as "no record".

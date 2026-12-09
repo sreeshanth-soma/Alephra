@@ -8,6 +8,7 @@ import { cosineSimilarity, embed, embedMany, stepCountIs, tool, type ModelMessag
 import { z } from "zod";
 import { embeddingModel, embeddingProviderOptions } from "../../lib/ai/models";
 import { reportToContext } from "../../lib/ai/report-context";
+import { reportDescriptor } from "../../lib/ai/report-descriptor";
 import { PANELS, TESTS } from "./catalog";
 import type { BenchReport } from "./generate";
 import { longDate } from "./questions";
@@ -47,7 +48,7 @@ export type Prepared = {
 // ---------- shared text forms ----------
 /** A whole report, as chat would see it: the upload's compact form plus narrative findings. */
 export const reportText = (r: BenchReport) =>
-  `[${r.id}] ${reportToContext(r)}${r.notes ? `\nFindings as printed: ${r.notes}` : ""}`;
+  `[${r.id}] ${reportToContext(r)}`; // reportToContext ends with "Findings as printed: <notes>"
 
 /** One line per report: what the model needs to know a report exists and roughly what it holds. */
 export function indexLine(r: BenchReport) {
@@ -169,8 +170,6 @@ function testGroups(reports: BenchReport[], grouping: Grouping): TestGroup[] {
   return [...groups.values()];
 }
 
-const descriptor = (r: BenchReport) => `${r.reportType}, ${r.facility}, ${r.reportDate}. ${r.summary} ${r.notes.slice(0, 400)}`;
-
 export async function buildIndex(reports: BenchReport[]): Promise<Index> {
   const chunks = reports.flatMap(chunk);
   const groups = { standard: testGroups(reports, "standard"), printed: testGroups(reports, "printed") };
@@ -178,7 +177,7 @@ export async function buildIndex(reports: BenchReport[]): Promise<Index> {
     embedCorpus(chunks.map((c) => c.text)),
     embedCorpus(groups.standard.map((g) => g.label)),
     embedCorpus(groups.printed.map((g) => g.label)),
-    embedCorpus(reports.map(descriptor)),
+    embedCorpus(reports.map(reportDescriptor)),
   ]);
   return { chunks, chunkVectors, groups, groupVectors: { standard: standardVectors, printed: printedVectors }, descriptors };
 }

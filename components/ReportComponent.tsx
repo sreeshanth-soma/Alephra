@@ -139,6 +139,9 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
             setRows((prev) => [...prev, ...event.rows]);
         } else if (event.type === 'done') {
             setReportData(event.report.reportText);
+            // The report is saved; the server keeps the stream open briefly to store its search vector.
+            setIsLoading(false);
+            onLoadingChange?.(false);
             await prescriptionStorage.addSavedReport(event.report);
         } else if (event.type === 'rejected') {
             toast({ variant: 'destructive', title: 'Not a medical report', description: event.reason, duration: 6000 });

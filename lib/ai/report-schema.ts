@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { STANDARD_TEST_KEYS } from "./standard-tests";
 
 // One structured-output call fills this from OCR text (plus page images for photos).
 // Every field is required (empty string / empty array when absent) because strict
@@ -21,6 +22,9 @@ export const reportExtractionSchema = z.object({
       flag: z
         .enum(["low", "normal", "high", "abnormal", "unknown"])
         .describe("Compare the value with refRange even when the report prints no H/L marker."),
+      standardName: z
+        .enum(STANDARD_TEST_KEYS)
+        .describe('The standard test this row measures, whatever the lab calls it. "other" if none fits.'),
     }),
   ),
   medicines: z.array(
@@ -32,6 +36,11 @@ export const reportExtractionSchema = z.object({
       instructions: z.string().describe('e.g. "after food". Empty string if none.'),
     }),
   ),
+  notes: z
+    .string()
+    .describe(
+      "Findings, impression and advice as printed (scans, discharge summaries, doctor's comments). Empty for a results table with no comments.",
+    ),
   summary: z
     .string()
     .describe("3-4 plain sentences on the abnormal results and what they relate to. No patient name, no diagnosis."),

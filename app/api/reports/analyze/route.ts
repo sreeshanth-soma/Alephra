@@ -3,6 +3,7 @@ import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { extractReport } from "@/lib/ai/extract-report";
 import { reportToContext } from "@/lib/ai/report-context";
+import { embedDescriptor } from "@/lib/ai/report-descriptor";
 import type { ReportExtraction } from "@/lib/ai/report-schema";
 import { toClientReport, type ClientReport } from "@/lib/report-format";
 
@@ -70,6 +71,12 @@ export async function POST(req: Request) {
         }
         if (report.tests.length > sent) send({ type: "tests", rows: report.tests.slice(sent) });
 
+        // Embedded while the report is saved; stored after "done", so the user doesn't wait for it.
+        // Not tied to req.signal: the report is saved either way. If it fails, the report is kept without one.
+        const descriptorEmbedding = embedDescriptor(report).catch((err) => {
+          console.error("reports/analyze: descriptor embedding failed:", err);
+          return null;
+        });
         const owner = await prisma.user.upsert({
           where: { email: user.email! },
           update: {},
@@ -93,6 +100,13 @@ export async function POST(req: Request) {
           },
         });
         send({ type: "done", report: toClientReport(saved) });
+
+        const bytes = await descriptorEmbedding;
+        if (bytes) {
+          await prisma.medicalReport
+            .update({ where: { id: saved.id }, data: { descriptorEmbedding: bytes } })
+            .catch((err) => console.error("reports/analyze: storing descriptor embedding failed:", err));
+        }
       } catch (err) {
         if (!req.signal.aborted) {
           console.error("reports/analyze failed:", err);

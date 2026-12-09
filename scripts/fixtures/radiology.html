@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- Synthetic ultrasound report for benchmarking extraction. Not a real patient. Checks in radiology.expected.json.
+     Findings and the impression must land in `notes`; organ sizes are not lab tests. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 16mm; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #111; line-height: 1.45; }
+  .hdr { border-bottom: 2px solid #444; padding-bottom: 6px; margin-bottom: 10px; }
+  .name { font-size: 18px; font-weight: bold; }
+  .meta td { padding: 1px 10px 1px 0; }
+  h2 { font-size: 14px; text-align: center; margin: 14px 0 8px; text-decoration: underline; }
+  b.o { display: inline-block; min-width: 130px; }
+  .imp { margin-top: 12px; border-top: 1px solid #999; padding-top: 6px; }
+</style>
+</head>
+<body>
+  <div class="hdr"><div class="name">Lotus Imaging &amp; Diagnostics</div>Road No. 36, Jubilee Hills, Hyderabad · Ultrasound · CT · MRI</div>
+  <table class="meta">
+    <tr><td>Patient: Test Patient A</td><td>Age/Sex: 46 Y / M</td><td>Date: 10-Aug-2026</td></tr>
+    <tr><td>Referred by: Dr. R. Menon</td><td>Study: USG Whole Abdomen</td><td>ID: LID-26-4410</td></tr>
+  </table>
+
+  <h2>ULTRASOUND — WHOLE ABDOMEN</h2>
+  <p><b class="o">LIVER:</b> Mildly enlarged, measures 15.6 cm. Diffusely increased echogenicity, suggestive of grade I fatty liver. No focal lesion. Intrahepatic biliary radicles are not dilated.</p>
+  <p><b class="o">GALL BLADDER:</b> Well distended. No calculi. Wall thickness normal.</p>
+  <p><b class="o">CBD:</b> Normal in calibre (4 mm).</p>
+  <p><b class="o">PANCREAS:</b> Normal in size and echotexture.</p>
+  <p><b class="o">SPLEEN:</b> Normal in size (10.2 cm) and echotexture.</p>
+  <p><b class="o">KIDNEYS:</b> Right kidney 10.1 cm, left kidney 10.4 cm. Normal size and cortical echogenicity. No calculus or hydronephrosis.</p>
+  <p><b class="o">URINARY BLADDER:</b> Well distended, normal wall. No calculus.</p>
+  <p><b class="o">PROSTATE:</b> Normal in size (volume 18 cc).</p>
+  <p>No free fluid in the abdomen.</p>
+
+  <div class="imp">
+    <b>IMPRESSION:</b> Mild hepatomegaly with grade I fatty liver. No other significant abnormality detected.<br>
+    <b>Advice:</b> Correlate with liver function tests. Follow-up ultrasound in 6 months.
+  </div>
+  <p style="margin-top:24px">Dr. P. Varma, MD (Radiodiagnosis) · Consultant Radiologist</p>
+</body>
+</html>

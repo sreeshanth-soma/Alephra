@@ -1,0 +1,8 @@
+{
+  "isMedicalReport": true,
+  "reportDate": "2026-08-10",
+  "tests": [],
+  "medicines": [],
+  "notesMust": ["grade\\s*(i|1)\\s*fatty liver", "hepatomegaly|enlarged", "no calculi|no calculus", "liver function", "6 months"],
+  "about": "Ultrasound: organ sizes (liver 15.6 cm, spleen 10.2 cm...) are findings, not lab tests, so tests should be empty. Findings, impression and advice belong in notes."
+}

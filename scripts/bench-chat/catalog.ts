@@ -2,6 +2,8 @@
 // Three made-up labs print the same test under different names, sections and sometimes units, as Indian labs do,
 // so an approach that groups tests by printed name has to cope with "Hb" vs "Haemoglobin" and lakh vs /cumm.
 
+import type { StandardTestKey } from "../../lib/ai/standard-tests";
+
 export type Sex = "M" | "F";
 export type LabIndex = 0 | 1 | 2;
 
@@ -155,6 +157,26 @@ export const TESTS: Record<string, TestDef> = Object.fromEntries(
     num("crp", ["CRP", "C-Reactive Protein", "CRP (Quantitative)"], "mg/L", 1, both(0, 5), "\\bcrp\\b|c-?reactive"),
   ].map((t) => [t.key, t]),
 );
+
+/** The app's standard name (lib/ai/standard-tests.ts) for each catalog test: what upload would set as standardName. */
+export const STANDARD: Record<string, StandardTestKey> = {
+  hb: "haemoglobin", rbc: "rbc_count", pcv: "pcv_haematocrit", mcv: "mcv", mch: "mch",
+  mchc: "mchc", rdw: "rdw_cv", wbc: "wbc_count", neut: "neutrophils_percent", lymph: "lymphocytes_percent",
+  eos: "eosinophils_percent", mono: "monocytes_percent", baso: "basophils_percent", anc: "absolute_neutrophil_count", alc: "absolute_lymphocyte_count",
+  aec: "absolute_eosinophil_count", plt: "platelet_count", mpv: "mpv", esr: "esr", tc: "total_cholesterol",
+  tg: "triglycerides", hdl: "hdl_cholesterol", ldl: "ldl_cholesterol", vldl: "vldl_cholesterol", nonhdl: "non_hdl_cholesterol",
+  tchdl: "cholesterol_hdl_ratio", t3: "total_t3", t4: "total_t4", tsh: "tsh", tbil: "bilirubin_total",
+  dbil: "bilirubin_direct", ibil: "bilirubin_indirect", ast: "ast_sgot", alt: "alt_sgpt", alp: "alkaline_phosphatase",
+  ggt: "ggt", tp: "total_protein", alb: "albumin", glob: "globulin", ag: "albumin_globulin_ratio",
+  urea: "urea", bun: "blood_urea_nitrogen", creat: "creatinine", uric: "uric_acid", na: "sodium",
+  k: "potassium", cl: "chloride", egfr: "egfr", ca: "calcium", fbs: "glucose_fasting",
+  ppbs: "glucose_post_prandial", hba1c: "hba1c", eag: "estimated_average_glucose", vitd: "vitamin_d_25oh", b12: "vitamin_b12",
+  iron: "serum_iron", tibc: "tibc", tsat: "transferrin_saturation", ferritin: "ferritin", u_color: "urine_colour",
+  u_app: "urine_appearance", u_ph: "urine_ph", u_sg: "urine_specific_gravity", u_prot: "urine_protein", u_glu: "urine_glucose",
+  u_ket: "urine_ketones", u_bil: "urine_bilirubin", u_pus: "urine_pus_cells", u_rbc: "urine_rbc", u_epi: "urine_epithelial_cells",
+  ns1: "dengue_ns1", dengue_igm: "dengue_igm", malaria: "malaria_antigen", widal: "widal_o", crp: "crp",
+};
+for (const key of Object.keys(TESTS)) if (!STANDARD[key]) throw new Error(`catalog test ${key} has no standard name`);
 
 /** Tests no synthetic patient ever has, for "never tested" questions. */
 export const NEVER_TESTED = {

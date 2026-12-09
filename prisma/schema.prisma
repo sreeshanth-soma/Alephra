@@ -140,6 +140,9 @@ model MedicalReport {
   reportDate      DateTime?
   category        String?
   status          String   @default("processed")
+  // Embedding of the report's descriptor (lib/ai/report-descriptor.ts), stored at upload so chat can pick related
+  // reports without embedding them per question. Null for reports saved before this column, or if embedding failed.
+  descriptorEmbedding Bytes?
   userId          String
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt       DateTime @default(now())

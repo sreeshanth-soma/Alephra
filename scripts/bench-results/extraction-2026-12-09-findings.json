@@ -1,0 +1,6555 @@
+{
+ "at": "2026-12-09T07:58:22.015Z",
+ "runs": 3,
+ "settings": "gpt-5.6-sol / effort low",
+ "summary": {
+  "perFile": {
+   "lab-report.pdf": {
+    "before": {
+     "totalMsMedian": 13279,
+     "firstRowMsMedian": 6021,
+     "outTokensMedian": 1300
+    },
+    "after": {
+     "totalMsMedian": 13376,
+     "firstRowMsMedian": 5886,
+     "outTokensMedian": 1619
+    },
+    "timeRatio": 1.007
+   },
+   "lab-photo.jpg": {
+    "before": {
+     "totalMsMedian": 12867,
+     "firstRowMsMedian": 6840,
+     "outTokensMedian": 1352
+    },
+    "after": {
+     "totalMsMedian": 13953,
+     "firstRowMsMedian": 6952,
+     "outTokensMedian": 1609
+    },
+    "timeRatio": 1.084
+   },
+   "lab-variants.pdf": {
+    "before": {
+     "totalMsMedian": 15244,
+     "firstRowMsMedian": 6228,
+     "outTokensMedian": 1912
+    },
+    "after": {
+     "totalMsMedian": 17249,
+     "firstRowMsMedian": 6301,
+     "outTokensMedian": 2246
+    },
+    "timeRatio": 1.132
+   },
+   "radiology.pdf": {
+    "before": {
+     "totalMsMedian": 7671,
+     "firstRowMsMedian": 5711,
+     "outTokensMedian": 711
+    },
+    "after": {
+     "totalMsMedian": 5539,
+     "firstRowMsMedian": null,
+     "outTokensMedian": 340
+    },
+    "timeRatio": 0.722
+   },
+   "discharge.pdf": {
+    "before": {
+     "totalMsMedian": 6188,
+     "firstRowMsMedian": 4408,
+     "outTokensMedian": 403
+    },
+    "after": {
+     "totalMsMedian": 9268,
+     "firstRowMsMedian": 6473,
+     "outTokensMedian": 810
+    },
+    "timeRatio": 1.498
+   }
+  },
+  "totals": {
+   "before": {
+    "cells": 828,
+    "cellsOf": 828,
+    "medicines": 27,
+    "medicinesOf": 27,
+    "dates": 15,
+    "datesOf": 15,
+    "errors": 0,
+    "invoiceRejected": true
+   },
+   "after": {
+    "cells": 828,
+    "cellsOf": 828,
+    "medicines": 27,
+    "medicinesOf": 27,
+    "dates": 15,
+    "datesOf": 15,
+    "errors": 0,
+    "invoiceRejected": true,
+    "standardName": 276,
+    "standardNameOf": 276,
+    "notesChecks": 0
+   }
+  },
+  "timeRatioAll": 1.075,
+  "gate": {
+   "accuracyNotWorse": true,
+   "timeWithin10pct": true
+  }
+ },
+ "rows": [
+  {
+   "variant": "before",
+   "file": "lab-report.pdf",
+   "run": 1,
+   "firstRowMs": 7341,
+   "totalMs": 13279,
+   "tokens": {
+    "in": 4044,
+    "out": 1312,
+    "reasoning": 146
+   },
+   "isMedicalReport": true,
+   "values": 23,
+   "units": 23,
+   "flags": 23,
+   "of": 23,
+   "medicines": 3,
+   "medicinesOf": 3,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Lab report and prescription",
+    "reportDate": "2026-11-02",
+    "facility": "Sunrise Diagnostics",
+    "tests": [
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Haemoglobin",
+      "value": "11.2",
+      "unit": "g/dL",
+      "refRange": "13.0 - 17.0",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total RBC Count",
+      "value": "4.62",
+      "unit": "million/µL",
+      "refRange": "4.5 - 5.5",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Packed Cell Volume (PCV)",
+      "value": "36.1",
+      "unit": "%",
+      "refRange": "40 - 50",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCV",
+      "value": "78.1",
+      "unit": "fL",
+      "refRange": "83 - 101",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCH",
+      "value": "24.2",
+      "unit": "pg",
+      "refRange": "27 - 32",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCHC",
+      "value": "31.0",
+      "unit": "g/dL",
+      "refRange": "31.5 - 34.5",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total WBC Count",
+      "value": "7850",
+      "unit": "cells/µL",
+      "refRange": "4,000 - 10,000",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Neutrophils",
+      "value": "62",
+      "unit": "%",
+      "refRange": "40 - 80",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Lymphocytes",
+      "value": "29",
+      "unit": "%",
+      "refRange": "20 - 40",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Eosinophils",
+      "value": "7",
+      "unit": "%",
+      "refRange": "1 - 6",
+      "flag": "high"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Platelet Count",
+      "value": "2.45",
+      "unit": "lakh/µL",
+      "refRange": "1.5 - 4.1",
+      "flag": "normal"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "Fasting Blood Glucose",
+      "value": "132",
+      "unit": "mg/dL",
+      "refRange": "70 - 100",
+      "flag": "high"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "HbA1c",
+      "value": "7.1",
+      "unit": "%",
+      "refRange": "Non-diabetic < 5.7; Pre-diabetic 5.7 - 6.4; Diabetic ≥ 6.5",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Total Cholesterol",
+      "value": "226",
+      "unit": "mg/dL",
+      "refRange": "< 200",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Triglycerides",
+      "value": "188",
+      "unit": "mg/dL",
+      "refRange": "< 150",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "HDL Cholesterol",
+      "value": "38",
+      "unit": "mg/dL",
+      "refRange": "> 40",
+      "flag": "low"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "LDL Cholesterol (calculated)",
+      "value": "150",
+      "unit": "mg/dL",
+      "refRange": "< 100",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "VLDL Cholesterol",
+      "value": "37.6",
+      "unit": "mg/dL",
+      "refRange": "< 40",
+      "flag": "normal"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Total Bilirubin",
+      "value": "0.8",
+      "unit": "mg/dL",
+      "refRange": "0.3 - 1.2",
+      "flag": "normal"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGOT (AST)",
+      "value": "31",
+      "unit": "U/L",
+      "refRange": "< 40",
+      "flag": "normal"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGPT (ALT)",
+      "value": "58",
+      "unit": "U/L",
+      "refRange": "< 41",
+      "flag": "high"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Alkaline Phosphatase",
+      "value": "96",
+      "unit": "U/L",
+      "refRange": "40 - 129",
+      "flag": "normal"
+     },
+     {
+      "section": "THYROID",
+      "name": "TSH",
+      "value": "3.42",
+      "unit": "µIU/mL",
+      "refRange": "0.27 - 4.20",
+      "flag": "normal"
+     }
+    ],
+    "medicines": [
+     {
+      "name": "Metformin",
+      "dosage": "500 mg",
+      "frequency": "twice daily",
+      "duration": "3 months",
+      "instructions": "1 tablet after food"
+     },
+     {
+      "name": "Atorvastatin",
+      "dosage": "10 mg",
+      "frequency": "once daily",
+      "duration": "3 months",
+      "instructions": "1 tablet at bedtime"
+     },
+     {
+      "name": "Ferrous ascorbate",
+      "dosage": "100 mg",
+      "frequency": "once daily",
+      "duration": "1 month",
+      "instructions": "before breakfast"
+     }
+    ],
+    "summary": "Haemoglobin and several red blood cell measurements are low, relating to small, pale red cells and possible low iron. Fasting glucose and HbA1c are high, showing elevated current and longer-term blood sugar. Total cholesterol, triglycerides and LDL are high while HDL is low, and the liver enzyme ALT is elevated. Eosinophils are mildly high; the remaining white cell, platelet, thyroid and listed liver results are within their printed ranges."
+   }
+  },
+  {
+   "variant": "after",
+   "file": "lab-report.pdf",
+   "run": 1,
+   "firstRowMs": 7225,
+   "totalMs": 14024,
+   "tokens": {
+    "in": 4898,
+    "out": 1689,
+    "reasoning": 289
+   },
+   "isMedicalReport": true,
+   "values": 23,
+   "units": 23,
+   "flags": 23,
+   "of": 23,
+   "medicines": 3,
+   "medicinesOf": 3,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "notesMissing": [],
+   "notesUnwanted": [],
+   "notesChars": 142,
+   "standardName": 23,
+   "stdMisses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Lab report with prescription",
+    "reportDate": "2026-11-02",
+    "facility": "Sunrise Diagnostics",
+    "tests": [
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Haemoglobin",
+      "value": "11.2",
+      "unit": "g/dL",
+      "refRange": "13.0 - 17.0",
+      "flag": "low",
+      "standardName": "haemoglobin"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total RBC Count",
+      "value": "4.62",
+      "unit": "million/µL",
+      "refRange": "4.5 - 5.5",
+      "flag": "normal",
+      "standardName": "rbc_count"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Packed Cell Volume (PCV)",
+      "value": "36.1",
+      "unit": "%",
+      "refRange": "40 - 50",
+      "flag": "low",
+      "standardName": "pcv_haematocrit"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCV",
+      "value": "78.1",
+      "unit": "fL",
+      "refRange": "83 - 101",
+      "flag": "low",
+      "standardName": "mcv"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCH",
+      "value": "24.2",
+      "unit": "pg",
+      "refRange": "27 - 32",
+      "flag": "low",
+      "standardName": "mch"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCHC",
+      "value": "31.0",
+      "unit": "g/dL",
+      "refRange": "31.5 - 34.5",
+      "flag": "low",
+      "standardName": "mchc"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total WBC Count",
+      "value": "7850",
+      "unit": "cells/µL",
+      "refRange": "4,000 - 10,000",
+      "flag": "normal",
+      "standardName": "wbc_count"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Neutrophils",
+      "value": "62",
+      "unit": "%",
+      "refRange": "40 - 80",
+      "flag": "normal",
+      "standardName": "neutrophils_percent"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Lymphocytes",
+      "value": "29",
+      "unit": "%",
+      "refRange": "20 - 40",
+      "flag": "normal",
+      "standardName": "lymphocytes_percent"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Eosinophils",
+      "value": "7",
+      "unit": "%",
+      "refRange": "1 - 6",
+      "flag": "high",
+      "standardName": "eosinophils_percent"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Platelet Count",
+      "value": "2.45",
+      "unit": "lakh/µL",
+      "refRange": "1.5 - 4.1",
+      "flag": "normal",
+      "standardName": "platelet_count"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "Fasting Blood Glucose",
+      "value": "132",
+      "unit": "mg/dL",
+      "refRange": "70 - 100",
+      "flag": "high",
+      "standardName": "glucose_fasting"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "HbA1c",
+      "value": "7.1",
+      "unit": "%",
+      "refRange": "Non-diabetic < 5.7; Pre-diabetic 5.7 - 6.4; Diabetic ≥ 6.5",
+      "flag": "high",
+      "standardName": "hba1c"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Total Cholesterol",
+      "value": "226",
+      "unit": "mg/dL",
+      "refRange": "< 200",
+      "flag": "high",
+      "standardName": "total_cholesterol"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Triglycerides",
+      "value": "188",
+      "unit": "mg/dL",
+      "refRange": "< 150",
+      "flag": "high",
+      "standardName": "triglycerides"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "HDL Cholesterol",
+      "value": "38",
+      "unit": "mg/dL",
+      "refRange": "> 40",
+      "flag": "low",
+      "standardName": "hdl_cholesterol"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "LDL Cholesterol (calculated)",
+      "value": "150",
+      "unit": "mg/dL",
+      "refRange": "< 100",
+      "flag": "high",
+      "standardName": "ldl_cholesterol"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "VLDL Cholesterol",
+      "value": "37.6",
+      "unit": "mg/dL",
+      "refRange": "< 40",
+      "flag": "normal",
+      "standardName": "vldl_cholesterol"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Total Bilirubin",
+      "value": "0.8",
+      "unit": "mg/dL",
+      "refRange": "0.3 - 1.2",
+      "flag": "normal",
+      "standardName": "bilirubin_total"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGOT (AST)",
+      "value": "31",
+      "unit": "U/L",
+      "refRange": "< 40",
+      "flag": "normal",
+      "standardName": "ast_sgot"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGPT (ALT)",
+      "value": "58",
+      "unit": "U/L",
+      "refRange": "< 41",
+      "flag": "high",
+      "standardName": "alt_sgpt"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Alkaline Phosphatase",
+      "value": "96",
+      "unit": "U/L",
+      "refRange": "40 - 129",
+      "flag": "normal",
+      "standardName": "alkaline_phosphatase"
+     },
+     {
+      "section": "THYROID",
+      "name": "TSH",
+      "value": "3.42",
+      "unit": "µIU/mL",
+      "refRange": "0.27 - 4.20",
+      "flag": "normal",
+      "standardName": "tsh"
+     }
+    ],
+    "medicines": [
+     {
+      "name": "Metformin",
+      "dosage": "500 mg",
+      "frequency": "1 tablet twice daily",
+      "duration": "3 months",
+      "instructions": "after food"
+     },
+     {
+      "name": "Atorvastatin",
+      "dosage": "10 mg",
+      "frequency": "1 tablet at bedtime",
+      "duration": "3 months",
+      "instructions": ""
+     },
+     {
+      "name": "Ferrous ascorbate",
+      "dosage": "100 mg",
+      "frequency": "once daily",
+      "duration": "1 month",
+      "instructions": "before breakfast"
+     }
+    ],
+    "notes": "Interpretation: Microcytic hypochromic picture; correlate with iron studies. Mild eosinophilia.\nRepeat HbA1c and lipid profile after 3 months.",
+    "summary": "Haemoglobin and red-cell indices are low, indicating a microcytic, hypochromic blood picture; the report advises correlation with iron studies. Fasting glucose and HbA1c are elevated, with HbA1c in the report’s diabetic range. Total cholesterol, triglycerides and LDL are high, while HDL is low. ALT is elevated and eosinophils are mildly increased; the remaining reported white-cell, platelet, bilirubin, AST, alkaline phosphatase and TSH results are within their reference intervals."
+   }
+  },
+  {
+   "variant": "before",
+   "file": "lab-photo.jpg",
+   "run": 1,
+   "firstRowMs": 7671,
+   "totalMs": 14034,
+   "tokens": {
+    "in": 3650,
+    "out": 1496,
+    "reasoning": 314
+   },
+   "isMedicalReport": true,
+   "values": 23,
+   "units": 23,
+   "flags": 23,
+   "of": 23,
+   "medicines": 3,
+   "medicinesOf": 3,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Lab report with prescription",
+    "reportDate": "2026-11-02",
+    "facility": "Sunrise Diagnostics",
+    "tests": [
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Haemoglobin",
+      "value": "11.2",
+      "unit": "g/dL",
+      "refRange": "13.0 - 17.0",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total RBC Count",
+      "value": "4.62",
+      "unit": "million/µL",
+      "refRange": "4.5 - 5.5",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Packed Cell Volume (PCV)",
+      "value": "36.1",
+      "unit": "%",
+      "refRange": "40 - 50",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCV",
+      "value": "78.1",
+      "unit": "fL",
+      "refRange": "83 - 101",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCH",
+      "value": "24.2",
+      "unit": "pg",
+      "refRange": "27 - 32",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCHC",
+      "value": "31.0",
+      "unit": "g/dL",
+      "refRange": "31.5 - 34.5",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total WBC Count",
+      "value": "7850",
+      "unit": "cells/µL",
+      "refRange": "4,000 - 10,000",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Neutrophils",
+      "value": "62",
+      "unit": "%",
+      "refRange": "40 - 80",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Lymphocytes",
+      "value": "29",
+      "unit": "%",
+      "refRange": "20 - 40",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Eosinophils",
+      "value": "7",
+      "unit": "%",
+      "refRange": "1 - 6",
+      "flag": "high"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Platelet Count",
+      "value": "2.45",
+      "unit": "lakh/µL",
+      "refRange": "1.5 - 4.1",
+      "flag": "normal"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "Fasting Blood Glucose",
+      "value": "132",
+      "unit": "mg/dL",
+      "refRange": "70 - 100",
+      "flag": "high"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "HbA1c",
+      "value": "7.1",
+      "unit": "%",
+      "refRange": "Non-diabetic < 5.7; Pre-diabetic 5.7 - 6.4; Diabetic ≥ 6.5",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Total Cholesterol",
+      "value": "226",
+      "unit": "mg/dL",
+      "refRange": "< 200",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Triglycerides",
+      "value": "188",
+      "unit": "mg/dL",
+      "refRange": "< 150",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "HDL Cholesterol",
+      "value": "38",
+      "unit": "mg/dL",
+      "refRange": "> 40",
+      "flag": "low"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "LDL Cholesterol (calculated)",
+      "value": "150",
+      "unit": "mg/dL",
+      "refRange": "< 100",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "VLDL Cholesterol",
+      "value": "37.6",
+      "unit": "mg/dL",
+      "refRange": "< 40",
+      "flag": "normal"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Total Bilirubin",
+      "value": "0.8",
+      "unit": "mg/dL",
+      "refRange": "0.3 - 1.2",
+      "flag": "normal"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGOT (AST)",
+      "value": "31",
+      "unit": "U/L",
+      "refRange": "< 40",
+      "flag": "normal"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGPT (ALT)",
+      "value": "58",
+      "unit": "U/L",
+      "refRange": "< 41",
+      "flag": "high"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Alkaline Phosphatase",
+      "value": "96",
+      "unit": "U/L",
+      "refRange": "40 - 129",
+      "flag": "normal"
+     },
+     {
+      "section": "THYROID",
+      "name": "TSH",
+      "value": "3.42",
+      "unit": "µIU/mL",
+      "refRange": "0.27 - 4.20",
+      "flag": "normal"
+     }
+    ],
+    "medicines": [
+     {
+      "name": "Metformin",
+      "dosage": "500 mg",
+      "frequency": "1 tablet twice daily",
+      "duration": "3 months",
+      "instructions": "after food"
+     },
+     {
+      "name": "Atorvastatin",
+      "dosage": "10 mg",
+      "frequency": "1 tablet at bedtime",
+      "duration": "3 months",
+      "instructions": ""
+     },
+     {
+      "name": "Ferrous ascorbate",
+      "dosage": "100 mg",
+      "frequency": "once daily",
+      "duration": "1 month",
+      "instructions": "before breakfast"
+     }
+    ],
+    "summary": "Fasting glucose and HbA1c are high, indicating raised current and longer-term blood sugar levels. Haemoglobin, PCV, MCV, MCH and MCHC are low, reflecting small, less haemoglobin-rich red blood cells; eosinophils are mildly high. Total cholesterol, triglycerides and LDL are high, while HDL is low, which relates to cardiovascular risk. ALT is elevated and relates to liver-cell irritation; the other liver results, TSH, white cell count and platelet count are within their printed ranges."
+   }
+  },
+  {
+   "variant": "after",
+   "file": "lab-photo.jpg",
+   "run": 1,
+   "firstRowMs": 6952,
+   "totalMs": 13953,
+   "tokens": {
+    "in": 4504,
+    "out": 1609,
+    "reasoning": 216
+   },
+   "isMedicalReport": true,
+   "values": 23,
+   "units": 23,
+   "flags": 23,
+   "of": 23,
+   "medicines": 3,
+   "medicinesOf": 3,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "notesMissing": [],
+   "notesUnwanted": [],
+   "notesChars": 142,
+   "standardName": 23,
+   "stdMisses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Lab report with prescription",
+    "reportDate": "2026-11-02",
+    "facility": "Sunrise Diagnostics",
+    "tests": [
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Haemoglobin",
+      "value": "11.2",
+      "unit": "g/dL",
+      "refRange": "13.0 - 17.0",
+      "flag": "low",
+      "standardName": "haemoglobin"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total RBC Count",
+      "value": "4.62",
+      "unit": "million/µL",
+      "refRange": "4.5 - 5.5",
+      "flag": "normal",
+      "standardName": "rbc_count"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Packed Cell Volume (PCV)",
+      "value": "36.1",
+      "unit": "%",
+      "refRange": "40 - 50",
+      "flag": "low",
+      "standardName": "pcv_haematocrit"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCV",
+      "value": "78.1",
+      "unit": "fL",
+      "refRange": "83 - 101",
+      "flag": "low",
+      "standardName": "mcv"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCH",
+      "value": "24.2",
+      "unit": "pg",
+      "refRange": "27 - 32",
+      "flag": "low",
+      "standardName": "mch"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCHC",
+      "value": "31.0",
+      "unit": "g/dL",
+      "refRange": "31.5 - 34.5",
+      "flag": "low",
+      "standardName": "mchc"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total WBC Count",
+      "value": "7850",
+      "unit": "cells/µL",
+      "refRange": "4,000 - 10,000",
+      "flag": "normal",
+      "standardName": "wbc_count"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Neutrophils",
+      "value": "62",
+      "unit": "%",
+      "refRange": "40 - 80",
+      "flag": "normal",
+      "standardName": "neutrophils_percent"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Lymphocytes",
+      "value": "29",
+      "unit": "%",
+      "refRange": "20 - 40",
+      "flag": "normal",
+      "standardName": "lymphocytes_percent"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Eosinophils",
+      "value": "7",
+      "unit": "%",
+      "refRange": "1 - 6",
+      "flag": "high",
+      "standardName": "eosinophils_percent"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Platelet Count",
+      "value": "2.45",
+      "unit": "lakh/µL",
+      "refRange": "1.5 - 4.1",
+      "flag": "normal",
+      "standardName": "platelet_count"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "Fasting Blood Glucose",
+      "value": "132",
+      "unit": "mg/dL",
+      "refRange": "70 - 100",
+      "flag": "high",
+      "standardName": "glucose_fasting"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "HbA1c",
+      "value": "7.1",
+      "unit": "%",
+      "refRange": "Non-diabetic < 5.7; Pre-diabetic 5.7 - 6.4; Diabetic ≥ 6.5",
+      "flag": "high",
+      "standardName": "hba1c"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Total Cholesterol",
+      "value": "226",
+      "unit": "mg/dL",
+      "refRange": "< 200",
+      "flag": "high",
+      "standardName": "total_cholesterol"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Triglycerides",
+      "value": "188",
+      "unit": "mg/dL",
+      "refRange": "< 150",
+      "flag": "high",
+      "standardName": "triglycerides"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "HDL Cholesterol",
+      "value": "38",
+      "unit": "mg/dL",
+      "refRange": "> 40",
+      "flag": "low",
+      "standardName": "hdl_cholesterol"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "LDL Cholesterol (calculated)",
+      "value": "150",
+      "unit": "mg/dL",
+      "refRange": "< 100",
+      "flag": "high",
+      "standardName": "ldl_cholesterol"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "VLDL Cholesterol",
+      "value": "37.6",
+      "unit": "mg/dL",
+      "refRange": "< 40",
+      "flag": "normal",
+      "standardName": "vldl_cholesterol"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Total Bilirubin",
+      "value": "0.8",
+      "unit": "mg/dL",
+      "refRange": "0.3 - 1.2",
+      "flag": "normal",
+      "standardName": "bilirubin_total"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGOT (AST)",
+      "value": "31",
+      "unit": "U/L",
+      "refRange": "< 40",
+      "flag": "normal",
+      "standardName": "ast_sgot"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGPT (ALT)",
+      "value": "58",
+      "unit": "U/L",
+      "refRange": "< 41",
+      "flag": "high",
+      "standardName": "alt_sgpt"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Alkaline Phosphatase",
+      "value": "96",
+      "unit": "U/L",
+      "refRange": "40 - 129",
+      "flag": "normal",
+      "standardName": "alkaline_phosphatase"
+     },
+     {
+      "section": "THYROID",
+      "name": "TSH",
+      "value": "3.42",
+      "unit": "µIU/mL",
+      "refRange": "0.27 - 4.20",
+      "flag": "normal",
+      "standardName": "tsh"
+     }
+    ],
+    "medicines": [
+     {
+      "name": "Metformin",
+      "dosage": "500 mg",
+      "frequency": "1 tablet twice daily",
+      "duration": "3 months",
+      "instructions": "after food"
+     },
+     {
+      "name": "Atorvastatin",
+      "dosage": "10 mg",
+      "frequency": "1 tablet",
+      "duration": "3 months",
+      "instructions": "at bedtime"
+     },
+     {
+      "name": "Ferrous ascorbate",
+      "dosage": "100 mg",
+      "frequency": "once daily",
+      "duration": "1 month",
+      "instructions": "before breakfast"
+     }
+    ],
+    "notes": "Interpretation: Microcytic hypochromic picture; correlate with iron studies. Mild eosinophilia.\nRepeat HbA1c and lipid profile after 3 months.",
+    "summary": "Haemoglobin and red-cell indices are low, showing a small, pale red-cell pattern; the report advises correlation with iron studies. Fasting glucose and HbA1c are high, indicating elevated blood sugar over both the short and longer term. Total cholesterol, triglycerides and LDL are high, while protective HDL is low. Eosinophils and ALT are mildly elevated; the other listed white-cell, platelet, bilirubin, AST, alkaline phosphatase and thyroid results are within their reference intervals."
+   }
+  },
+  {
+   "variant": "before",
+   "file": "lab-variants.pdf",
+   "run": 1,
+   "firstRowMs": 6541,
+   "totalMs": 15499,
+   "tokens": {
+    "in": 4549,
+    "out": 2002,
+    "reasoning": 213
+   },
+   "isMedicalReport": true,
+   "values": 43,
+   "units": 43,
+   "flags": 43,
+   "of": 43,
+   "medicines": 0,
+   "medicinesOf": 0,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Lab report",
+    "reportDate": "2026-10-20",
+    "facility": "CITYCARE PATHOLOGY",
+    "tests": [
+     {
+      "section": "HAEMATOLOGY",
+      "name": "Hb",
+      "value": "12.4",
+      "unit": "g/dL",
+      "refRange": "12.0 - 15.5",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "RBC",
+      "value": "4.31",
+      "unit": "x10^6/µL",
+      "refRange": "3.8 - 4.8",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "HCT",
+      "value": "37.9",
+      "unit": "%",
+      "refRange": "36 - 46",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "MCV",
+      "value": "87.9",
+      "unit": "fL",
+      "refRange": "83 - 101",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "RDW",
+      "value": "13.1",
+      "unit": "%",
+      "refRange": "11.6 - 14.0",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "TLC",
+      "value": "11.8",
+      "unit": "x10^3/µL",
+      "refRange": "4.0 - 10.0",
+      "flag": "high"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "Polymorphs",
+      "value": "78",
+      "unit": "%",
+      "refRange": "40 - 80",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "Lymphs",
+      "value": "16",
+      "unit": "%",
+      "refRange": "20 - 40",
+      "flag": "low"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "AEC",
+      "value": "420",
+      "unit": "cells/µL",
+      "refRange": "40 - 440",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "PLT",
+      "value": "132",
+      "unit": "x10^3/µL",
+      "refRange": "150 - 410",
+      "flag": "low"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "ESR (Westergren)",
+      "value": "34",
+      "unit": "mm/1st hr",
+      "refRange": "0 - 20",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "FBS",
+      "value": "118",
+      "unit": "mg/dL",
+      "refRange": "70 - 100",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "PPBS",
+      "value": "162",
+      "unit": "mg/dL",
+      "refRange": "< 140",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Glycated Haemoglobin (HbA1c)",
+      "value": "6.4",
+      "unit": "%",
+      "refRange": "4.0 - 5.6",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "S. Creatinine",
+      "value": "1.32",
+      "unit": "mg/dL",
+      "refRange": "0.50 - 1.10",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "BUN",
+      "value": "21",
+      "unit": "mg/dL",
+      "refRange": "7 - 20",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "S. Uric Acid",
+      "value": "6.2",
+      "unit": "mg/dL",
+      "refRange": "2.6 - 6.0",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "eGFR (CKD-EPI)",
+      "value": "48",
+      "unit": "mL/min/1.73m²",
+      "refRange": "> 90",
+      "flag": "low"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Na+",
+      "value": "138",
+      "unit": "mmol/L",
+      "refRange": "135 - 145",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "K+",
+      "value": "5.3",
+      "unit": "mmol/L",
+      "refRange": "3.5 - 5.1",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "TG",
+      "value": "212",
+      "unit": "mg/dL",
+      "refRange": "< 150",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "HDL-C",
+      "value": "44",
+      "unit": "mg/dL",
+      "refRange": "> 50",
+      "flag": "low"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Non HDL-C",
+      "value": "168",
+      "unit": "mg/dL",
+      "refRange": "< 130",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "SGPT",
+      "value": "41",
+      "unit": "U/L",
+      "refRange": "< 35",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "SGOT",
+      "value": "30",
+      "unit": "U/L",
+      "refRange": "< 35",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Bilirubin (Conjugated)",
+      "value": "0.2",
+      "unit": "mg/dL",
+      "refRange": "0.0 - 0.3",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Total Proteins",
+      "value": "7.1",
+      "unit": "g/dL",
+      "refRange": "6.4 - 8.3",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "25-OH Vit. D",
+      "value": "18.2",
+      "unit": "ng/mL",
+      "refRange": "30 - 100",
+      "flag": "low"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Cyanocobalamin",
+      "value": "412",
+      "unit": "pg/mL",
+      "refRange": "211 - 911",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "FT4",
+      "value": "1.12",
+      "unit": "ng/dL",
+      "refRange": "0.89 - 1.76",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "T3, Total",
+      "value": "1.05",
+      "unit": "ng/mL",
+      "refRange": "0.80 - 2.00",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "S. Ferritin",
+      "value": "22",
+      "unit": "ng/mL",
+      "refRange": "13 - 150",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "CRP (Quantitative)",
+      "value": "14.5",
+      "unit": "mg/L",
+      "refRange": "< 5.0",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Serum Zinc",
+      "value": "72",
+      "unit": "µg/dL",
+      "refRange": "70 - 120",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Lipoprotein (a)",
+      "value": "28",
+      "unit": "mg/dL",
+      "refRange": "< 30",
+      "flag": "normal"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Albumin",
+      "value": "Trace",
+      "unit": "",
+      "refRange": "Nil",
+      "flag": "abnormal"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Sugar",
+      "value": "Nil",
+      "unit": "",
+      "refRange": "Nil",
+      "flag": "normal"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Pus Cells",
+      "value": "2-4",
+      "unit": "/hpf",
+      "refRange": "0-5",
+      "flag": "normal"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "RBCs",
+      "value": "Nil",
+      "unit": "/hpf",
+      "refRange": "Nil",
+      "flag": "normal"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Epithelial Cells",
+      "value": "Few",
+      "unit": "/hpf",
+      "refRange": "Few",
+      "flag": "normal"
+     },
+     {
+      "section": "SEROLOGY",
+      "name": "Dengue NS1 Ag",
+      "value": "Negative",
+      "unit": "",
+      "refRange": "Negative",
+      "flag": "normal"
+     },
+     {
+      "section": "SEROLOGY",
+      "name": "Widal (S. typhi TO)",
+      "value": "1:40",
+      "unit": "titre",
+      "refRange": "< 1:80",
+      "flag": "normal"
+     },
+     {
+      "section": "SEROLOGY",
+      "name": "HBsAg",
+      "value": "Non-reactive",
+      "unit": "",
+      "refRange": "Non-reactive",
+      "flag": "normal"
+     }
+    ],
+    "medicines": [],
+    "summary": "Blood sugar measures are above their reference ranges, including fasting sugar, post-meal sugar, and HbA1c. Creatinine, BUN, uric acid, and potassium are mildly high, while eGFR is low; triglycerides and non-HDL cholesterol are high and HDL cholesterol is low. The white cell count, ESR, and CRP are elevated, with low lymphocytes and platelets, and trace urine albumin is present. Vitamin D is low and SGPT is mildly elevated; the remaining listed results are within their printed reference intervals."
+   }
+  },
+  {
+   "variant": "after",
+   "file": "lab-variants.pdf",
+   "run": 1,
+   "firstRowMs": 6301,
+   "totalMs": 17707,
+   "tokens": {
+    "in": 5403,
+    "out": 2213,
+    "reasoning": 109
+   },
+   "isMedicalReport": true,
+   "values": 43,
+   "units": 43,
+   "flags": 43,
+   "of": 43,
+   "medicines": 0,
+   "medicinesOf": 0,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "notesMissing": [],
+   "notesUnwanted": [],
+   "notesChars": 0,
+   "standardName": 43,
+   "stdMisses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Lab report",
+    "reportDate": "2026-10-20",
+    "facility": "CITYCARE PATHOLOGY",
+    "tests": [
+     {
+      "section": "HAEMATOLOGY",
+      "name": "Hb",
+      "value": "12.4",
+      "unit": "g/dL",
+      "refRange": "12.0 - 15.5",
+      "flag": "normal",
+      "standardName": "haemoglobin"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "RBC",
+      "value": "4.31",
+      "unit": "x10^6/µL",
+      "refRange": "3.8 - 4.8",
+      "flag": "normal",
+      "standardName": "rbc_count"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "HCT",
+      "value": "37.9",
+      "unit": "%",
+      "refRange": "36 - 46",
+      "flag": "normal",
+      "standardName": "pcv_haematocrit"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "MCV",
+      "value": "87.9",
+      "unit": "fL",
+      "refRange": "83 - 101",
+      "flag": "normal",
+      "standardName": "mcv"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "RDW",
+      "value": "13.1",
+      "unit": "%",
+      "refRange": "11.6 - 14.0",
+      "flag": "normal",
+      "standardName": "rdw_cv"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "TLC",
+      "value": "11.8",
+      "unit": "x10^3/µL",
+      "refRange": "4.0 - 10.0",
+      "flag": "high",
+      "standardName": "wbc_count"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "Polymorphs",
+      "value": "78",
+      "unit": "%",
+      "refRange": "40 - 80",
+      "flag": "normal",
+      "standardName": "neutrophils_percent"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "Lymphs",
+      "value": "16",
+      "unit": "%",
+      "refRange": "20 - 40",
+      "flag": "low",
+      "standardName": "lymphocytes_percent"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "AEC",
+      "value": "420",
+      "unit": "cells/µL",
+      "refRange": "40 - 440",
+      "flag": "normal",
+      "standardName": "absolute_eosinophil_count"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "PLT",
+      "value": "132",
+      "unit": "x10^3/µL",
+      "refRange": "150 - 410",
+      "flag": "low",
+      "standardName": "platelet_count"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "ESR (Westergren)",
+      "value": "34",
+      "unit": "mm/1st hr",
+      "refRange": "0 - 20",
+      "flag": "high",
+      "standardName": "esr"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "FBS",
+      "value": "118",
+      "unit": "mg/dL",
+      "refRange": "70 - 100",
+      "flag": "high",
+      "standardName": "glucose_fasting"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "PPBS",
+      "value": "162",
+      "unit": "mg/dL",
+      "refRange": "< 140",
+      "flag": "high",
+      "standardName": "glucose_post_prandial"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Glycated Haemoglobin (HbA1c)",
+      "value": "6.4",
+      "unit": "%",
+      "refRange": "4.0 - 5.6",
+      "flag": "high",
+      "standardName": "hba1c"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "S. Creatinine",
+      "value": "1.32",
+      "unit": "mg/dL",
+      "refRange": "0.50 - 1.10",
+      "flag": "high",
+      "standardName": "creatinine"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "BUN",
+      "value": "21",
+      "unit": "mg/dL",
+      "refRange": "7 - 20",
+      "flag": "high",
+      "standardName": "blood_urea_nitrogen"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "S. Uric Acid",
+      "value": "6.2",
+      "unit": "mg/dL",
+      "refRange": "2.6 - 6.0",
+      "flag": "high",
+      "standardName": "uric_acid"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "eGFR (CKD-EPI)",
+      "value": "48",
+      "unit": "mL/min/1.73m²",
+      "refRange": "> 90",
+      "flag": "low",
+      "standardName": "egfr"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Na+",
+      "value": "138",
+      "unit": "mmol/L",
+      "refRange": "135 - 145",
+      "flag": "normal",
+      "standardName": "sodium"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "K+",
+      "value": "5.3",
+      "unit": "mmol/L",
+      "refRange": "3.5 - 5.1",
+      "flag": "high",
+      "standardName": "potassium"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "TG",
+      "value": "212",
+      "unit": "mg/dL",
+      "refRange": "< 150",
+      "flag": "high",
+      "standardName": "triglycerides"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "HDL-C",
+      "value": "44",
+      "unit": "mg/dL",
+      "refRange": "> 50",
+      "flag": "low",
+      "standardName": "hdl_cholesterol"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Non HDL-C",
+      "value": "168",
+      "unit": "mg/dL",
+      "refRange": "< 130",
+      "flag": "high",
+      "standardName": "non_hdl_cholesterol"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "SGPT",
+      "value": "41",
+      "unit": "U/L",
+      "refRange": "< 35",
+      "flag": "high",
+      "standardName": "alt_sgpt"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "SGOT",
+      "value": "30",
+      "unit": "U/L",
+      "refRange": "< 35",
+      "flag": "normal",
+      "standardName": "ast_sgot"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Bilirubin (Conjugated)",
+      "value": "0.2",
+      "unit": "mg/dL",
+      "refRange": "0.0 - 0.3",
+      "flag": "normal",
+      "standardName": "bilirubin_direct"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Total Proteins",
+      "value": "7.1",
+      "unit": "g/dL",
+      "refRange": "6.4 - 8.3",
+      "flag": "normal",
+      "standardName": "total_protein"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "25-OH Vit. D",
+      "value": "18.2",
+      "unit": "ng/mL",
+      "refRange": "30 - 100",
+      "flag": "low",
+      "standardName": "vitamin_d_25oh"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Cyanocobalamin",
+      "value": "412",
+      "unit": "pg/mL",
+      "refRange": "211 - 911",
+      "flag": "normal",
+      "standardName": "vitamin_b12"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "FT4",
+      "value": "1.12",
+      "unit": "ng/dL",
+      "refRange": "0.89 - 1.76",
+      "flag": "normal",
+      "standardName": "free_t4"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "T3, Total",
+      "value": "1.05",
+      "unit": "ng/mL",
+      "refRange": "0.80 - 2.00",
+      "flag": "normal",
+      "standardName": "total_t3"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "S. Ferritin",
+      "value": "22",
+      "unit": "ng/mL",
+      "refRange": "13 - 150",
+      "flag": "normal",
+      "standardName": "ferritin"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "CRP (Quantitative)",
+      "value": "14.5",
+      "unit": "mg/L",
+      "refRange": "< 5.0",
+      "flag": "high",
+      "standardName": "crp"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Serum Zinc",
+      "value": "72",
+      "unit": "µg/dL",
+      "refRange": "70 - 120",
+      "flag": "normal",
+      "standardName": "other"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Lipoprotein (a)",
+      "value": "28",
+      "unit": "mg/dL",
+      "refRange": "< 30",
+      "flag": "normal",
+      "standardName": "other"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Albumin",
+      "value": "Trace",
+      "unit": "",
+      "refRange": "Nil",
+      "flag": "abnormal",
+      "standardName": "urine_protein"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Sugar",
+      "value": "Nil",
+      "unit": "",
+      "refRange": "Nil",
+      "flag": "normal",
+      "standardName": "urine_glucose"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Pus Cells",
+      "value": "2-4",
+      "unit": "/hpf",
+      "refRange": "0-5",
+      "flag": "normal",
+      "standardName": "urine_pus_cells"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "RBCs",
+      "value": "Nil",
+      "unit": "/hpf",
+      "refRange": "Nil",
+      "flag": "normal",
+      "standardName": "urine_rbc"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Epithelial Cells",
+      "value": "Few",
+      "unit": "/hpf",
+      "refRange": "Few",
+      "flag": "normal",
+      "standardName": "urine_epithelial_cells"
+     },
+     {
+      "section": "SEROLOGY",
+      "name": "Dengue NS1 Ag",
+      "value": "Negative",
+      "unit": "",
+      "refRange": "Negative",
+      "flag": "normal",
+      "standardName": "dengue_ns1"
+     },
+     {
+      "section": "SEROLOGY",
+      "name": "Widal (S. typhi TO)",
+      "value": "1:40",
+      "unit": "titre",
+      "refRange": "< 1:80",
+      "flag": "normal",
+      "standardName": "widal_o"
+     },
+     {
+      "section": "SEROLOGY",
+      "name": "HBsAg",
+      "value": "Non-reactive",
+      "unit": "",
+      "refRange": "Non-reactive",
+      "flag": "normal",
+      "standardName": "hbsag"
+     }
+    ],
+    "medicines": [],
+    "notes": "",
+    "summary": "Blood sugar markers are elevated, including fasting and post-meal glucose and HbA1c. Creatinine and BUN are mildly high with a low eGFR, while potassium and uric acid are also slightly elevated. Triglycerides and non-HDL cholesterol are high, HDL cholesterol is low, and vitamin D is low. White blood cells, ESR and CRP are elevated, platelets and lymphocyte percentage are low, and trace urine albumin is present."
+   }
+  },
+  {
+   "variant": "before",
+   "file": "radiology.pdf",
+   "run": 1,
+   "firstRowMs": 5711,
+   "totalMs": 7671,
+   "tokens": {
+    "in": 994,
+    "out": 711,
+    "reasoning": 196
+   },
+   "isMedicalReport": true,
+   "values": 0,
+   "units": 0,
+   "flags": 0,
+   "of": 0,
+   "medicines": 0,
+   "medicinesOf": 0,
+   "dateOk": true,
+   "extras": [
+    "LIVER=Mildly enlarged, measures 15.6 cm. Diffusely increased echogenicity, suggestive of grade I fatty liver. No focal lesion. Intrahepatic biliary radicles are not dilated.",
+    "GALL BLADDER=Well distended. No calculi. Wall thickness normal.",
+    "CBD=Normal in calibre (4 mm).",
+    "PANCREAS=Normal in size and echotexture.",
+    "SPLEEN=Normal in size (10.2 cm) and echotexture.",
+    "KIDNEYS=Right kidney 10.1 cm, left kidney 10.4 cm. Normal size and cortical echogenicity. No calculus or hydronephrosis.",
+    "URINARY BLADDER=Well distended, normal wall. No calculus.",
+    "PROSTATE=Normal in size (volume 18 cc).",
+    "Free fluid=No free fluid in the abdomen."
+   ],
+   "misses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Radiology report",
+    "reportDate": "2026-08-10",
+    "facility": "Lotus Imaging & Diagnostics",
+    "tests": [
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "LIVER",
+      "value": "Mildly enlarged, measures 15.6 cm. Diffusely increased echogenicity, suggestive of grade I fatty liver. No focal lesion. Intrahepatic biliary radicles are not dilated.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "GALL BLADDER",
+      "value": "Well distended. No calculi. Wall thickness normal.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "CBD",
+      "value": "Normal in calibre (4 mm).",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "PANCREAS",
+      "value": "Normal in size and echotexture.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "SPLEEN",
+      "value": "Normal in size (10.2 cm) and echotexture.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "KIDNEYS",
+      "value": "Right kidney 10.1 cm, left kidney 10.4 cm. Normal size and cortical echogenicity. No calculus or hydronephrosis.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "URINARY BLADDER",
+      "value": "Well distended, normal wall. No calculus.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "PROSTATE",
+      "value": "Normal in size (volume 18 cc).",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "Free fluid",
+      "value": "No free fluid in the abdomen.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     }
+    ],
+    "medicines": [],
+    "summary": "The liver is mildly enlarged and shows grade I fatty change. No other significant abnormality was detected in the abdomen. The report advises correlation with liver function tests and a follow-up ultrasound in 6 months."
+   }
+  },
+  {
+   "variant": "after",
+   "file": "radiology.pdf",
+   "run": 1,
+   "totalMs": 5539,
+   "tokens": {
+    "in": 1848,
+    "out": 336,
+    "reasoning": 0
+   },
+   "isMedicalReport": true,
+   "values": 0,
+   "units": 0,
+   "flags": 0,
+   "of": 0,
+   "medicines": 0,
+   "medicinesOf": 0,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "notesMissing": [],
+   "notesUnwanted": [],
+   "notesChars": 801,
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Radiology report",
+    "reportDate": "2026-08-10",
+    "facility": "Lotus Imaging & Diagnostics",
+    "tests": [],
+    "medicines": [],
+    "notes": "LIVER: Mildly enlarged, measures 15.6 cm. Diffusely increased echogenicity, suggestive of grade I fatty liver. No focal lesion. Intrahepatic biliary radicles are not dilated.\n\nGALL BLADDER: Well distended. No calculi. Wall thickness normal.\n\nCBD: Normal in calibre (4 mm).\n\nPANCREAS: Normal in size and echotexture.\n\nSPLEEN: Normal in size (10.2 cm) and echotexture.\n\nKIDNEYS: Right kidney 10.1 cm, left kidney 10.4 cm. Normal size and cortical echogenicity. No calculus or hydronephrosis.\n\nURINARY BLADDER: Well distended, normal wall. No calculus.\n\nPROSTATE: Normal in size (volume 18 cc).\n\nNo free fluid in the abdomen.\n\nIMPRESSION: Mild hepatomegaly with grade I fatty liver. No other significant abnormality detected.\nAdvice: Correlate with liver function tests. Follow-up ultrasound in 6 months.",
+    "summary": "The liver is mildly enlarged and shows mild (grade I) fatty change. The rest of the abdominal ultrasound shows no significant abnormality. Correlation with liver function tests and a follow-up ultrasound in 6 months are advised."
+   }
+  },
+  {
+   "variant": "before",
+   "file": "discharge.pdf",
+   "run": 1,
+   "firstRowMs": 4408,
+   "totalMs": 6188,
+   "tokens": {
+    "in": 2753,
+    "out": 423,
+    "reasoning": 0
+   },
+   "isMedicalReport": true,
+   "values": 3,
+   "units": 3,
+   "flags": 3,
+   "of": 3,
+   "medicines": 3,
+   "medicinesOf": 3,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Discharge summary",
+    "reportDate": "2026-09-14",
+    "facility": "Sri Venkateswara Multispeciality Hospital",
+    "tests": [
+     {
+      "section": "Platelet count",
+      "name": "Platelet count (10-Sep-2026)",
+      "value": "62,000",
+      "unit": "/cumm",
+      "refRange": "1,50,000 - 4,10,000",
+      "flag": "low"
+     },
+     {
+      "section": "Platelet count",
+      "name": "Platelet count (12-Sep-2026)",
+      "value": "48,000",
+      "unit": "/cumm",
+      "refRange": "1,50,000 - 4,10,000",
+      "flag": "low"
+     },
+     {
+      "section": "Platelet count",
+      "name": "Platelet count (14-Sep-2026)",
+      "value": "1,12,000",
+      "unit": "/cumm",
+      "refRange": "1,50,000 - 4,10,000",
+      "flag": "low"
+     }
+    ],
+    "medicines": [
+     {
+      "name": "Tab. Paracetamol",
+      "dosage": "650 mg",
+      "frequency": "Only if fever above 100°F, at most 3 times a day",
+      "duration": "5 days",
+      "instructions": ""
+     },
+     {
+      "name": "ORS sachet",
+      "dosage": "1 sachet in 1 litre of water",
+      "frequency": "Sip through the day",
+      "duration": "5 days",
+      "instructions": ""
+     },
+     {
+      "name": "Tab. Pantoprazole",
+      "dosage": "40 mg",
+      "frequency": "Once daily",
+      "duration": "5 days",
+      "instructions": "before breakfast"
+     }
+    ],
+    "summary": "Platelet counts were below the printed reference range on all three dates, falling from 62,000 /cumm to 48,000 /cumm before improving to 1,12,000 /cumm at discharge. The latest count remained low compared with the reference range of 1,50,000 - 4,10,000. The report advises repeating the CBC after 3 days and seeking urgent care for bleeding, black stools, severe abdominal pain, or persistent vomiting."
+   }
+  },
+  {
+   "variant": "after",
+   "file": "discharge.pdf",
+   "run": 1,
+   "firstRowMs": 6473,
+   "totalMs": 9268,
+   "tokens": {
+    "in": 3607,
+    "out": 810,
+    "reasoning": 199
+   },
+   "isMedicalReport": true,
+   "values": 3,
+   "units": 3,
+   "flags": 3,
+   "of": 3,
+   "medicines": 3,
+   "medicinesOf": 3,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "notesMissing": [],
+   "notesUnwanted": [],
+   "notesChars": 730,
+   "standardName": 3,
+   "stdMisses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Discharge summary",
+    "reportDate": "2026-09-14",
+    "facility": "Sri Venkateswara Multispeciality Hospital",
+    "tests": [
+     {
+      "section": "Platelet count — 10-Sep-2026",
+      "name": "Platelet count",
+      "value": "62000",
+      "unit": "/cumm",
+      "refRange": "1,50,000 - 4,10,000",
+      "flag": "low",
+      "standardName": "platelet_count"
+     },
+     {
+      "section": "Platelet count — 12-Sep-2026",
+      "name": "Platelet count",
+      "value": "48000",
+      "unit": "/cumm",
+      "refRange": "1,50,000 - 4,10,000",
+      "flag": "low",
+      "standardName": "platelet_count"
+     },
+     {
+      "section": "Platelet count — 14-Sep-2026",
+      "name": "Platelet count",
+      "value": "112000",
+      "unit": "/cumm",
+      "refRange": "1,50,000 - 4,10,000",
+      "flag": "low",
+      "standardName": "platelet_count"
+     }
+    ],
+    "medicines": [
+     {
+      "name": "Tab. Paracetamol",
+      "dosage": "650 mg",
+      "frequency": "at most 3 times a day",
+      "duration": "5 days",
+      "instructions": "Only if fever above 100°F"
+     },
+     {
+      "name": "ORS sachet",
+      "dosage": "1 sachet in 1 litre of water",
+      "frequency": "Sip through the day",
+      "duration": "5 days",
+      "instructions": ""
+     },
+     {
+      "name": "Tab. Pantoprazole",
+      "dosage": "40 mg",
+      "frequency": "Once daily",
+      "duration": "5 days",
+      "instructions": "before breakfast"
+     }
+    ],
+    "notes": "Diagnosis\nDengue fever (NS1 antigen positive) with thrombocytopenia. No warning signs at discharge.\n\nCourse in hospital\nAdmitted with fever for 3 days, body aches and vomiting. Treated with IV fluids and antipyretics. Platelets fell to 48,000/cumm on day 3 and recovered without transfusion. No bleeding. Afebrile for 48 hours before discharge, taking oral fluids well.\n\nAdvice on discharge\nDrink plenty of oral fluids, about 3 litres a day.\nDo not take painkillers such as ibuprofen, aspirin or other NSAIDs.\nRepeat CBC (platelet count) after 3 days.\nCome back at once for bleeding from gums or nose, black stools, severe abdominal pain or persistent vomiting.\n\nFollow-up: General Medicine OPD on 17-Sep-2026 with the CBC report.",
+    "summary": "The platelet count was below the reference range on all three dates, reaching a low of 48000/cumm before improving to 112000/cumm at discharge. No bleeding was reported, and the patient had been without fever for 48 hours and was drinking fluids well. A repeat CBC was advised after 3 days, with urgent review for bleeding, black stools, severe abdominal pain, or persistent vomiting."
+   }
+  },
+  {
+   "variant": "before",
+   "file": "invoice.pdf",
+   "run": 1,
+   "totalMs": 4023,
+   "tokens": {
+    "in": 1480,
+    "out": 51,
+    "reasoning": 0
+   },
+   "isMedicalReport": false,
+   "rejected": true,
+   "raw": {
+    "isMedicalReport": false,
+    "rejectReason": "This document is a tax invoice for electronics, not a medical report.",
+    "reportType": "",
+    "reportDate": "",
+    "facility": "",
+    "tests": [],
+    "medicines": [],
+    "summary": ""
+   }
+  },
+  {
+   "variant": "after",
+   "file": "invoice.pdf",
+   "run": 1,
+   "totalMs": 3319,
+   "tokens": {
+    "in": 2334,
+    "out": 53,
+    "reasoning": 0
+   },
+   "isMedicalReport": false,
+   "rejected": true,
+   "raw": {
+    "isMedicalReport": false,
+    "rejectReason": "This is a tax invoice for electronic products, not a medical report.",
+    "reportType": "",
+    "reportDate": "",
+    "facility": "",
+    "tests": [],
+    "medicines": [],
+    "notes": "",
+    "summary": ""
+   }
+  },
+  {
+   "variant": "after",
+   "file": "lab-report.pdf",
+   "run": 2,
+   "firstRowMs": 5513,
+   "totalMs": 12373,
+   "tokens": {
+    "in": 4898,
+    "out": 1619,
+    "reasoning": 218
+   },
+   "isMedicalReport": true,
+   "values": 23,
+   "units": 23,
+   "flags": 23,
+   "of": 23,
+   "medicines": 3,
+   "medicinesOf": 3,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "notesMissing": [],
+   "notesUnwanted": [],
+   "notesChars": 143,
+   "standardName": 23,
+   "stdMisses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Lab report with prescription",
+    "reportDate": "2026-11-02",
+    "facility": "Sunrise Diagnostics",
+    "tests": [
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Haemoglobin",
+      "value": "11.2",
+      "unit": "g/dL",
+      "refRange": "13.0 - 17.0",
+      "flag": "low",
+      "standardName": "haemoglobin"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total RBC Count",
+      "value": "4.62",
+      "unit": "million/µL",
+      "refRange": "4.5 - 5.5",
+      "flag": "normal",
+      "standardName": "rbc_count"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Packed Cell Volume (PCV)",
+      "value": "36.1",
+      "unit": "%",
+      "refRange": "40 - 50",
+      "flag": "low",
+      "standardName": "pcv_haematocrit"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCV",
+      "value": "78.1",
+      "unit": "fL",
+      "refRange": "83 - 101",
+      "flag": "low",
+      "standardName": "mcv"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCH",
+      "value": "24.2",
+      "unit": "pg",
+      "refRange": "27 - 32",
+      "flag": "low",
+      "standardName": "mch"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCHC",
+      "value": "31.0",
+      "unit": "g/dL",
+      "refRange": "31.5 - 34.5",
+      "flag": "low",
+      "standardName": "mchc"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total WBC Count",
+      "value": "7850",
+      "unit": "cells/µL",
+      "refRange": "4,000 - 10,000",
+      "flag": "normal",
+      "standardName": "wbc_count"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Neutrophils",
+      "value": "62",
+      "unit": "%",
+      "refRange": "40 - 80",
+      "flag": "normal",
+      "standardName": "neutrophils_percent"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Lymphocytes",
+      "value": "29",
+      "unit": "%",
+      "refRange": "20 - 40",
+      "flag": "normal",
+      "standardName": "lymphocytes_percent"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Eosinophils",
+      "value": "7",
+      "unit": "%",
+      "refRange": "1 - 6",
+      "flag": "high",
+      "standardName": "eosinophils_percent"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Platelet Count",
+      "value": "2.45",
+      "unit": "lakh/µL",
+      "refRange": "1.5 - 4.1",
+      "flag": "normal",
+      "standardName": "platelet_count"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "Fasting Blood Glucose",
+      "value": "132",
+      "unit": "mg/dL",
+      "refRange": "70 - 100",
+      "flag": "high",
+      "standardName": "glucose_fasting"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "HbA1c",
+      "value": "7.1",
+      "unit": "%",
+      "refRange": "Non-diabetic < 5.7; Pre-diabetic 5.7 - 6.4; Diabetic ≥ 6.5",
+      "flag": "high",
+      "standardName": "hba1c"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Total Cholesterol",
+      "value": "226",
+      "unit": "mg/dL",
+      "refRange": "< 200",
+      "flag": "high",
+      "standardName": "total_cholesterol"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Triglycerides",
+      "value": "188",
+      "unit": "mg/dL",
+      "refRange": "< 150",
+      "flag": "high",
+      "standardName": "triglycerides"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "HDL Cholesterol",
+      "value": "38",
+      "unit": "mg/dL",
+      "refRange": "> 40",
+      "flag": "low",
+      "standardName": "hdl_cholesterol"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "LDL Cholesterol (calculated)",
+      "value": "150",
+      "unit": "mg/dL",
+      "refRange": "< 100",
+      "flag": "high",
+      "standardName": "ldl_cholesterol"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "VLDL Cholesterol",
+      "value": "37.6",
+      "unit": "mg/dL",
+      "refRange": "< 40",
+      "flag": "normal",
+      "standardName": "vldl_cholesterol"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Total Bilirubin",
+      "value": "0.8",
+      "unit": "mg/dL",
+      "refRange": "0.3 - 1.2",
+      "flag": "normal",
+      "standardName": "bilirubin_total"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGOT (AST)",
+      "value": "31",
+      "unit": "U/L",
+      "refRange": "< 40",
+      "flag": "normal",
+      "standardName": "ast_sgot"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGPT (ALT)",
+      "value": "58",
+      "unit": "U/L",
+      "refRange": "< 41",
+      "flag": "high",
+      "standardName": "alt_sgpt"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Alkaline Phosphatase",
+      "value": "96",
+      "unit": "U/L",
+      "refRange": "40 - 129",
+      "flag": "normal",
+      "standardName": "alkaline_phosphatase"
+     },
+     {
+      "section": "THYROID",
+      "name": "TSH",
+      "value": "3.42",
+      "unit": "µIU/mL",
+      "refRange": "0.27 - 4.20",
+      "flag": "normal",
+      "standardName": "tsh"
+     }
+    ],
+    "medicines": [
+     {
+      "name": "Tab. Metformin",
+      "dosage": "500 mg",
+      "frequency": "1 tablet twice daily",
+      "duration": "3 months",
+      "instructions": "after food"
+     },
+     {
+      "name": "Tab. Atorvastatin",
+      "dosage": "10 mg",
+      "frequency": "1 tablet at bedtime",
+      "duration": "3 months",
+      "instructions": ""
+     },
+     {
+      "name": "Cap. Ferrous ascorbate",
+      "dosage": "100 mg",
+      "frequency": "once daily",
+      "duration": "1 month",
+      "instructions": "before breakfast"
+     }
+    ],
+    "notes": "Interpretation: Microcytic hypochromic picture; correlate with iron studies. Mild eosinophilia.\n\nRepeat HbA1c and lipid profile after 3 months.",
+    "summary": "Fasting glucose and HbA1c are elevated, indicating higher-than-recommended blood sugar levels. Total cholesterol, triglycerides and LDL are high, while protective HDL cholesterol is low. Haemoglobin, PCV, MCV, MCH and MCHC are low, matching the reported microcytic hypochromic blood picture; iron studies were advised. Eosinophils and ALT are mildly elevated, while the remaining listed blood counts, liver markers and TSH are within their reference ranges."
+   }
+  },
+  {
+   "variant": "before",
+   "file": "lab-report.pdf",
+   "run": 2,
+   "firstRowMs": 5696,
+   "totalMs": 13628,
+   "tokens": {
+    "in": 4044,
+    "out": 1300,
+    "reasoning": 138
+   },
+   "isMedicalReport": true,
+   "values": 23,
+   "units": 23,
+   "flags": 23,
+   "of": 23,
+   "medicines": 3,
+   "medicinesOf": 3,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Lab report with prescription",
+    "reportDate": "2026-11-02",
+    "facility": "Sunrise Diagnostics",
+    "tests": [
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Haemoglobin",
+      "value": "11.2",
+      "unit": "g/dL",
+      "refRange": "13.0 - 17.0",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total RBC Count",
+      "value": "4.62",
+      "unit": "million/µL",
+      "refRange": "4.5 - 5.5",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Packed Cell Volume (PCV)",
+      "value": "36.1",
+      "unit": "%",
+      "refRange": "40 - 50",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCV",
+      "value": "78.1",
+      "unit": "fL",
+      "refRange": "83 - 101",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCH",
+      "value": "24.2",
+      "unit": "pg",
+      "refRange": "27 - 32",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCHC",
+      "value": "31.0",
+      "unit": "g/dL",
+      "refRange": "31.5 - 34.5",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total WBC Count",
+      "value": "7850",
+      "unit": "cells/µL",
+      "refRange": "4,000 - 10,000",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Neutrophils",
+      "value": "62",
+      "unit": "%",
+      "refRange": "40 - 80",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Lymphocytes",
+      "value": "29",
+      "unit": "%",
+      "refRange": "20 - 40",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Eosinophils",
+      "value": "7",
+      "unit": "%",
+      "refRange": "1 - 6",
+      "flag": "high"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Platelet Count",
+      "value": "2.45",
+      "unit": "lakh/µL",
+      "refRange": "1.5 - 4.1",
+      "flag": "normal"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "Fasting Blood Glucose",
+      "value": "132",
+      "unit": "mg/dL",
+      "refRange": "70 - 100",
+      "flag": "high"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "HbA1c",
+      "value": "7.1",
+      "unit": "%",
+      "refRange": "Non-diabetic < 5.7; Pre-diabetic 5.7 - 6.4; Diabetic ≥ 6.5",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Total Cholesterol",
+      "value": "226",
+      "unit": "mg/dL",
+      "refRange": "< 200",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Triglycerides",
+      "value": "188",
+      "unit": "mg/dL",
+      "refRange": "< 150",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "HDL Cholesterol",
+      "value": "38",
+      "unit": "mg/dL",
+      "refRange": "> 40",
+      "flag": "low"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "LDL Cholesterol (calculated)",
+      "value": "150",
+      "unit": "mg/dL",
+      "refRange": "< 100",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "VLDL Cholesterol",
+      "value": "37.6",
+      "unit": "mg/dL",
+      "refRange": "< 40",
+      "flag": "normal"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Total Bilirubin",
+      "value": "0.8",
+      "unit": "mg/dL",
+      "refRange": "0.3 - 1.2",
+      "flag": "normal"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGOT (AST)",
+      "value": "31",
+      "unit": "U/L",
+      "refRange": "< 40",
+      "flag": "normal"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGPT (ALT)",
+      "value": "58",
+      "unit": "U/L",
+      "refRange": "< 41",
+      "flag": "high"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Alkaline Phosphatase",
+      "value": "96",
+      "unit": "U/L",
+      "refRange": "40 - 129",
+      "flag": "normal"
+     },
+     {
+      "section": "THYROID",
+      "name": "TSH",
+      "value": "3.42",
+      "unit": "µIU/mL",
+      "refRange": "0.27 - 4.20",
+      "flag": "normal"
+     }
+    ],
+    "medicines": [
+     {
+      "name": "Metformin",
+      "dosage": "500 mg",
+      "frequency": "1 tablet twice daily",
+      "duration": "3 months",
+      "instructions": "after food"
+     },
+     {
+      "name": "Atorvastatin",
+      "dosage": "10 mg",
+      "frequency": "1 tablet at bedtime",
+      "duration": "3 months",
+      "instructions": ""
+     },
+     {
+      "name": "Ferrous ascorbate",
+      "dosage": "100 mg",
+      "frequency": "once daily",
+      "duration": "1 month",
+      "instructions": "before breakfast"
+     }
+    ],
+    "summary": "Haemoglobin, packed cell volume, MCV, MCH and MCHC are low, reflecting small, less strongly colored red blood cells; eosinophils are mildly raised. Fasting glucose and HbA1c are high and relate to blood sugar control. Total cholesterol, triglycerides and LDL are high, while protective HDL is low. ALT is raised, while the other listed liver results and TSH are within their reference intervals."
+   }
+  },
+  {
+   "variant": "after",
+   "file": "lab-photo.jpg",
+   "run": 2,
+   "firstRowMs": 6721,
+   "totalMs": 13651,
+   "tokens": {
+    "in": 4504,
+    "out": 1578,
+    "reasoning": 187
+   },
+   "isMedicalReport": true,
+   "values": 23,
+   "units": 23,
+   "flags": 23,
+   "of": 23,
+   "medicines": 3,
+   "medicinesOf": 3,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "notesMissing": [],
+   "notesUnwanted": [],
+   "notesChars": 142,
+   "standardName": 23,
+   "stdMisses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Lab report with prescription/advice",
+    "reportDate": "2026-11-02",
+    "facility": "Sunrise Diagnostics",
+    "tests": [
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Haemoglobin",
+      "value": "11.2",
+      "unit": "g/dL",
+      "refRange": "13.0 - 17.0",
+      "flag": "low",
+      "standardName": "haemoglobin"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total RBC Count",
+      "value": "4.62",
+      "unit": "million/µL",
+      "refRange": "4.5 - 5.5",
+      "flag": "normal",
+      "standardName": "rbc_count"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Packed Cell Volume (PCV)",
+      "value": "36.1",
+      "unit": "%",
+      "refRange": "40 - 50",
+      "flag": "low",
+      "standardName": "pcv_haematocrit"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCV",
+      "value": "78.1",
+      "unit": "fL",
+      "refRange": "83 - 101",
+      "flag": "low",
+      "standardName": "mcv"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCH",
+      "value": "24.2",
+      "unit": "pg",
+      "refRange": "27 - 32",
+      "flag": "low",
+      "standardName": "mch"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCHC",
+      "value": "31.0",
+      "unit": "g/dL",
+      "refRange": "31.5 - 34.5",
+      "flag": "low",
+      "standardName": "mchc"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total WBC Count",
+      "value": "7850",
+      "unit": "cells/µL",
+      "refRange": "4000 - 10000",
+      "flag": "normal",
+      "standardName": "wbc_count"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Neutrophils",
+      "value": "62",
+      "unit": "%",
+      "refRange": "40 - 80",
+      "flag": "normal",
+      "standardName": "neutrophils_percent"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Lymphocytes",
+      "value": "29",
+      "unit": "%",
+      "refRange": "20 - 40",
+      "flag": "normal",
+      "standardName": "lymphocytes_percent"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Eosinophils",
+      "value": "7",
+      "unit": "%",
+      "refRange": "1 - 6",
+      "flag": "high",
+      "standardName": "eosinophils_percent"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Platelet Count",
+      "value": "2.45",
+      "unit": "lakh/µL",
+      "refRange": "1.5 - 4.1",
+      "flag": "normal",
+      "standardName": "platelet_count"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "Fasting Blood Glucose",
+      "value": "132",
+      "unit": "mg/dL",
+      "refRange": "70 - 100",
+      "flag": "high",
+      "standardName": "glucose_fasting"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "HbA1c",
+      "value": "7.1",
+      "unit": "%",
+      "refRange": "Non-diabetic < 5.7; Pre-diabetic 5.7 - 6.4; Diabetic ≥ 6.5",
+      "flag": "high",
+      "standardName": "hba1c"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Total Cholesterol",
+      "value": "226",
+      "unit": "mg/dL",
+      "refRange": "< 200",
+      "flag": "high",
+      "standardName": "total_cholesterol"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Triglycerides",
+      "value": "188",
+      "unit": "mg/dL",
+      "refRange": "< 150",
+      "flag": "high",
+      "standardName": "triglycerides"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "HDL Cholesterol",
+      "value": "38",
+      "unit": "mg/dL",
+      "refRange": "> 40",
+      "flag": "low",
+      "standardName": "hdl_cholesterol"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "LDL Cholesterol (calculated)",
+      "value": "150",
+      "unit": "mg/dL",
+      "refRange": "< 100",
+      "flag": "high",
+      "standardName": "ldl_cholesterol"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "VLDL Cholesterol",
+      "value": "37.6",
+      "unit": "mg/dL",
+      "refRange": "< 40",
+      "flag": "normal",
+      "standardName": "vldl_cholesterol"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Total Bilirubin",
+      "value": "0.8",
+      "unit": "mg/dL",
+      "refRange": "0.3 - 1.2",
+      "flag": "normal",
+      "standardName": "bilirubin_total"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGOT (AST)",
+      "value": "31",
+      "unit": "U/L",
+      "refRange": "< 40",
+      "flag": "normal",
+      "standardName": "ast_sgot"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGPT (ALT)",
+      "value": "58",
+      "unit": "U/L",
+      "refRange": "< 41",
+      "flag": "high",
+      "standardName": "alt_sgpt"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Alkaline Phosphatase",
+      "value": "96",
+      "unit": "U/L",
+      "refRange": "40 - 129",
+      "flag": "normal",
+      "standardName": "alkaline_phosphatase"
+     },
+     {
+      "section": "THYROID",
+      "name": "TSH",
+      "value": "3.42",
+      "unit": "µIU/mL",
+      "refRange": "0.27 - 4.20",
+      "flag": "normal",
+      "standardName": "tsh"
+     }
+    ],
+    "medicines": [
+     {
+      "name": "Metformin",
+      "dosage": "500 mg",
+      "frequency": "twice daily",
+      "duration": "3 months",
+      "instructions": "1 tablet after food"
+     },
+     {
+      "name": "Atorvastatin",
+      "dosage": "10 mg",
+      "frequency": "at bedtime",
+      "duration": "3 months",
+      "instructions": "1 tablet"
+     },
+     {
+      "name": "Ferrous ascorbate",
+      "dosage": "100 mg",
+      "frequency": "once daily",
+      "duration": "1 month",
+      "instructions": "1 capsule before breakfast"
+     }
+    ],
+    "notes": "Interpretation: Microcytic hypochromic picture, correlate with iron studies. Mild eosinophilia.\nRepeat HbA1c and lipid profile after 3 months.",
+    "summary": "Haemoglobin and red-cell indices are low, showing a microcytic, hypochromic blood picture; the report advises correlation with iron studies. Fasting glucose and HbA1c are high, while total cholesterol, triglycerides and LDL are high and HDL is low. ALT is elevated, and eosinophils are mildly increased. White blood cell count, platelets, bilirubin, AST, alkaline phosphatase and TSH are within the printed reference intervals."
+   }
+  },
+  {
+   "variant": "before",
+   "file": "lab-photo.jpg",
+   "run": 2,
+   "firstRowMs": 6840,
+   "totalMs": 12867,
+   "tokens": {
+    "in": 3650,
+    "out": 1291,
+    "reasoning": 114
+   },
+   "isMedicalReport": true,
+   "values": 23,
+   "units": 23,
+   "flags": 23,
+   "of": 23,
+   "medicines": 3,
+   "medicinesOf": 3,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Lab report with prescription",
+    "reportDate": "2026-11-02",
+    "facility": "Sunrise Diagnostics",
+    "tests": [
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Haemoglobin",
+      "value": "11.2",
+      "unit": "g/dL",
+      "refRange": "13.0 - 17.0",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total RBC Count",
+      "value": "4.62",
+      "unit": "million/µL",
+      "refRange": "4.5 - 5.5",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Packed Cell Volume (PCV)",
+      "value": "36.1",
+      "unit": "%",
+      "refRange": "40 - 50",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCV",
+      "value": "78.1",
+      "unit": "fL",
+      "refRange": "83 - 101",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCH",
+      "value": "24.2",
+      "unit": "pg",
+      "refRange": "27 - 32",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCHC",
+      "value": "31.0",
+      "unit": "g/dL",
+      "refRange": "31.5 - 34.5",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total WBC Count",
+      "value": "7850",
+      "unit": "cells/µL",
+      "refRange": "4000 - 10000",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Neutrophils",
+      "value": "62",
+      "unit": "%",
+      "refRange": "40 - 80",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Lymphocytes",
+      "value": "29",
+      "unit": "%",
+      "refRange": "20 - 40",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Eosinophils",
+      "value": "7",
+      "unit": "%",
+      "refRange": "1 - 6",
+      "flag": "high"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Platelet Count",
+      "value": "2.45",
+      "unit": "lakh/µL",
+      "refRange": "1.5 - 4.1",
+      "flag": "normal"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "Fasting Blood Glucose",
+      "value": "132",
+      "unit": "mg/dL",
+      "refRange": "70 - 100",
+      "flag": "high"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "HbA1c",
+      "value": "7.1",
+      "unit": "%",
+      "refRange": "Non-diabetic < 5.7; Pre-diabetic 5.7 - 6.4; Diabetic ≥ 6.5",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Total Cholesterol",
+      "value": "226",
+      "unit": "mg/dL",
+      "refRange": "< 200",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Triglycerides",
+      "value": "188",
+      "unit": "mg/dL",
+      "refRange": "< 150",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "HDL Cholesterol",
+      "value": "38",
+      "unit": "mg/dL",
+      "refRange": "> 40",
+      "flag": "low"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "LDL Cholesterol (calculated)",
+      "value": "150",
+      "unit": "mg/dL",
+      "refRange": "< 100",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "VLDL Cholesterol",
+      "value": "37.6",
+      "unit": "mg/dL",
+      "refRange": "< 40",
+      "flag": "normal"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Total Bilirubin",
+      "value": "0.8",
+      "unit": "mg/dL",
+      "refRange": "0.3 - 1.2",
+      "flag": "normal"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGOT (AST)",
+      "value": "31",
+      "unit": "U/L",
+      "refRange": "< 40",
+      "flag": "normal"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGPT (ALT)",
+      "value": "58",
+      "unit": "U/L",
+      "refRange": "< 41",
+      "flag": "high"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Alkaline Phosphatase",
+      "value": "96",
+      "unit": "U/L",
+      "refRange": "40 - 129",
+      "flag": "normal"
+     },
+     {
+      "section": "THYROID",
+      "name": "TSH",
+      "value": "3.42",
+      "unit": "µIU/mL",
+      "refRange": "0.27 - 4.20",
+      "flag": "normal"
+     }
+    ],
+    "medicines": [
+     {
+      "name": "Metformin",
+      "dosage": "500 mg",
+      "frequency": "1 tablet twice daily",
+      "duration": "3 months",
+      "instructions": "after food"
+     },
+     {
+      "name": "Atorvastatin",
+      "dosage": "10 mg",
+      "frequency": "1 tablet at bedtime",
+      "duration": "3 months",
+      "instructions": ""
+     },
+     {
+      "name": "Ferrous ascorbate",
+      "dosage": "100 mg",
+      "frequency": "once daily",
+      "duration": "1 month",
+      "instructions": "before breakfast"
+     }
+    ],
+    "summary": "Haemoglobin, PCV, MCV, MCH and MCHC are low, indicating small, less haemoglobin-rich red blood cells; the report advises correlation with iron studies. Fasting glucose and HbA1c are high, while total cholesterol, triglycerides and LDL are high and HDL is low. Eosinophils are mildly raised, and the liver enzyme ALT is elevated. The remaining white-cell measures, platelets, bilirubin, AST, alkaline phosphatase and TSH are within their printed ranges."
+   }
+  },
+  {
+   "variant": "after",
+   "file": "lab-variants.pdf",
+   "run": 2,
+   "firstRowMs": 6045,
+   "totalMs": 16285,
+   "tokens": {
+    "in": 5403,
+    "out": 2246,
+    "reasoning": 126
+   },
+   "isMedicalReport": true,
+   "values": 43,
+   "units": 43,
+   "flags": 43,
+   "of": 43,
+   "medicines": 0,
+   "medicinesOf": 0,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "notesMissing": [],
+   "notesUnwanted": [],
+   "notesChars": 0,
+   "standardName": 43,
+   "stdMisses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Lab report",
+    "reportDate": "2026-10-20",
+    "facility": "CITYCARE PATHOLOGY",
+    "tests": [
+     {
+      "section": "HAEMATOLOGY",
+      "name": "Hb",
+      "value": "12.4",
+      "unit": "g/dL",
+      "refRange": "12.0 - 15.5",
+      "flag": "normal",
+      "standardName": "haemoglobin"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "RBC",
+      "value": "4.31",
+      "unit": "x10^6/µL",
+      "refRange": "3.8 - 4.8",
+      "flag": "normal",
+      "standardName": "rbc_count"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "HCT",
+      "value": "37.9",
+      "unit": "%",
+      "refRange": "36 - 46",
+      "flag": "normal",
+      "standardName": "pcv_haematocrit"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "MCV",
+      "value": "87.9",
+      "unit": "fL",
+      "refRange": "83 - 101",
+      "flag": "normal",
+      "standardName": "mcv"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "RDW",
+      "value": "13.1",
+      "unit": "%",
+      "refRange": "11.6 - 14.0",
+      "flag": "normal",
+      "standardName": "rdw_cv"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "TLC",
+      "value": "11.8",
+      "unit": "x10^3/µL",
+      "refRange": "4.0 - 10.0",
+      "flag": "high",
+      "standardName": "wbc_count"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "Polymorphs",
+      "value": "78",
+      "unit": "%",
+      "refRange": "40 - 80",
+      "flag": "normal",
+      "standardName": "neutrophils_percent"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "Lymphs",
+      "value": "16",
+      "unit": "%",
+      "refRange": "20 - 40",
+      "flag": "low",
+      "standardName": "lymphocytes_percent"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "AEC",
+      "value": "420",
+      "unit": "cells/µL",
+      "refRange": "40 - 440",
+      "flag": "normal",
+      "standardName": "absolute_eosinophil_count"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "PLT",
+      "value": "132",
+      "unit": "x10^3/µL",
+      "refRange": "150 - 410",
+      "flag": "low",
+      "standardName": "platelet_count"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "ESR (Westergren)",
+      "value": "34",
+      "unit": "mm/1st hr",
+      "refRange": "0 - 20",
+      "flag": "high",
+      "standardName": "esr"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "FBS",
+      "value": "118",
+      "unit": "mg/dL",
+      "refRange": "70 - 100",
+      "flag": "high",
+      "standardName": "glucose_fasting"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "PPBS",
+      "value": "162",
+      "unit": "mg/dL",
+      "refRange": "< 140",
+      "flag": "high",
+      "standardName": "glucose_post_prandial"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Glycated Haemoglobin (HbA1c)",
+      "value": "6.4",
+      "unit": "%",
+      "refRange": "4.0 - 5.6",
+      "flag": "high",
+      "standardName": "hba1c"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "S. Creatinine",
+      "value": "1.32",
+      "unit": "mg/dL",
+      "refRange": "0.50 - 1.10",
+      "flag": "high",
+      "standardName": "creatinine"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "BUN",
+      "value": "21",
+      "unit": "mg/dL",
+      "refRange": "7 - 20",
+      "flag": "high",
+      "standardName": "blood_urea_nitrogen"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "S. Uric Acid",
+      "value": "6.2",
+      "unit": "mg/dL",
+      "refRange": "2.6 - 6.0",
+      "flag": "high",
+      "standardName": "uric_acid"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "eGFR (CKD-EPI)",
+      "value": "48",
+      "unit": "mL/min/1.73m²",
+      "refRange": "> 90",
+      "flag": "low",
+      "standardName": "egfr"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Na+",
+      "value": "138",
+      "unit": "mmol/L",
+      "refRange": "135 - 145",
+      "flag": "normal",
+      "standardName": "sodium"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "K+",
+      "value": "5.3",
+      "unit": "mmol/L",
+      "refRange": "3.5 - 5.1",
+      "flag": "high",
+      "standardName": "potassium"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "TG",
+      "value": "212",
+      "unit": "mg/dL",
+      "refRange": "< 150",
+      "flag": "high",
+      "standardName": "triglycerides"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "HDL-C",
+      "value": "44",
+      "unit": "mg/dL",
+      "refRange": "> 50",
+      "flag": "low",
+      "standardName": "hdl_cholesterol"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Non HDL-C",
+      "value": "168",
+      "unit": "mg/dL",
+      "refRange": "< 130",
+      "flag": "high",
+      "standardName": "non_hdl_cholesterol"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "SGPT",
+      "value": "41",
+      "unit": "U/L",
+      "refRange": "< 35",
+      "flag": "high",
+      "standardName": "alt_sgpt"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "SGOT",
+      "value": "30",
+      "unit": "U/L",
+      "refRange": "< 35",
+      "flag": "normal",
+      "standardName": "ast_sgot"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Bilirubin (Conjugated)",
+      "value": "0.2",
+      "unit": "mg/dL",
+      "refRange": "0.0 - 0.3",
+      "flag": "normal",
+      "standardName": "bilirubin_direct"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Total Proteins",
+      "value": "7.1",
+      "unit": "g/dL",
+      "refRange": "6.4 - 8.3",
+      "flag": "normal",
+      "standardName": "total_protein"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "25-OH Vit. D",
+      "value": "18.2",
+      "unit": "ng/mL",
+      "refRange": "30 - 100",
+      "flag": "low",
+      "standardName": "vitamin_d_25oh"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Cyanocobalamin",
+      "value": "412",
+      "unit": "pg/mL",
+      "refRange": "211 - 911",
+      "flag": "normal",
+      "standardName": "vitamin_b12"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "FT4",
+      "value": "1.12",
+      "unit": "ng/dL",
+      "refRange": "0.89 - 1.76",
+      "flag": "normal",
+      "standardName": "free_t4"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "T3, Total",
+      "value": "1.05",
+      "unit": "ng/mL",
+      "refRange": "0.80 - 2.00",
+      "flag": "normal",
+      "standardName": "total_t3"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "S. Ferritin",
+      "value": "22",
+      "unit": "ng/mL",
+      "refRange": "13 - 150",
+      "flag": "normal",
+      "standardName": "ferritin"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "CRP (Quantitative)",
+      "value": "14.5",
+      "unit": "mg/L",
+      "refRange": "< 5.0",
+      "flag": "high",
+      "standardName": "crp"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Serum Zinc",
+      "value": "72",
+      "unit": "µg/dL",
+      "refRange": "70 - 120",
+      "flag": "normal",
+      "standardName": "other"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Lipoprotein (a)",
+      "value": "28",
+      "unit": "mg/dL",
+      "refRange": "< 30",
+      "flag": "normal",
+      "standardName": "other"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Albumin",
+      "value": "Trace",
+      "unit": "",
+      "refRange": "Nil",
+      "flag": "abnormal",
+      "standardName": "urine_protein"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Sugar",
+      "value": "Nil",
+      "unit": "",
+      "refRange": "Nil",
+      "flag": "normal",
+      "standardName": "urine_glucose"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Pus Cells",
+      "value": "2-4",
+      "unit": "/hpf",
+      "refRange": "0-5",
+      "flag": "normal",
+      "standardName": "urine_pus_cells"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "RBCs",
+      "value": "Nil",
+      "unit": "/hpf",
+      "refRange": "Nil",
+      "flag": "normal",
+      "standardName": "urine_rbc"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Epithelial Cells",
+      "value": "Few",
+      "unit": "/hpf",
+      "refRange": "Few",
+      "flag": "normal",
+      "standardName": "urine_epithelial_cells"
+     },
+     {
+      "section": "SEROLOGY",
+      "name": "Dengue NS1 Ag",
+      "value": "Negative",
+      "unit": "",
+      "refRange": "Negative",
+      "flag": "normal",
+      "standardName": "dengue_ns1"
+     },
+     {
+      "section": "SEROLOGY",
+      "name": "Widal (S. typhi TO)",
+      "value": "1:40",
+      "unit": "titre",
+      "refRange": "< 1:80",
+      "flag": "normal",
+      "standardName": "widal_o"
+     },
+     {
+      "section": "SEROLOGY",
+      "name": "HBsAg",
+      "value": "Non-reactive",
+      "unit": "",
+      "refRange": "Non-reactive",
+      "flag": "normal",
+      "standardName": "hbsag"
+     }
+    ],
+    "medicines": [],
+    "notes": "",
+    "summary": "Blood sugar results are above the stated ranges, including fasting glucose, post-meal glucose and HbA1c. Creatinine and BUN are mildly high, eGFR is low, and potassium is slightly high; uric acid is also mildly elevated. Triglycerides and non-HDL cholesterol are high while HDL cholesterol is low, and vitamin D is low. White blood cells, ESR and CRP are raised, platelets and lymphocyte percentage are low, and urine shows trace albumin; dengue NS1 and HBsAg are negative."
+   }
+  },
+  {
+   "variant": "before",
+   "file": "lab-variants.pdf",
+   "run": 2,
+   "firstRowMs": 6228,
+   "totalMs": 15244,
+   "tokens": {
+    "in": 4549,
+    "out": 1912,
+    "reasoning": 130
+   },
+   "isMedicalReport": true,
+   "values": 43,
+   "units": 43,
+   "flags": 43,
+   "of": 43,
+   "medicines": 0,
+   "medicinesOf": 0,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Lab report",
+    "reportDate": "2026-10-20",
+    "facility": "CITYCARE PATHOLOGY",
+    "tests": [
+     {
+      "section": "HAEMATOLOGY",
+      "name": "Hb",
+      "value": "12.4",
+      "unit": "g/dL",
+      "refRange": "12.0 - 15.5",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "RBC",
+      "value": "4.31",
+      "unit": "x10^6/µL",
+      "refRange": "3.8 - 4.8",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "HCT",
+      "value": "37.9",
+      "unit": "%",
+      "refRange": "36 - 46",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "MCV",
+      "value": "87.9",
+      "unit": "fL",
+      "refRange": "83 - 101",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "RDW",
+      "value": "13.1",
+      "unit": "%",
+      "refRange": "11.6 - 14.0",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "TLC",
+      "value": "11.8",
+      "unit": "x10^3/µL",
+      "refRange": "4.0 - 10.0",
+      "flag": "high"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "Polymorphs",
+      "value": "78",
+      "unit": "%",
+      "refRange": "40 - 80",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "Lymphs",
+      "value": "16",
+      "unit": "%",
+      "refRange": "20 - 40",
+      "flag": "low"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "AEC",
+      "value": "420",
+      "unit": "cells/µL",
+      "refRange": "40 - 440",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "PLT",
+      "value": "132",
+      "unit": "x10^3/µL",
+      "refRange": "150 - 410",
+      "flag": "low"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "ESR (Westergren)",
+      "value": "34",
+      "unit": "mm/1st hr",
+      "refRange": "0 - 20",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "FBS",
+      "value": "118",
+      "unit": "mg/dL",
+      "refRange": "70 - 100",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "PPBS",
+      "value": "162",
+      "unit": "mg/dL",
+      "refRange": "< 140",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Glycated Haemoglobin (HbA1c)",
+      "value": "6.4",
+      "unit": "%",
+      "refRange": "4.0 - 5.6",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "S. Creatinine",
+      "value": "1.32",
+      "unit": "mg/dL",
+      "refRange": "0.50 - 1.10",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "BUN",
+      "value": "21",
+      "unit": "mg/dL",
+      "refRange": "7 - 20",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "S. Uric Acid",
+      "value": "6.2",
+      "unit": "mg/dL",
+      "refRange": "2.6 - 6.0",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "eGFR (CKD-EPI)",
+      "value": "48",
+      "unit": "mL/min/1.73m²",
+      "refRange": "> 90",
+      "flag": "low"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Na+",
+      "value": "138",
+      "unit": "mmol/L",
+      "refRange": "135 - 145",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "K+",
+      "value": "5.3",
+      "unit": "mmol/L",
+      "refRange": "3.5 - 5.1",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "TG",
+      "value": "212",
+      "unit": "mg/dL",
+      "refRange": "< 150",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "HDL-C",
+      "value": "44",
+      "unit": "mg/dL",
+      "refRange": "> 50",
+      "flag": "low"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Non HDL-C",
+      "value": "168",
+      "unit": "mg/dL",
+      "refRange": "< 130",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "SGPT",
+      "value": "41",
+      "unit": "U/L",
+      "refRange": "< 35",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "SGOT",
+      "value": "30",
+      "unit": "U/L",
+      "refRange": "< 35",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Bilirubin (Conjugated)",
+      "value": "0.2",
+      "unit": "mg/dL",
+      "refRange": "0.0 - 0.3",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Total Proteins",
+      "value": "7.1",
+      "unit": "g/dL",
+      "refRange": "6.4 - 8.3",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "25-OH Vit. D",
+      "value": "18.2",
+      "unit": "ng/mL",
+      "refRange": "30 - 100",
+      "flag": "low"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Cyanocobalamin",
+      "value": "412",
+      "unit": "pg/mL",
+      "refRange": "211 - 911",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "FT4",
+      "value": "1.12",
+      "unit": "ng/dL",
+      "refRange": "0.89 - 1.76",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "T3, Total",
+      "value": "1.05",
+      "unit": "ng/mL",
+      "refRange": "0.80 - 2.00",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "S. Ferritin",
+      "value": "22",
+      "unit": "ng/mL",
+      "refRange": "13 - 150",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "CRP (Quantitative)",
+      "value": "14.5",
+      "unit": "mg/L",
+      "refRange": "< 5.0",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Serum Zinc",
+      "value": "72",
+      "unit": "µg/dL",
+      "refRange": "70 - 120",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Lipoprotein (a)",
+      "value": "28",
+      "unit": "mg/dL",
+      "refRange": "< 30",
+      "flag": "normal"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Albumin",
+      "value": "Trace",
+      "unit": "",
+      "refRange": "Nil",
+      "flag": "abnormal"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Sugar",
+      "value": "Nil",
+      "unit": "",
+      "refRange": "Nil",
+      "flag": "normal"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Pus Cells",
+      "value": "2-4",
+      "unit": "/hpf",
+      "refRange": "0-5",
+      "flag": "normal"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "RBCs",
+      "value": "Nil",
+      "unit": "/hpf",
+      "refRange": "Nil",
+      "flag": "normal"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Epithelial Cells",
+      "value": "Few",
+      "unit": "/hpf",
+      "refRange": "Few",
+      "flag": "normal"
+     },
+     {
+      "section": "SEROLOGY",
+      "name": "Dengue NS1 Ag",
+      "value": "Negative",
+      "unit": "",
+      "refRange": "Negative",
+      "flag": "normal"
+     },
+     {
+      "section": "SEROLOGY",
+      "name": "Widal (S. typhi TO)",
+      "value": "1:40",
+      "unit": "titre",
+      "refRange": "< 1:80",
+      "flag": "normal"
+     },
+     {
+      "section": "SEROLOGY",
+      "name": "HBsAg",
+      "value": "Non-reactive",
+      "unit": "",
+      "refRange": "Non-reactive",
+      "flag": "normal"
+     }
+    ],
+    "medicines": [],
+    "summary": "Blood sugar measurements and HbA1c are above the printed ranges. Creatinine and BUN are mildly high, eGFR is low, and potassium and uric acid are slightly high; these results relate to kidney filtration and body chemistry. Triglycerides and non-HDL cholesterol are high, HDL cholesterol is low, vitamin D is low, and SGPT is mildly raised. Inflammation-related markers and total white cells are high, while lymphocytes and platelets are low; trace urine albumin is also present."
+   }
+  },
+  {
+   "variant": "after",
+   "file": "radiology.pdf",
+   "run": 2,
+   "totalMs": 5749,
+   "tokens": {
+    "in": 1848,
+    "out": 343,
+    "reasoning": 0
+   },
+   "isMedicalReport": true,
+   "values": 0,
+   "units": 0,
+   "flags": 0,
+   "of": 0,
+   "medicines": 0,
+   "medicinesOf": 0,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "notesMissing": [],
+   "notesUnwanted": [],
+   "notesChars": 801,
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Radiology report",
+    "reportDate": "2026-08-10",
+    "facility": "Lotus Imaging & Diagnostics",
+    "tests": [],
+    "medicines": [],
+    "notes": "LIVER: Mildly enlarged, measures 15.6 cm. Diffusely increased echogenicity, suggestive of grade I fatty liver. No focal lesion. Intrahepatic biliary radicles are not dilated.\n\nGALL BLADDER: Well distended. No calculi. Wall thickness normal.\n\nCBD: Normal in calibre (4 mm).\n\nPANCREAS: Normal in size and echotexture.\n\nSPLEEN: Normal in size (10.2 cm) and echotexture.\n\nKIDNEYS: Right kidney 10.1 cm, left kidney 10.4 cm. Normal size and cortical echogenicity. No calculus or hydronephrosis.\n\nURINARY BLADDER: Well distended, normal wall. No calculus.\n\nPROSTATE: Normal in size (volume 18 cc).\n\nNo free fluid in the abdomen.\n\nIMPRESSION: Mild hepatomegaly with grade I fatty liver. No other significant abnormality detected.\nAdvice: Correlate with liver function tests. Follow-up ultrasound in 6 months.",
+    "summary": "The liver is mildly enlarged and shows mild (grade I) fatty change. No focal liver lesion or bile duct dilation was seen. The remaining abdominal organs examined showed no significant abnormality. Liver function tests and a follow-up ultrasound in 6 months were advised."
+   }
+  },
+  {
+   "variant": "before",
+   "file": "radiology.pdf",
+   "run": 2,
+   "firstRowMs": 6703,
+   "totalMs": 8954,
+   "tokens": {
+    "in": 994,
+    "out": 875,
+    "reasoning": 322
+   },
+   "isMedicalReport": true,
+   "values": 0,
+   "units": 0,
+   "flags": 0,
+   "of": 0,
+   "medicines": 0,
+   "medicinesOf": 0,
+   "dateOk": true,
+   "extras": [
+    "LIVER=Mildly enlarged, measures 15.6 cm. Diffusely increased echogenicity, suggestive of grade I fatty liver. No focal lesion. Intrahepatic biliary radicles are not dilated.",
+    "GALL BLADDER=Well distended. No calculi. Wall thickness normal.",
+    "CBD=Normal in calibre (4 mm).",
+    "PANCREAS=Normal in size and echotexture.",
+    "SPLEEN=Normal in size (10.2 cm) and echotexture.",
+    "KIDNEYS=Right kidney 10.1 cm, left kidney 10.4 cm. Normal size and cortical echogenicity. No calculus or hydronephrosis.",
+    "URINARY BLADDER=Well distended, normal wall. No calculus.",
+    "PROSTATE=Normal in size (volume 18 cc).",
+    "No free fluid in the abdomen.=No free fluid in the abdomen."
+   ],
+   "misses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Radiology report",
+    "reportDate": "2026-08-10",
+    "facility": "Lotus Imaging & Diagnostics",
+    "tests": [
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "LIVER",
+      "value": "Mildly enlarged, measures 15.6 cm. Diffusely increased echogenicity, suggestive of grade I fatty liver. No focal lesion. Intrahepatic biliary radicles are not dilated.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "GALL BLADDER",
+      "value": "Well distended. No calculi. Wall thickness normal.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "CBD",
+      "value": "Normal in calibre (4 mm).",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "PANCREAS",
+      "value": "Normal in size and echotexture.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "SPLEEN",
+      "value": "Normal in size (10.2 cm) and echotexture.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "KIDNEYS",
+      "value": "Right kidney 10.1 cm, left kidney 10.4 cm. Normal size and cortical echogenicity. No calculus or hydronephrosis.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "URINARY BLADDER",
+      "value": "Well distended, normal wall. No calculus.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "PROSTATE",
+      "value": "Normal in size (volume 18 cc).",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "No free fluid in the abdomen.",
+      "value": "No free fluid in the abdomen.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     }
+    ],
+    "medicines": [],
+    "summary": "The liver is mildly enlarged and shows increased echogenicity consistent with grade I fatty change. No focal liver lesion or dilated intrahepatic bile ducts was seen. The gall bladder, bile duct, pancreas, spleen, kidneys, urinary bladder and prostate showed no significant abnormality. Correlation with liver function tests and a follow-up ultrasound in 6 months were advised."
+   }
+  },
+  {
+   "variant": "after",
+   "file": "discharge.pdf",
+   "run": 2,
+   "firstRowMs": 6769,
+   "totalMs": 9354,
+   "tokens": {
+    "in": 3607,
+    "out": 810,
+    "reasoning": 229
+   },
+   "isMedicalReport": true,
+   "values": 3,
+   "units": 3,
+   "flags": 3,
+   "of": 3,
+   "medicines": 3,
+   "medicinesOf": 3,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "notesMissing": [],
+   "notesUnwanted": [],
+   "notesChars": 730,
+   "standardName": 3,
+   "stdMisses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Discharge summary",
+    "reportDate": "2026-09-14",
+    "facility": "Sri Venkateswara Multispeciality Hospital",
+    "tests": [
+     {
+      "section": "Platelet count",
+      "name": "Platelet count",
+      "value": "62000",
+      "unit": "/cumm",
+      "refRange": "1,50,000 - 4,10,000",
+      "flag": "low",
+      "standardName": "platelet_count"
+     },
+     {
+      "section": "Platelet count",
+      "name": "Platelet count",
+      "value": "48000",
+      "unit": "/cumm",
+      "refRange": "1,50,000 - 4,10,000",
+      "flag": "low",
+      "standardName": "platelet_count"
+     },
+     {
+      "section": "Platelet count",
+      "name": "Platelet count",
+      "value": "112000",
+      "unit": "/cumm",
+      "refRange": "1,50,000 - 4,10,000",
+      "flag": "low",
+      "standardName": "platelet_count"
+     }
+    ],
+    "medicines": [
+     {
+      "name": "Tab. Paracetamol",
+      "dosage": "650 mg",
+      "frequency": "at most 3 times a day",
+      "duration": "5 days",
+      "instructions": "Only if fever above 100°F"
+     },
+     {
+      "name": "ORS sachet",
+      "dosage": "1 sachet in 1 litre of water",
+      "frequency": "Sip through the day",
+      "duration": "5 days",
+      "instructions": ""
+     },
+     {
+      "name": "Tab. Pantoprazole",
+      "dosage": "40 mg",
+      "frequency": "Once daily",
+      "duration": "5 days",
+      "instructions": "before breakfast"
+     }
+    ],
+    "notes": "Diagnosis\nDengue fever (NS1 antigen positive) with thrombocytopenia. No warning signs at discharge.\n\nCourse in hospital\nAdmitted with fever for 3 days, body aches and vomiting. Treated with IV fluids and antipyretics. Platelets fell to 48,000/cumm on day 3 and recovered without transfusion. No bleeding. Afebrile for 48 hours before discharge, taking oral fluids well.\n\nAdvice on discharge\nDrink plenty of oral fluids, about 3 litres a day.\nDo not take painkillers such as ibuprofen, aspirin or other NSAIDs.\nRepeat CBC (platelet count) after 3 days.\nCome back at once for bleeding from gums or nose, black stools, severe abdominal pain or persistent vomiting.\n\nFollow-up: General Medicine OPD on 17-Sep-2026 with the CBC report.",
+    "summary": "Platelet counts were below the reference range on all three measurements, reaching a low of 48000/cumm before improving to 112000/cumm at discharge. The patient had no bleeding and was fever-free for 48 hours before discharge. A repeat CBC was advised after 3 days, with urgent review for bleeding, black stools, severe abdominal pain, or persistent vomiting."
+   }
+  },
+  {
+   "variant": "before",
+   "file": "discharge.pdf",
+   "run": 2,
+   "firstRowMs": 4637,
+   "totalMs": 6332,
+   "tokens": {
+    "in": 2753,
+    "out": 403,
+    "reasoning": 0
+   },
+   "isMedicalReport": true,
+   "values": 3,
+   "units": 3,
+   "flags": 3,
+   "of": 3,
+   "medicines": 3,
+   "medicinesOf": 3,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Discharge summary",
+    "reportDate": "2026-09-14",
+    "facility": "Sri Venkateswara Multispeciality Hospital",
+    "tests": [
+     {
+      "section": "Platelet count",
+      "name": "Platelet count (10-Sep-2026)",
+      "value": "62,000",
+      "unit": "/cumm",
+      "refRange": "1,50,000 - 4,10,000",
+      "flag": "low"
+     },
+     {
+      "section": "Platelet count",
+      "name": "Platelet count (12-Sep-2026)",
+      "value": "48,000",
+      "unit": "/cumm",
+      "refRange": "1,50,000 - 4,10,000",
+      "flag": "low"
+     },
+     {
+      "section": "Platelet count",
+      "name": "Platelet count (14-Sep-2026)",
+      "value": "1,12,000",
+      "unit": "/cumm",
+      "refRange": "1,50,000 - 4,10,000",
+      "flag": "low"
+     }
+    ],
+    "medicines": [
+     {
+      "name": "Tab. Paracetamol",
+      "dosage": "650 mg",
+      "frequency": "Only if fever above 100°F, at most 3 times a day",
+      "duration": "5 days",
+      "instructions": ""
+     },
+     {
+      "name": "ORS sachet",
+      "dosage": "1 sachet in 1 litre of water",
+      "frequency": "Sip through the day",
+      "duration": "5 days",
+      "instructions": ""
+     },
+     {
+      "name": "Tab. Pantoprazole",
+      "dosage": "40 mg",
+      "frequency": "Once daily",
+      "duration": "5 days",
+      "instructions": "before breakfast"
+     }
+    ],
+    "summary": "Platelet counts were below the printed reference range on all three dates. They fell from 62,000 /cumm to 48,000 /cumm, then improved to 1,12,000 /cumm by discharge but remained low. The report advises repeating the CBC after 3 days and seeking urgent care for bleeding, black stools, severe abdominal pain, or persistent vomiting."
+   }
+  },
+  {
+   "variant": "before",
+   "file": "lab-report.pdf",
+   "run": 3,
+   "firstRowMs": 6021,
+   "totalMs": 11696,
+   "tokens": {
+    "in": 4044,
+    "out": 1300,
+    "reasoning": 143
+   },
+   "isMedicalReport": true,
+   "values": 23,
+   "units": 23,
+   "flags": 23,
+   "of": 23,
+   "medicines": 3,
+   "medicinesOf": 3,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Lab report with prescription",
+    "reportDate": "2026-11-02",
+    "facility": "Sunrise Diagnostics",
+    "tests": [
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Haemoglobin",
+      "value": "11.2",
+      "unit": "g/dL",
+      "refRange": "13.0 - 17.0",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total RBC Count",
+      "value": "4.62",
+      "unit": "million/µL",
+      "refRange": "4.5 - 5.5",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Packed Cell Volume (PCV)",
+      "value": "36.1",
+      "unit": "%",
+      "refRange": "40 - 50",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCV",
+      "value": "78.1",
+      "unit": "fL",
+      "refRange": "83 - 101",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCH",
+      "value": "24.2",
+      "unit": "pg",
+      "refRange": "27 - 32",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCHC",
+      "value": "31.0",
+      "unit": "g/dL",
+      "refRange": "31.5 - 34.5",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total WBC Count",
+      "value": "7850",
+      "unit": "cells/µL",
+      "refRange": "4,000 - 10,000",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Neutrophils",
+      "value": "62",
+      "unit": "%",
+      "refRange": "40 - 80",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Lymphocytes",
+      "value": "29",
+      "unit": "%",
+      "refRange": "20 - 40",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Eosinophils",
+      "value": "7",
+      "unit": "%",
+      "refRange": "1 - 6",
+      "flag": "high"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Platelet Count",
+      "value": "2.45",
+      "unit": "lakh/µL",
+      "refRange": "1.5 - 4.1",
+      "flag": "normal"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "Fasting Blood Glucose",
+      "value": "132",
+      "unit": "mg/dL",
+      "refRange": "70 - 100",
+      "flag": "high"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "HbA1c",
+      "value": "7.1",
+      "unit": "%",
+      "refRange": "Non-diabetic < 5.7; Pre-diabetic 5.7 - 6.4; Diabetic ≥ 6.5",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Total Cholesterol",
+      "value": "226",
+      "unit": "mg/dL",
+      "refRange": "< 200",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Triglycerides",
+      "value": "188",
+      "unit": "mg/dL",
+      "refRange": "< 150",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "HDL Cholesterol",
+      "value": "38",
+      "unit": "mg/dL",
+      "refRange": "> 40",
+      "flag": "low"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "LDL Cholesterol (calculated)",
+      "value": "150",
+      "unit": "mg/dL",
+      "refRange": "< 100",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "VLDL Cholesterol",
+      "value": "37.6",
+      "unit": "mg/dL",
+      "refRange": "< 40",
+      "flag": "normal"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Total Bilirubin",
+      "value": "0.8",
+      "unit": "mg/dL",
+      "refRange": "0.3 - 1.2",
+      "flag": "normal"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGOT (AST)",
+      "value": "31",
+      "unit": "U/L",
+      "refRange": "< 40",
+      "flag": "normal"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGPT (ALT)",
+      "value": "58",
+      "unit": "U/L",
+      "refRange": "< 41",
+      "flag": "high"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Alkaline Phosphatase",
+      "value": "96",
+      "unit": "U/L",
+      "refRange": "40 - 129",
+      "flag": "normal"
+     },
+     {
+      "section": "THYROID",
+      "name": "TSH",
+      "value": "3.42",
+      "unit": "µIU/mL",
+      "refRange": "0.27 - 4.20",
+      "flag": "normal"
+     }
+    ],
+    "medicines": [
+     {
+      "name": "Metformin",
+      "dosage": "500 mg",
+      "frequency": "1 tablet twice daily",
+      "duration": "3 months",
+      "instructions": "after food"
+     },
+     {
+      "name": "Atorvastatin",
+      "dosage": "10 mg",
+      "frequency": "1 tablet at bedtime",
+      "duration": "3 months",
+      "instructions": ""
+     },
+     {
+      "name": "Ferrous ascorbate",
+      "dosage": "100 mg",
+      "frequency": "once daily",
+      "duration": "1 month",
+      "instructions": "before breakfast"
+     }
+    ],
+    "summary": "Fasting glucose and HbA1c are high, relating to blood sugar control. Total cholesterol, triglycerides and LDL are high, while HDL is low; these results relate to cardiovascular risk. Haemoglobin and several red-cell measurements are low, while eosinophils are mildly high. ALT is elevated, while the other listed liver tests, thyroid result, white-cell count and platelet count are within their printed ranges."
+   }
+  },
+  {
+   "variant": "after",
+   "file": "lab-report.pdf",
+   "run": 3,
+   "firstRowMs": 5886,
+   "totalMs": 13376,
+   "tokens": {
+    "in": 4898,
+    "out": 1586,
+    "reasoning": 115
+   },
+   "isMedicalReport": true,
+   "values": 23,
+   "units": 23,
+   "flags": 23,
+   "of": 23,
+   "medicines": 3,
+   "medicinesOf": 3,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "notesMissing": [],
+   "notesUnwanted": [],
+   "notesChars": 364,
+   "standardName": 23,
+   "stdMisses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Lab report with prescription",
+    "reportDate": "2026-11-02",
+    "facility": "Sunrise Diagnostics",
+    "tests": [
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Haemoglobin",
+      "value": "11.2",
+      "unit": "g/dL",
+      "refRange": "13.0 - 17.0",
+      "flag": "low",
+      "standardName": "haemoglobin"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total RBC Count",
+      "value": "4.62",
+      "unit": "million/µL",
+      "refRange": "4.5 - 5.5",
+      "flag": "normal",
+      "standardName": "rbc_count"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Packed Cell Volume (PCV)",
+      "value": "36.1",
+      "unit": "%",
+      "refRange": "40 - 50",
+      "flag": "low",
+      "standardName": "pcv_haematocrit"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCV",
+      "value": "78.1",
+      "unit": "fL",
+      "refRange": "83 - 101",
+      "flag": "low",
+      "standardName": "mcv"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCH",
+      "value": "24.2",
+      "unit": "pg",
+      "refRange": "27 - 32",
+      "flag": "low",
+      "standardName": "mch"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCHC",
+      "value": "31.0",
+      "unit": "g/dL",
+      "refRange": "31.5 - 34.5",
+      "flag": "low",
+      "standardName": "mchc"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total WBC Count",
+      "value": "7850",
+      "unit": "cells/µL",
+      "refRange": "4,000 - 10,000",
+      "flag": "normal",
+      "standardName": "wbc_count"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Neutrophils",
+      "value": "62",
+      "unit": "%",
+      "refRange": "40 - 80",
+      "flag": "normal",
+      "standardName": "neutrophils_percent"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Lymphocytes",
+      "value": "29",
+      "unit": "%",
+      "refRange": "20 - 40",
+      "flag": "normal",
+      "standardName": "lymphocytes_percent"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Eosinophils",
+      "value": "7",
+      "unit": "%",
+      "refRange": "1 - 6",
+      "flag": "high",
+      "standardName": "eosinophils_percent"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Platelet Count",
+      "value": "2.45",
+      "unit": "lakh/µL",
+      "refRange": "1.5 - 4.1",
+      "flag": "normal",
+      "standardName": "platelet_count"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "Fasting Blood Glucose",
+      "value": "132",
+      "unit": "mg/dL",
+      "refRange": "70 - 100",
+      "flag": "high",
+      "standardName": "glucose_fasting"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "HbA1c",
+      "value": "7.1",
+      "unit": "%",
+      "refRange": "Non-diabetic < 5.7; Pre-diabetic 5.7 - 6.4; Diabetic ≥ 6.5",
+      "flag": "high",
+      "standardName": "hba1c"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Total Cholesterol",
+      "value": "226",
+      "unit": "mg/dL",
+      "refRange": "< 200",
+      "flag": "high",
+      "standardName": "total_cholesterol"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Triglycerides",
+      "value": "188",
+      "unit": "mg/dL",
+      "refRange": "< 150",
+      "flag": "high",
+      "standardName": "triglycerides"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "HDL Cholesterol",
+      "value": "38",
+      "unit": "mg/dL",
+      "refRange": "> 40",
+      "flag": "low",
+      "standardName": "hdl_cholesterol"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "LDL Cholesterol (calculated)",
+      "value": "150",
+      "unit": "mg/dL",
+      "refRange": "< 100",
+      "flag": "high",
+      "standardName": "ldl_cholesterol"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "VLDL Cholesterol",
+      "value": "37.6",
+      "unit": "mg/dL",
+      "refRange": "< 40",
+      "flag": "normal",
+      "standardName": "vldl_cholesterol"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Total Bilirubin",
+      "value": "0.8",
+      "unit": "mg/dL",
+      "refRange": "0.3 - 1.2",
+      "flag": "normal",
+      "standardName": "bilirubin_total"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGOT (AST)",
+      "value": "31",
+      "unit": "U/L",
+      "refRange": "< 40",
+      "flag": "normal",
+      "standardName": "ast_sgot"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGPT (ALT)",
+      "value": "58",
+      "unit": "U/L",
+      "refRange": "< 41",
+      "flag": "high",
+      "standardName": "alt_sgpt"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Alkaline Phosphatase",
+      "value": "96",
+      "unit": "U/L",
+      "refRange": "40 - 129",
+      "flag": "normal",
+      "standardName": "alkaline_phosphatase"
+     },
+     {
+      "section": "THYROID",
+      "name": "TSH",
+      "value": "3.42",
+      "unit": "µIU/mL",
+      "refRange": "0.27 - 4.20",
+      "flag": "normal",
+      "standardName": "tsh"
+     }
+    ],
+    "medicines": [
+     {
+      "name": "Metformin",
+      "dosage": "500 mg",
+      "frequency": "1 tablet twice daily",
+      "duration": "3 months",
+      "instructions": "after food"
+     },
+     {
+      "name": "Atorvastatin",
+      "dosage": "10 mg",
+      "frequency": "1 tablet at bedtime",
+      "duration": "3 months",
+      "instructions": ""
+     },
+     {
+      "name": "Ferrous ascorbate",
+      "dosage": "100 mg",
+      "frequency": "once daily",
+      "duration": "1 month",
+      "instructions": "before breakfast"
+     }
+    ],
+    "notes": "Interpretation: Microcytic hypochromic picture; correlate with iron studies. Mild eosinophilia.\n\nCLINICIAN NOTE / ADVICE\nTab. Metformin 500 mg — 1 tablet twice daily after food — 3 months.\nTab. Atorvastatin 10 mg — 1 tablet at bedtime — 3 months.\nCap. Ferrous ascorbate 100 mg — once daily before breakfast — 1 month.\nRepeat HbA1c and lipid profile after 3 months.",
+    "summary": "Haemoglobin and several red-cell measurements are low, matching the report’s microcytic hypochromic picture; iron studies were advised. Fasting glucose and HbA1c are high, indicating elevated blood sugar over both the short and longer term. Total cholesterol, triglycerides and LDL are high while HDL is low, and ALT is also elevated. Eosinophils are mildly high; the remaining white cells, platelets, bilirubin, AST, alkaline phosphatase and TSH are within their printed ranges."
+   }
+  },
+  {
+   "variant": "before",
+   "file": "lab-photo.jpg",
+   "run": 3,
+   "firstRowMs": 6036,
+   "totalMs": 12094,
+   "tokens": {
+    "in": 3650,
+    "out": 1352,
+    "reasoning": 165
+   },
+   "isMedicalReport": true,
+   "values": 23,
+   "units": 23,
+   "flags": 23,
+   "of": 23,
+   "medicines": 3,
+   "medicinesOf": 3,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Lab report",
+    "reportDate": "2026-11-02",
+    "facility": "Sunrise Diagnostics",
+    "tests": [
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Haemoglobin",
+      "value": "11.2",
+      "unit": "g/dL",
+      "refRange": "13.0 - 17.0",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total RBC Count",
+      "value": "4.62",
+      "unit": "million/µL",
+      "refRange": "4.5 - 5.5",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Packed Cell Volume (PCV)",
+      "value": "36.1",
+      "unit": "%",
+      "refRange": "40 - 50",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCV",
+      "value": "78.1",
+      "unit": "fL",
+      "refRange": "83 - 101",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCH",
+      "value": "24.2",
+      "unit": "pg",
+      "refRange": "27 - 32",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCHC",
+      "value": "31.0",
+      "unit": "g/dL",
+      "refRange": "31.5 - 34.5",
+      "flag": "low"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total WBC Count",
+      "value": "7850",
+      "unit": "cells/µL",
+      "refRange": "4,000 - 10,000",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Neutrophils",
+      "value": "62",
+      "unit": "%",
+      "refRange": "40 - 80",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Lymphocytes",
+      "value": "29",
+      "unit": "%",
+      "refRange": "20 - 40",
+      "flag": "normal"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Eosinophils",
+      "value": "7",
+      "unit": "%",
+      "refRange": "1 - 6",
+      "flag": "high"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Platelet Count",
+      "value": "2.45",
+      "unit": "lakh/µL",
+      "refRange": "1.5 - 4.1",
+      "flag": "normal"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "Fasting Blood Glucose",
+      "value": "132",
+      "unit": "mg/dL",
+      "refRange": "70 - 100",
+      "flag": "high"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "HbA1c",
+      "value": "7.1",
+      "unit": "%",
+      "refRange": "Non-diabetic < 5.7; Pre-diabetic 5.7 - 6.4; Diabetic ≥ 6.5",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Total Cholesterol",
+      "value": "226",
+      "unit": "mg/dL",
+      "refRange": "< 200",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Triglycerides",
+      "value": "188",
+      "unit": "mg/dL",
+      "refRange": "< 150",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "HDL Cholesterol",
+      "value": "38",
+      "unit": "mg/dL",
+      "refRange": "> 40",
+      "flag": "low"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "LDL Cholesterol (calculated)",
+      "value": "150",
+      "unit": "mg/dL",
+      "refRange": "< 100",
+      "flag": "high"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "VLDL Cholesterol",
+      "value": "37.6",
+      "unit": "mg/dL",
+      "refRange": "< 40",
+      "flag": "normal"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Total Bilirubin",
+      "value": "0.8",
+      "unit": "mg/dL",
+      "refRange": "0.3 - 1.2",
+      "flag": "normal"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGOT (AST)",
+      "value": "31",
+      "unit": "U/L",
+      "refRange": "< 40",
+      "flag": "normal"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGPT (ALT)",
+      "value": "58",
+      "unit": "U/L",
+      "refRange": "< 41",
+      "flag": "high"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Alkaline Phosphatase",
+      "value": "96",
+      "unit": "U/L",
+      "refRange": "40 - 129",
+      "flag": "normal"
+     },
+     {
+      "section": "THYROID",
+      "name": "TSH",
+      "value": "3.42",
+      "unit": "µIU/mL",
+      "refRange": "0.27 - 4.20",
+      "flag": "normal"
+     }
+    ],
+    "medicines": [
+     {
+      "name": "Metformin",
+      "dosage": "500 mg",
+      "frequency": "1 tablet twice daily",
+      "duration": "3 months",
+      "instructions": "after food"
+     },
+     {
+      "name": "Atorvastatin",
+      "dosage": "10 mg",
+      "frequency": "1 tablet at bedtime",
+      "duration": "3 months",
+      "instructions": ""
+     },
+     {
+      "name": "Ferrous ascorbate",
+      "dosage": "100 mg",
+      "frequency": "once daily",
+      "duration": "1 month",
+      "instructions": "before breakfast"
+     }
+    ],
+    "summary": "Haemoglobin, packed cell volume, MCV, MCH and MCHC are low, reflecting small, pale red blood cells that may relate to low iron. Fasting glucose and HbA1c are high, indicating elevated recent and longer-term blood sugar levels. Total cholesterol, triglycerides and LDL are high while HDL is low, and ALT is also elevated; these relate to heart risk and liver irritation. Eosinophils are mildly high, while white cells, platelets, bilirubin, AST, alkaline phosphatase and TSH are within their printed ranges."
+   }
+  },
+  {
+   "variant": "after",
+   "file": "lab-photo.jpg",
+   "run": 3,
+   "firstRowMs": 7591,
+   "totalMs": 14371,
+   "tokens": {
+    "in": 4504,
+    "out": 1734,
+    "reasoning": 350
+   },
+   "isMedicalReport": true,
+   "values": 23,
+   "units": 23,
+   "flags": 23,
+   "of": 23,
+   "medicines": 3,
+   "medicinesOf": 3,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "notesMissing": [],
+   "notesUnwanted": [],
+   "notesChars": 142,
+   "standardName": 23,
+   "stdMisses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Lab report with prescription",
+    "reportDate": "2026-11-02",
+    "facility": "Sunrise Diagnostics",
+    "tests": [
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Haemoglobin",
+      "value": "11.2",
+      "unit": "g/dL",
+      "refRange": "13.0 - 17.0",
+      "flag": "low",
+      "standardName": "haemoglobin"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total RBC Count",
+      "value": "4.62",
+      "unit": "million/µL",
+      "refRange": "4.5 - 5.5",
+      "flag": "normal",
+      "standardName": "rbc_count"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Packed Cell Volume (PCV)",
+      "value": "36.1",
+      "unit": "%",
+      "refRange": "40 - 50",
+      "flag": "low",
+      "standardName": "pcv_haematocrit"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCV",
+      "value": "78.1",
+      "unit": "fL",
+      "refRange": "83 - 101",
+      "flag": "low",
+      "standardName": "mcv"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCH",
+      "value": "24.2",
+      "unit": "pg",
+      "refRange": "27 - 32",
+      "flag": "low",
+      "standardName": "mch"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "MCHC",
+      "value": "31.0",
+      "unit": "g/dL",
+      "refRange": "31.5 - 34.5",
+      "flag": "low",
+      "standardName": "mchc"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Total WBC Count",
+      "value": "7850",
+      "unit": "cells/µL",
+      "refRange": "4,000 - 10,000",
+      "flag": "normal",
+      "standardName": "wbc_count"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Neutrophils",
+      "value": "62",
+      "unit": "%",
+      "refRange": "40 - 80",
+      "flag": "normal",
+      "standardName": "neutrophils_percent"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Lymphocytes",
+      "value": "29",
+      "unit": "%",
+      "refRange": "20 - 40",
+      "flag": "normal",
+      "standardName": "lymphocytes_percent"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Eosinophils",
+      "value": "7",
+      "unit": "%",
+      "refRange": "1 - 6",
+      "flag": "high",
+      "standardName": "eosinophils_percent"
+     },
+     {
+      "section": "COMPLETE BLOOD COUNT (CBC)",
+      "name": "Platelet Count",
+      "value": "2.45",
+      "unit": "lakh/µL",
+      "refRange": "1.5 - 4.1",
+      "flag": "normal",
+      "standardName": "platelet_count"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "Fasting Blood Glucose",
+      "value": "132",
+      "unit": "mg/dL",
+      "refRange": "70 - 100",
+      "flag": "high",
+      "standardName": "glucose_fasting"
+     },
+     {
+      "section": "DIABETES PANEL",
+      "name": "HbA1c",
+      "value": "7.1",
+      "unit": "%",
+      "refRange": "Non-diabetic < 5.7; Pre-diabetic 5.7 - 6.4; Diabetic ≥ 6.5",
+      "flag": "high",
+      "standardName": "hba1c"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Total Cholesterol",
+      "value": "226",
+      "unit": "mg/dL",
+      "refRange": "< 200",
+      "flag": "high",
+      "standardName": "total_cholesterol"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "Triglycerides",
+      "value": "188",
+      "unit": "mg/dL",
+      "refRange": "< 150",
+      "flag": "high",
+      "standardName": "triglycerides"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "HDL Cholesterol",
+      "value": "38",
+      "unit": "mg/dL",
+      "refRange": "> 40",
+      "flag": "low",
+      "standardName": "hdl_cholesterol"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "LDL Cholesterol (calculated)",
+      "value": "150",
+      "unit": "mg/dL",
+      "refRange": "< 100",
+      "flag": "high",
+      "standardName": "ldl_cholesterol"
+     },
+     {
+      "section": "LIPID PROFILE",
+      "name": "VLDL Cholesterol",
+      "value": "37.6",
+      "unit": "mg/dL",
+      "refRange": "< 40",
+      "flag": "normal",
+      "standardName": "vldl_cholesterol"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Total Bilirubin",
+      "value": "0.8",
+      "unit": "mg/dL",
+      "refRange": "0.3 - 1.2",
+      "flag": "normal",
+      "standardName": "bilirubin_total"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGOT (AST)",
+      "value": "31",
+      "unit": "U/L",
+      "refRange": "< 40",
+      "flag": "normal",
+      "standardName": "ast_sgot"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "SGPT (ALT)",
+      "value": "58",
+      "unit": "U/L",
+      "refRange": "< 41",
+      "flag": "high",
+      "standardName": "alt_sgpt"
+     },
+     {
+      "section": "LIVER FUNCTION TEST",
+      "name": "Alkaline Phosphatase",
+      "value": "96",
+      "unit": "U/L",
+      "refRange": "40 - 129",
+      "flag": "normal",
+      "standardName": "alkaline_phosphatase"
+     },
+     {
+      "section": "THYROID",
+      "name": "TSH",
+      "value": "3.42",
+      "unit": "µIU/mL",
+      "refRange": "0.27 - 4.20",
+      "flag": "normal",
+      "standardName": "tsh"
+     }
+    ],
+    "medicines": [
+     {
+      "name": "Metformin",
+      "dosage": "500 mg",
+      "frequency": "1 tablet twice daily",
+      "duration": "3 months",
+      "instructions": "after food"
+     },
+     {
+      "name": "Atorvastatin",
+      "dosage": "10 mg",
+      "frequency": "1 tablet",
+      "duration": "3 months",
+      "instructions": "at bedtime"
+     },
+     {
+      "name": "Ferrous ascorbate",
+      "dosage": "100 mg",
+      "frequency": "once daily",
+      "duration": "1 month",
+      "instructions": "before breakfast"
+     }
+    ],
+    "notes": "Interpretation: Microcytic hypochromic picture, correlate with iron studies. Mild eosinophilia.\nRepeat HbA1c and lipid profile after 3 months.",
+    "summary": "Haemoglobin and red-cell indices are low, showing a microcytic, hypochromic blood picture; the report advises correlation with iron studies. Fasting glucose and HbA1c are high, and total cholesterol, triglycerides and LDL are elevated while HDL is low. Eosinophils and ALT are also mildly elevated. White-cell count, platelets, bilirubin, AST, alkaline phosphatase and TSH are within their stated ranges."
+   }
+  },
+  {
+   "variant": "before",
+   "file": "lab-variants.pdf",
+   "run": 3,
+   "firstRowMs": 6222,
+   "totalMs": 14426,
+   "tokens": {
+    "in": 4549,
+    "out": 1863,
+    "reasoning": 95
+   },
+   "isMedicalReport": true,
+   "values": 43,
+   "units": 43,
+   "flags": 43,
+   "of": 43,
+   "medicines": 0,
+   "medicinesOf": 0,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Lab report",
+    "reportDate": "2026-10-20",
+    "facility": "CITYCARE PATHOLOGY",
+    "tests": [
+     {
+      "section": "HAEMATOLOGY",
+      "name": "Hb",
+      "value": "12.4",
+      "unit": "g/dL",
+      "refRange": "12.0 - 15.5",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "RBC",
+      "value": "4.31",
+      "unit": "x10^6/µL",
+      "refRange": "3.8 - 4.8",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "HCT",
+      "value": "37.9",
+      "unit": "%",
+      "refRange": "36 - 46",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "MCV",
+      "value": "87.9",
+      "unit": "fL",
+      "refRange": "83 - 101",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "RDW",
+      "value": "13.1",
+      "unit": "%",
+      "refRange": "11.6 - 14.0",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "TLC",
+      "value": "11.8",
+      "unit": "x10^3/µL",
+      "refRange": "4.0 - 10.0",
+      "flag": "high"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "Polymorphs",
+      "value": "78",
+      "unit": "%",
+      "refRange": "40 - 80",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "Lymphs",
+      "value": "16",
+      "unit": "%",
+      "refRange": "20 - 40",
+      "flag": "low"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "AEC",
+      "value": "420",
+      "unit": "cells/µL",
+      "refRange": "40 - 440",
+      "flag": "normal"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "PLT",
+      "value": "132",
+      "unit": "x10^3/µL",
+      "refRange": "150 - 410",
+      "flag": "low"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "ESR (Westergren)",
+      "value": "34",
+      "unit": "mm/1st hr",
+      "refRange": "0 - 20",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "FBS",
+      "value": "118",
+      "unit": "mg/dL",
+      "refRange": "70 - 100",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "PPBS",
+      "value": "162",
+      "unit": "mg/dL",
+      "refRange": "< 140",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Glycated Haemoglobin (HbA1c)",
+      "value": "6.4",
+      "unit": "%",
+      "refRange": "4.0 - 5.6",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "S. Creatinine",
+      "value": "1.32",
+      "unit": "mg/dL",
+      "refRange": "0.50 - 1.10",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "BUN",
+      "value": "21",
+      "unit": "mg/dL",
+      "refRange": "7 - 20",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "S. Uric Acid",
+      "value": "6.2",
+      "unit": "mg/dL",
+      "refRange": "2.6 - 6.0",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "eGFR (CKD-EPI)",
+      "value": "48",
+      "unit": "mL/min/1.73m²",
+      "refRange": "> 90",
+      "flag": "low"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Na+",
+      "value": "138",
+      "unit": "mmol/L",
+      "refRange": "135 - 145",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "K+",
+      "value": "5.3",
+      "unit": "mmol/L",
+      "refRange": "3.5 - 5.1",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "TG",
+      "value": "212",
+      "unit": "mg/dL",
+      "refRange": "< 150",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "HDL-C",
+      "value": "44",
+      "unit": "mg/dL",
+      "refRange": "> 50",
+      "flag": "low"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Non HDL-C",
+      "value": "168",
+      "unit": "mg/dL",
+      "refRange": "< 130",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "SGPT",
+      "value": "41",
+      "unit": "U/L",
+      "refRange": "< 35",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "SGOT",
+      "value": "30",
+      "unit": "U/L",
+      "refRange": "< 35",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Bilirubin (Conjugated)",
+      "value": "0.2",
+      "unit": "mg/dL",
+      "refRange": "0.0 - 0.3",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Total Proteins",
+      "value": "7.1",
+      "unit": "g/dL",
+      "refRange": "6.4 - 8.3",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "25-OH Vit. D",
+      "value": "18.2",
+      "unit": "ng/mL",
+      "refRange": "30 - 100",
+      "flag": "low"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Cyanocobalamin",
+      "value": "412",
+      "unit": "pg/mL",
+      "refRange": "211 - 911",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "FT4",
+      "value": "1.12",
+      "unit": "ng/dL",
+      "refRange": "0.89 - 1.76",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "T3, Total",
+      "value": "1.05",
+      "unit": "ng/mL",
+      "refRange": "0.80 - 2.00",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "S. Ferritin",
+      "value": "22",
+      "unit": "ng/mL",
+      "refRange": "13 - 150",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "CRP (Quantitative)",
+      "value": "14.5",
+      "unit": "mg/L",
+      "refRange": "< 5.0",
+      "flag": "high"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Serum Zinc",
+      "value": "72",
+      "unit": "µg/dL",
+      "refRange": "70 - 120",
+      "flag": "normal"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Lipoprotein (a)",
+      "value": "28",
+      "unit": "mg/dL",
+      "refRange": "< 30",
+      "flag": "normal"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Albumin",
+      "value": "Trace",
+      "unit": "",
+      "refRange": "Nil",
+      "flag": "abnormal"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Sugar",
+      "value": "Nil",
+      "unit": "",
+      "refRange": "Nil",
+      "flag": "normal"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Pus Cells",
+      "value": "2-4",
+      "unit": "/hpf",
+      "refRange": "0-5",
+      "flag": "normal"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "RBCs",
+      "value": "Nil",
+      "unit": "/hpf",
+      "refRange": "Nil",
+      "flag": "normal"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Epithelial Cells",
+      "value": "Few",
+      "unit": "/hpf",
+      "refRange": "Few",
+      "flag": "normal"
+     },
+     {
+      "section": "SEROLOGY",
+      "name": "Dengue NS1 Ag",
+      "value": "Negative",
+      "unit": "",
+      "refRange": "Negative",
+      "flag": "normal"
+     },
+     {
+      "section": "SEROLOGY",
+      "name": "Widal (S. typhi TO)",
+      "value": "1:40",
+      "unit": "titre",
+      "refRange": "< 1:80",
+      "flag": "normal"
+     },
+     {
+      "section": "SEROLOGY",
+      "name": "HBsAg",
+      "value": "Non-reactive",
+      "unit": "",
+      "refRange": "Non-reactive",
+      "flag": "normal"
+     }
+    ],
+    "medicines": [],
+    "summary": "Blood sugar measures are above their reference ranges. Creatinine, BUN and uric acid are mildly high, while eGFR is low; potassium is also slightly high. Triglycerides and non-HDL cholesterol are high, HDL cholesterol is low, and vitamin D is low. The white cell count, ESR and CRP are raised, platelets and lymphocytes are low, SGPT is mildly high, and trace urine albumin is present."
+   }
+  },
+  {
+   "variant": "after",
+   "file": "lab-variants.pdf",
+   "run": 3,
+   "firstRowMs": 6912,
+   "totalMs": 17249,
+   "tokens": {
+    "in": 5403,
+    "out": 2293,
+    "reasoning": 165
+   },
+   "isMedicalReport": true,
+   "values": 43,
+   "units": 43,
+   "flags": 43,
+   "of": 43,
+   "medicines": 0,
+   "medicinesOf": 0,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "notesMissing": [],
+   "notesUnwanted": [],
+   "notesChars": 0,
+   "standardName": 43,
+   "stdMisses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Lab report",
+    "reportDate": "2026-10-20",
+    "facility": "CITYCARE PATHOLOGY",
+    "tests": [
+     {
+      "section": "HAEMATOLOGY",
+      "name": "Hb",
+      "value": "12.4",
+      "unit": "g/dL",
+      "refRange": "12.0 - 15.5",
+      "flag": "normal",
+      "standardName": "haemoglobin"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "RBC",
+      "value": "4.31",
+      "unit": "x10^6/µL",
+      "refRange": "3.8 - 4.8",
+      "flag": "normal",
+      "standardName": "rbc_count"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "HCT",
+      "value": "37.9",
+      "unit": "%",
+      "refRange": "36 - 46",
+      "flag": "normal",
+      "standardName": "pcv_haematocrit"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "MCV",
+      "value": "87.9",
+      "unit": "fL",
+      "refRange": "83 - 101",
+      "flag": "normal",
+      "standardName": "mcv"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "RDW",
+      "value": "13.1",
+      "unit": "%",
+      "refRange": "11.6 - 14.0",
+      "flag": "normal",
+      "standardName": "rdw_cv"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "TLC",
+      "value": "11.8",
+      "unit": "x10^3/µL",
+      "refRange": "4.0 - 10.0",
+      "flag": "high",
+      "standardName": "wbc_count"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "Polymorphs",
+      "value": "78",
+      "unit": "%",
+      "refRange": "40 - 80",
+      "flag": "normal",
+      "standardName": "neutrophils_percent"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "Lymphs",
+      "value": "16",
+      "unit": "%",
+      "refRange": "20 - 40",
+      "flag": "low",
+      "standardName": "lymphocytes_percent"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "AEC",
+      "value": "420",
+      "unit": "cells/µL",
+      "refRange": "40 - 440",
+      "flag": "normal",
+      "standardName": "absolute_eosinophil_count"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "PLT",
+      "value": "132",
+      "unit": "x10^3/µL",
+      "refRange": "150 - 410",
+      "flag": "low",
+      "standardName": "platelet_count"
+     },
+     {
+      "section": "HAEMATOLOGY",
+      "name": "ESR (Westergren)",
+      "value": "34",
+      "unit": "mm/1st hr",
+      "refRange": "0 - 20",
+      "flag": "high",
+      "standardName": "esr"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "FBS",
+      "value": "118",
+      "unit": "mg/dL",
+      "refRange": "70 - 100",
+      "flag": "high",
+      "standardName": "glucose_fasting"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "PPBS",
+      "value": "162",
+      "unit": "mg/dL",
+      "refRange": "< 140",
+      "flag": "high",
+      "standardName": "glucose_post_prandial"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Glycated Haemoglobin (HbA1c)",
+      "value": "6.4",
+      "unit": "%",
+      "refRange": "4.0 - 5.6",
+      "flag": "high",
+      "standardName": "hba1c"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "S. Creatinine",
+      "value": "1.32",
+      "unit": "mg/dL",
+      "refRange": "0.50 - 1.10",
+      "flag": "high",
+      "standardName": "creatinine"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "BUN",
+      "value": "21",
+      "unit": "mg/dL",
+      "refRange": "7 - 20",
+      "flag": "high",
+      "standardName": "blood_urea_nitrogen"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "S. Uric Acid",
+      "value": "6.2",
+      "unit": "mg/dL",
+      "refRange": "2.6 - 6.0",
+      "flag": "high",
+      "standardName": "uric_acid"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "eGFR (CKD-EPI)",
+      "value": "48",
+      "unit": "mL/min/1.73m²",
+      "refRange": "> 90",
+      "flag": "low",
+      "standardName": "egfr"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Na+",
+      "value": "138",
+      "unit": "mmol/L",
+      "refRange": "135 - 145",
+      "flag": "normal",
+      "standardName": "sodium"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "K+",
+      "value": "5.3",
+      "unit": "mmol/L",
+      "refRange": "3.5 - 5.1",
+      "flag": "high",
+      "standardName": "potassium"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "TG",
+      "value": "212",
+      "unit": "mg/dL",
+      "refRange": "< 150",
+      "flag": "high",
+      "standardName": "triglycerides"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "HDL-C",
+      "value": "44",
+      "unit": "mg/dL",
+      "refRange": "> 50",
+      "flag": "low",
+      "standardName": "hdl_cholesterol"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Non HDL-C",
+      "value": "168",
+      "unit": "mg/dL",
+      "refRange": "< 130",
+      "flag": "high",
+      "standardName": "non_hdl_cholesterol"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "SGPT",
+      "value": "41",
+      "unit": "U/L",
+      "refRange": "< 35",
+      "flag": "high",
+      "standardName": "alt_sgpt"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "SGOT",
+      "value": "30",
+      "unit": "U/L",
+      "refRange": "< 35",
+      "flag": "normal",
+      "standardName": "ast_sgot"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Bilirubin (Conjugated)",
+      "value": "0.2",
+      "unit": "mg/dL",
+      "refRange": "0.0 - 0.3",
+      "flag": "normal",
+      "standardName": "bilirubin_direct"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Total Proteins",
+      "value": "7.1",
+      "unit": "g/dL",
+      "refRange": "6.4 - 8.3",
+      "flag": "normal",
+      "standardName": "total_protein"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "25-OH Vit. D",
+      "value": "18.2",
+      "unit": "ng/mL",
+      "refRange": "30 - 100",
+      "flag": "low",
+      "standardName": "vitamin_d_25oh"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Cyanocobalamin",
+      "value": "412",
+      "unit": "pg/mL",
+      "refRange": "211 - 911",
+      "flag": "normal",
+      "standardName": "vitamin_b12"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "FT4",
+      "value": "1.12",
+      "unit": "ng/dL",
+      "refRange": "0.89 - 1.76",
+      "flag": "normal",
+      "standardName": "free_t4"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "T3, Total",
+      "value": "1.05",
+      "unit": "ng/mL",
+      "refRange": "0.80 - 2.00",
+      "flag": "normal",
+      "standardName": "total_t3"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "S. Ferritin",
+      "value": "22",
+      "unit": "ng/mL",
+      "refRange": "13 - 150",
+      "flag": "normal",
+      "standardName": "ferritin"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "CRP (Quantitative)",
+      "value": "14.5",
+      "unit": "mg/L",
+      "refRange": "< 5.0",
+      "flag": "high",
+      "standardName": "crp"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Serum Zinc",
+      "value": "72",
+      "unit": "µg/dL",
+      "refRange": "70 - 120",
+      "flag": "normal",
+      "standardName": "other"
+     },
+     {
+      "section": "BIOCHEMISTRY",
+      "name": "Lipoprotein (a)",
+      "value": "28",
+      "unit": "mg/dL",
+      "refRange": "< 30",
+      "flag": "normal",
+      "standardName": "other"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Albumin",
+      "value": "Trace",
+      "unit": "",
+      "refRange": "Nil",
+      "flag": "abnormal",
+      "standardName": "urine_protein"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Sugar",
+      "value": "Nil",
+      "unit": "",
+      "refRange": "Nil",
+      "flag": "normal",
+      "standardName": "urine_glucose"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Pus Cells",
+      "value": "2-4",
+      "unit": "/hpf",
+      "refRange": "0-5",
+      "flag": "normal",
+      "standardName": "urine_pus_cells"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "RBCs",
+      "value": "Nil",
+      "unit": "/hpf",
+      "refRange": "Nil",
+      "flag": "normal",
+      "standardName": "urine_rbc"
+     },
+     {
+      "section": "CLINICAL PATHOLOGY — URINE ROUTINE",
+      "name": "Epithelial Cells",
+      "value": "Few",
+      "unit": "/hpf",
+      "refRange": "Few",
+      "flag": "normal",
+      "standardName": "urine_epithelial_cells"
+     },
+     {
+      "section": "SEROLOGY",
+      "name": "Dengue NS1 Ag",
+      "value": "Negative",
+      "unit": "",
+      "refRange": "Negative",
+      "flag": "normal",
+      "standardName": "dengue_ns1"
+     },
+     {
+      "section": "SEROLOGY",
+      "name": "Widal (S. typhi TO)",
+      "value": "1:40",
+      "unit": "titre",
+      "refRange": "< 1:80",
+      "flag": "normal",
+      "standardName": "widal_o"
+     },
+     {
+      "section": "SEROLOGY",
+      "name": "HBsAg",
+      "value": "Non-reactive",
+      "unit": "",
+      "refRange": "Non-reactive",
+      "flag": "normal",
+      "standardName": "hbsag"
+     }
+    ],
+    "medicines": [],
+    "notes": "",
+    "summary": "Fasting glucose, post-meal glucose and HbA1c are above their reference ranges, while triglycerides and non-HDL cholesterol are high and HDL cholesterol is low. Creatinine and BUN are mildly high, eGFR is low, and potassium and uric acid are slightly high. White blood cells, ESR and CRP are raised; lymphocyte percentage and platelet count are low, and trace urine albumin is present. Vitamin D is low and SGPT is mildly elevated, while the reported dengue NS1, Widal and HBsAg results are within their stated reference expectations."
+   }
+  },
+  {
+   "variant": "before",
+   "file": "radiology.pdf",
+   "run": 3,
+   "firstRowMs": 4852,
+   "totalMs": 7043,
+   "tokens": {
+    "in": 994,
+    "out": 616,
+    "reasoning": 85
+   },
+   "isMedicalReport": true,
+   "values": 0,
+   "units": 0,
+   "flags": 0,
+   "of": 0,
+   "medicines": 0,
+   "medicinesOf": 0,
+   "dateOk": true,
+   "extras": [
+    "LIVER=Mildly enlarged, measures 15.6 cm. Diffusely increased echogenicity, suggestive of grade I fatty liver. No focal lesion. Intrahepatic biliary radicles are not dilated.",
+    "GALL BLADDER=Well distended. No calculi. Wall thickness normal.",
+    "CBD=Normal in calibre (4 mm).",
+    "PANCREAS=Normal in size and echotexture.",
+    "SPLEEN=Normal in size (10.2 cm) and echotexture.",
+    "KIDNEYS=Right kidney 10.1 cm, left kidney 10.4 cm. Normal size and cortical echogenicity. No calculus or hydronephrosis.",
+    "URINARY BLADDER=Well distended, normal wall. No calculus.",
+    "PROSTATE=Normal in size (volume 18 cc).",
+    "Free fluid=No free fluid in the abdomen."
+   ],
+   "misses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Radiology report",
+    "reportDate": "2026-08-10",
+    "facility": "Lotus Imaging & Diagnostics",
+    "tests": [
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "LIVER",
+      "value": "Mildly enlarged, measures 15.6 cm. Diffusely increased echogenicity, suggestive of grade I fatty liver. No focal lesion. Intrahepatic biliary radicles are not dilated.",
+      "unit": "",
+      "refRange": "",
+      "flag": "abnormal"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "GALL BLADDER",
+      "value": "Well distended. No calculi. Wall thickness normal.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "CBD",
+      "value": "Normal in calibre (4 mm).",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "PANCREAS",
+      "value": "Normal in size and echotexture.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "SPLEEN",
+      "value": "Normal in size (10.2 cm) and echotexture.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "KIDNEYS",
+      "value": "Right kidney 10.1 cm, left kidney 10.4 cm. Normal size and cortical echogenicity. No calculus or hydronephrosis.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "URINARY BLADDER",
+      "value": "Well distended, normal wall. No calculus.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "PROSTATE",
+      "value": "Normal in size (volume 18 cc).",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     },
+     {
+      "section": "ULTRASOUND — WHOLE ABDOMEN",
+      "name": "Free fluid",
+      "value": "No free fluid in the abdomen.",
+      "unit": "",
+      "refRange": "",
+      "flag": "unknown"
+     }
+    ],
+    "medicines": [],
+    "summary": "The liver is mildly enlarged and shows grade I fatty change. No focal liver lesion or dilation of the liver’s bile ducts was seen. The other examined abdominal organs showed no significant abnormality. The report advises correlation with liver function tests and a follow-up ultrasound in 6 months."
+   }
+  },
+  {
+   "variant": "after",
+   "file": "radiology.pdf",
+   "run": 3,
+   "totalMs": 4560,
+   "tokens": {
+    "in": 1848,
+    "out": 340,
+    "reasoning": 0
+   },
+   "isMedicalReport": true,
+   "values": 0,
+   "units": 0,
+   "flags": 0,
+   "of": 0,
+   "medicines": 0,
+   "medicinesOf": 0,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "notesMissing": [],
+   "notesUnwanted": [],
+   "notesChars": 801,
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Radiology report",
+    "reportDate": "2026-08-10",
+    "facility": "Lotus Imaging & Diagnostics",
+    "tests": [],
+    "medicines": [],
+    "notes": "LIVER: Mildly enlarged, measures 15.6 cm. Diffusely increased echogenicity, suggestive of grade I fatty liver. No focal lesion. Intrahepatic biliary radicles are not dilated.\n\nGALL BLADDER: Well distended. No calculi. Wall thickness normal.\n\nCBD: Normal in calibre (4 mm).\n\nPANCREAS: Normal in size and echotexture.\n\nSPLEEN: Normal in size (10.2 cm) and echotexture.\n\nKIDNEYS: Right kidney 10.1 cm, left kidney 10.4 cm. Normal size and cortical echogenicity. No calculus or hydronephrosis.\n\nURINARY BLADDER: Well distended, normal wall. No calculus.\n\nPROSTATE: Normal in size (volume 18 cc).\n\nNo free fluid in the abdomen.\n\nIMPRESSION: Mild hepatomegaly with grade I fatty liver. No other significant abnormality detected.\nAdvice: Correlate with liver function tests. Follow-up ultrasound in 6 months.",
+    "summary": "The liver is mildly enlarged and shows grade I fatty change. No focal liver lesion or bile duct dilation was seen. The other examined abdominal organs showed no significant abnormality. Liver function tests and a follow-up ultrasound in 6 months are advised."
+   }
+  },
+  {
+   "variant": "before",
+   "file": "discharge.pdf",
+   "run": 3,
+   "firstRowMs": 4343,
+   "totalMs": 6088,
+   "tokens": {
+    "in": 2753,
+    "out": 403,
+    "reasoning": 0
+   },
+   "isMedicalReport": true,
+   "values": 3,
+   "units": 3,
+   "flags": 3,
+   "of": 3,
+   "medicines": 3,
+   "medicinesOf": 3,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Discharge summary",
+    "reportDate": "2026-09-14",
+    "facility": "Sri Venkateswara Multispeciality Hospital",
+    "tests": [
+     {
+      "section": "Platelet count",
+      "name": "Platelet count (10-Sep-2026)",
+      "value": "62,000",
+      "unit": "/cumm",
+      "refRange": "1,50,000 - 4,10,000",
+      "flag": "low"
+     },
+     {
+      "section": "Platelet count",
+      "name": "Platelet count (12-Sep-2026)",
+      "value": "48,000",
+      "unit": "/cumm",
+      "refRange": "1,50,000 - 4,10,000",
+      "flag": "low"
+     },
+     {
+      "section": "Platelet count",
+      "name": "Platelet count (14-Sep-2026)",
+      "value": "1,12,000",
+      "unit": "/cumm",
+      "refRange": "1,50,000 - 4,10,000",
+      "flag": "low"
+     }
+    ],
+    "medicines": [
+     {
+      "name": "Tab. Paracetamol",
+      "dosage": "650 mg",
+      "frequency": "Only if fever above 100°F, at most 3 times a day",
+      "duration": "5 days",
+      "instructions": ""
+     },
+     {
+      "name": "ORS sachet",
+      "dosage": "1 sachet in 1 litre of water",
+      "frequency": "Sip through the day",
+      "duration": "5 days",
+      "instructions": ""
+     },
+     {
+      "name": "Tab. Pantoprazole",
+      "dosage": "40 mg",
+      "frequency": "Once daily",
+      "duration": "5 days",
+      "instructions": "before breakfast"
+     }
+    ],
+    "summary": "Platelet counts were below the printed reference range on all three dates. They fell from 62,000 /cumm to 48,000 /cumm, then improved to 1,12,000 /cumm by discharge but remained low. The report advises repeating the CBC after 3 days and seeking urgent care for bleeding, black stools, severe abdominal pain, or persistent vomiting."
+   }
+  },
+  {
+   "variant": "after",
+   "file": "discharge.pdf",
+   "run": 3,
+   "firstRowMs": 5174,
+   "totalMs": 7914,
+   "tokens": {
+    "in": 3607,
+    "out": 723,
+    "reasoning": 117
+   },
+   "isMedicalReport": true,
+   "values": 3,
+   "units": 3,
+   "flags": 3,
+   "of": 3,
+   "medicines": 3,
+   "medicinesOf": 3,
+   "dateOk": true,
+   "extras": [],
+   "misses": [],
+   "notesMissing": [],
+   "notesUnwanted": [],
+   "notesChars": 730,
+   "standardName": 3,
+   "stdMisses": [],
+   "raw": {
+    "isMedicalReport": true,
+    "rejectReason": "",
+    "reportType": "Discharge summary",
+    "reportDate": "2026-09-14",
+    "facility": "Sri Venkateswara Multispeciality Hospital",
+    "tests": [
+     {
+      "section": "Platelet count — 10-Sep-2026",
+      "name": "Platelet count",
+      "value": "62000",
+      "unit": "/cumm",
+      "refRange": "1,50,000 - 4,10,000",
+      "flag": "low",
+      "standardName": "platelet_count"
+     },
+     {
+      "section": "Platelet count — 12-Sep-2026",
+      "name": "Platelet count",
+      "value": "48000",
+      "unit": "/cumm",
+      "refRange": "1,50,000 - 4,10,000",
+      "flag": "low",
+      "standardName": "platelet_count"
+     },
+     {
+      "section": "Platelet count — 14-Sep-2026",
+      "name": "Platelet count",
+      "value": "112000",
+      "unit": "/cumm",
+      "refRange": "1,50,000 - 4,10,000",
+      "flag": "low",
+      "standardName": "platelet_count"
+     }
+    ],
+    "medicines": [
+     {
+      "name": "Tab. Paracetamol",
+      "dosage": "650 mg",
+      "frequency": "Only if fever above 100°F, at most 3 times a day",
+      "duration": "5 days",
+      "instructions": ""
+     },
+     {
+      "name": "ORS sachet",
+      "dosage": "1 sachet in 1 litre of water",
+      "frequency": "Sip through the day",
+      "duration": "5 days",
+      "instructions": ""
+     },
+     {
+      "name": "Tab. Pantoprazole",
+      "dosage": "40 mg",
+      "frequency": "Once daily",
+      "duration": "5 days",
+      "instructions": "before breakfast"
+     }
+    ],
+    "notes": "Diagnosis\nDengue fever (NS1 antigen positive) with thrombocytopenia. No warning signs at discharge.\n\nCourse in hospital\nAdmitted with fever for 3 days, body aches and vomiting. Treated with IV fluids and antipyretics. Platelets fell to 48,000/cumm on day 3 and recovered without transfusion. No bleeding. Afebrile for 48 hours before discharge, taking oral fluids well.\n\nAdvice on discharge\nDrink plenty of oral fluids, about 3 litres a day.\nDo not take painkillers such as ibuprofen, aspirin or other NSAIDs.\nRepeat CBC (platelet count) after 3 days.\nCome back at once for bleeding from gums or nose, black stools, severe abdominal pain or persistent vomiting.\n\nFollow-up: General Medicine OPD on 17-Sep-2026 with the CBC report.",
+    "summary": "Platelet counts were below the reference range on all three dates, reaching a low of 48000/cumm before improving to 112000/cumm at discharge. The patient had no bleeding and had been fever-free for 48 hours before discharge. Repeat the CBC after 3 days and seek urgent care for bleeding, black stools, severe abdominal pain, or persistent vomiting."
+   }
+  }
+ ]
+}

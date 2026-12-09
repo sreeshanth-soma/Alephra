@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- Synthetic lab report for benchmarking extraction. Not a real patient. Values must match lab-variants.expected.json.
+     A second lab that prints names differently (PLT, TLC, TG, S. Creatinine...), urine rows named like blood tests
+     (Albumin, RBCs), and two tests that aren't in lib/ai/standard-tests.ts (must come back as "other"). -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 12mm; }
+  body { font-family: "Times New Roman", serif; font-size: 11px; color: #000; }
+  .hdr { text-align: center; border-bottom: 1px solid #000; padding-bottom: 4px; }
+  .lab { font-size: 17px; font-weight: bold; letter-spacing: 1px; }
+  .meta { width: 100%; margin: 6px 0 8px; }
+  .meta td { padding: 1px 4px; }
+  h3 { font-size: 12px; margin: 10px 0 2px; text-decoration: underline; }
+  table.r { width: 100%; border-collapse: collapse; }
+  table.r td, table.r th { padding: 2px 4px; border-bottom: 1px dotted #888; text-align: left; }
+  .page { page-break-after: always; }
+  .foot { margin-top: 14px; font-size: 10px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hdr"><div class="lab">CITYCARE PATHOLOGY</div>Diagnostic Centre · 3rd Floor, Banjara Hills Road No. 2, Hyderabad · Ph 040-2335 0000</div>
+  <table class="meta">
+    <tr><td>Name: Test Patient B</td><td>Age/Gender: 52 Yrs / F</td><td>Lab No: CCP/26/77120</td></tr>
+    <tr><td>Ref. Dr: Dr. S. Kulkarni</td><td>Collected: 20/10/2026 07:45</td><td>Reported: 20/10/2026 16:10</td></tr>
+  </table>
+
+  <h3>HAEMATOLOGY</h3>
+  <table class="r">
+    <tr><th>Investigation</th><th>Result</th><th>Units</th><th>Biological Ref. Interval</th></tr>
+    <tr><td>Hb</td><td>12.4</td><td>g/dL</td><td>12.0 - 15.5</td></tr>
+    <tr><td>RBC</td><td>4.31</td><td>x10^6/µL</td><td>3.8 - 4.8</td></tr>
+    <tr><td>HCT</td><td>37.9</td><td>%</td><td>36 - 46</td></tr>
+    <tr><td>MCV</td><td>87.9</td><td>fL</td><td>83 - 101</td></tr>
+    <tr><td>RDW</td><td>13.1</td><td>%</td><td>11.6 - 14.0</td></tr>
+    <tr><td>TLC</td><td>11.8</td><td>x10^3/µL</td><td>4.0 - 10.0</td></tr>
+    <tr><td>Polymorphs</td><td>78</td><td>%</td><td>40 - 80</td></tr>
+    <tr><td>Lymphs</td><td>16</td><td>%</td><td>20 - 40</td></tr>
+    <tr><td>AEC</td><td>420</td><td>cells/µL</td><td>40 - 440</td></tr>
+    <tr><td>PLT</td><td>132</td><td>x10^3/µL</td><td>150 - 410</td></tr>
+    <tr><td>ESR (Westergren)</td><td>34</td><td>mm/1st hr</td><td>0 - 20</td></tr>
+  </table>
+
+  <h3>BIOCHEMISTRY</h3>
+  <table class="r">
+    <tr><th>Investigation</th><th>Result</th><th>Units</th><th>Biological Ref. Interval</th></tr>
+    <tr><td>FBS</td><td>118</td><td>mg/dL</td><td>70 - 100</td></tr>
+    <tr><td>PPBS</td><td>162</td><td>mg/dL</td><td>&lt; 140</td></tr>
+    <tr><td>Glycated Haemoglobin (HbA1c)</td><td>6.4</td><td>%</td><td>4.0 - 5.6</td></tr>
+    <tr><td>S. Creatinine</td><td>1.32</td><td>mg/dL</td><td>0.50 - 1.10</td></tr>
+    <tr><td>BUN</td><td>21</td><td>mg/dL</td><td>7 - 20</td></tr>
+    <tr><td>S. Uric Acid</td><td>6.2</td><td>mg/dL</td><td>2.6 - 6.0</td></tr>
+    <tr><td>eGFR (CKD-EPI)</td><td>48</td><td>mL/min/1.73m²</td><td>&gt; 90</td></tr>
+    <tr><td>Na+</td><td>138</td><td>mmol/L</td><td>135 - 145</td></tr>
+    <tr><td>K+</td><td>5.3</td><td>mmol/L</td><td>3.5 - 5.1</td></tr>
+    <tr><td>TG</td><td>212</td><td>mg/dL</td><td>&lt; 150</td></tr>
+    <tr><td>HDL-C</td><td>44</td><td>mg/dL</td><td>&gt; 50</td></tr>
+    <tr><td>Non HDL-C</td><td>168</td><td>mg/dL</td><td>&lt; 130</td></tr>
+    <tr><td>SGPT</td><td>41</td><td>U/L</td><td>&lt; 35</td></tr>
+    <tr><td>SGOT</td><td>30</td><td>U/L</td><td>&lt; 35</td></tr>
+    <tr><td>Bilirubin (Conjugated)</td><td>0.2</td><td>mg/dL</td><td>0.0 - 0.3</td></tr>
+    <tr><td>Total Proteins</td><td>7.1</td><td>g/dL</td><td>6.4 - 8.3</td></tr>
+    <tr><td>25-OH Vit. D</td><td>18.2</td><td>ng/mL</td><td>30 - 100</td></tr>
+    <tr><td>Cyanocobalamin</td><td>412</td><td>pg/mL</td><td>211 - 911</td></tr>
+    <tr><td>FT4</td><td>1.12</td><td>ng/dL</td><td>0.89 - 1.76</td></tr>
+    <tr><td>T3, Total</td><td>1.05</td><td>ng/mL</td><td>0.80 - 2.00</td></tr>
+    <tr><td>S. Ferritin</td><td>22</td><td>ng/mL</td><td>13 - 150</td></tr>
+    <tr><td>CRP (Quantitative)</td><td>14.5</td><td>mg/L</td><td>&lt; 5.0</td></tr>
+    <tr><td>Serum Zinc</td><td>72</td><td>µg/dL</td><td>70 - 120</td></tr>
+    <tr><td>Lipoprotein (a)</td><td>28</td><td>mg/dL</td><td>&lt; 30</td></tr>
+  </table>
+  <div class="foot">Page 1 of 2</div>
+</div>
+
+<div>
+  <div class="hdr"><div class="lab">CITYCARE PATHOLOGY</div>Lab No: CCP/26/77120 · Test Patient B · 52 Yrs / F</div>
+
+  <h3>CLINICAL PATHOLOGY — URINE ROUTINE</h3>
+  <table class="r">
+    <tr><th>Investigation</th><th>Result</th><th>Units</th><th>Biological Ref. Interval</th></tr>
+    <tr><td>Albumin</td><td>Trace</td><td></td><td>Nil</td></tr>
+    <tr><td>Sugar</td><td>Nil</td><td></td><td>Nil</td></tr>
+    <tr><td>Pus Cells</td><td>2-4</td><td>/hpf</td><td>0 - 5</td></tr>
+    <tr><td>RBCs</td><td>Nil</td><td>/hpf</td><td>Nil</td></tr>
+    <tr><td>Epithelial Cells</td><td>Few</td><td>/hpf</td><td>Few</td></tr>
+  </table>
+
+  <h3>SEROLOGY</h3>
+  <table class="r">
+    <tr><th>Investigation</th><th>Result</th><th>Units</th><th>Biological Ref. Interval</th></tr>
+    <tr><td>Dengue NS1 Ag</td><td>Negative</td><td></td><td>Negative</td></tr>
+    <tr><td>Widal (S. typhi TO)</td><td>1:40</td><td>titre</td><td>&lt; 1:80</td></tr>
+    <tr><td>HBsAg</td><td>Non-reactive</td><td></td><td>Non-reactive</td></tr>
+  </table>
+
+  <p class="foot">Methods: Hb by SLS-haemoglobin; creatinine by enzymatic method; HbA1c by HPLC. Results relate only to the sample received.
+  Clinical correlation is advised. *** End of Report ***</p>
+  <p class="foot">Dr. A. Rao, MD (Pathology) · Consultant Pathologist · Page 2 of 2</p>
+</div>
+</body>
+</html>

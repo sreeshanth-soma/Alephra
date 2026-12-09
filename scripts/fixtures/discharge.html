@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- Synthetic discharge summary for benchmarking extraction. Not a real patient. Checks in discharge.expected.json.
+     Three medicines with doses, advice in `notes`, and three platelet readings that are all platelet_count. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 15mm; }
+  body { font-family: Georgia, serif; font-size: 11.5px; color: #111; line-height: 1.4; }
+  .hdr { text-align: center; border-bottom: 2px double #333; padding-bottom: 5px; }
+  .h { font-size: 18px; font-weight: bold; }
+  h2 { text-align: center; font-size: 14px; margin: 10px 0; }
+  h3 { font-size: 12px; margin: 10px 0 3px; }
+  table.t { border-collapse: collapse; margin: 4px 0; }
+  table.t td, table.t th { border: 1px solid #777; padding: 2px 8px; }
+  .meta td { padding: 1px 12px 1px 0; }
+</style>
+</head>
+<body>
+  <div class="hdr"><div class="h">Sri Venkateswara Multispeciality Hospital</div>Kukatpally, Hyderabad · 24x7 Emergency</div>
+  <h2>DISCHARGE SUMMARY</h2>
+  <table class="meta">
+    <tr><td>Patient: Test Patient A</td><td>Age/Sex: 46 Y / M</td><td>IP No: SVH/IP/26/9921</td></tr>
+    <tr><td>Admitted: 10-Sep-2026</td><td>Discharged: 14-Sep-2026</td><td>Consultant: Dr. K. Reddy (General Medicine)</td></tr>
+  </table>
+
+  <h3>Diagnosis</h3>
+  <p>Dengue fever (NS1 antigen positive) with thrombocytopenia. No warning signs at discharge.</p>
+
+  <h3>Course in hospital</h3>
+  <p>Admitted with fever for 3 days, body aches and vomiting. Treated with IV fluids and antipyretics. Platelets fell to
+  48,000/cumm on day 3 and recovered without transfusion. No bleeding. Afebrile for 48 hours before discharge, taking
+  oral fluids well.</p>
+
+  <h3>Platelet count</h3>
+  <table class="t">
+    <tr><th>Date</th><th>Platelet count</th><th>Ref. range</th></tr>
+    <tr><td>10-Sep-2026</td><td>62,000 /cumm</td><td>1,50,000 - 4,10,000</td></tr>
+    <tr><td>12-Sep-2026</td><td>48,000 /cumm</td><td>1,50,000 - 4,10,000</td></tr>
+    <tr><td>14-Sep-2026</td><td>1,12,000 /cumm</td><td>1,50,000 - 4,10,000</td></tr>
+  </table>
+
+  <h3>Medications on discharge</h3>
+  <table class="t">
+    <tr><th>Medicine</th><th>Dose</th><th>How</th><th>For</th></tr>
+    <tr><td>Tab. Paracetamol</td><td>650 mg</td><td>Only if fever above 100°F, at most 3 times a day</td><td>5 days</td></tr>
+    <tr><td>ORS sachet</td><td>1 sachet in 1 litre of water</td><td>Sip through the day</td><td>5 days</td></tr>
+    <tr><td>Tab. Pantoprazole</td><td>40 mg</td><td>Once daily, before breakfast</td><td>5 days</td></tr>
+  </table>
+
+  <h3>Advice on discharge</h3>
+  <ul>
+    <li>Drink plenty of oral fluids, about 3 litres a day.</li>
+    <li>Do not take painkillers such as ibuprofen, aspirin or other NSAIDs.</li>
+    <li>Repeat CBC (platelet count) after 3 days.</li>
+    <li>Come back at once for bleeding from gums or nose, black stools, severe abdominal pain or persistent vomiting.</li>
+  </ul>
+  <p>Follow-up: General Medicine OPD on 17-Sep-2026 with the CBC report.</p>
+  <p style="margin-top:20px">Dr. K. Reddy, MD (General Medicine)</p>
+</body>
+</html>

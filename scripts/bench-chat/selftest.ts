@@ -52,7 +52,7 @@ if (!scoreAnswer("Your dengue test was positive", [], ["dengue"]).results.some((
 // ---------- 2. data and questions ----------
 /** Everything the records say, with dates written out, as one text. Content checks must pass against it. */
 const dump = (reports: BenchReport[]) =>
-  reports.map((r) => `${longDate(r.reportDate)}\n${reportToContext(r)}${r.notes ? `\nNotes: ${r.notes}` : ""}`).join("\n\n");
+  reports.map((r) => `${longDate(r.reportDate)}\n${reportToContext(r)}`).join("\n\n");
 
 for (const [id, { spec, story }] of Object.entries(PATIENTS)) {
   const all = generatePatient(spec);

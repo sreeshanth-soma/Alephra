@@ -26,5 +26,7 @@ export function reportToContext(r: ReportExtraction, label = "Report") {
     }
   }
   if (r.summary) lines.push(`Summary: ${r.summary}`);
+  // Reports saved before notes existed have none.
+  if (r.notes) lines.push(`Findings as printed: ${r.notes}`);
   return lines.join("\n");
 }

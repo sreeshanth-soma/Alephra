@@ -1,0 +1,13 @@
+{
+  "isMedicalReport": true,
+  "reportDate": "2026-09-14",
+  "reportDateAlso": ["2026-09-10"],
+  "tests": [
+    {"name": "Platelet count", "value": "62000", "unit": "/cumm", "flag": "low", "standardName": "platelet_count"},
+    {"name": "Platelet count", "value": "48000", "unit": "/cumm", "flag": "low", "standardName": "platelet_count"},
+    {"name": "Platelet count", "value": "112000", "unit": "/cumm", "flag": "low", "standardName": "platelet_count"}
+  ],
+  "medicines": [{"name": "Paracetamol", "dosageMatch": "650\\s*mg"}, {"name": "ORS", "dosageMatch": "sachet"}, {"name": "Pantoprazole", "dosageMatch": "40\\s*mg"}],
+  "notesMust": ["fluid", "ibuprofen|aspirin|nsaid", "cbc|platelet", "bleed", "17"],
+  "about": "Discharge date is the report date (admission date accepted). Three platelet readings, all platelet_count, all low against 1,50,000 - 4,10,000."
+}

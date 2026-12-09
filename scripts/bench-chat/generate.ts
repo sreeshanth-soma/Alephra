@@ -4,7 +4,7 @@
 // never flagged by accident. Derived values (PCV, red cell indices, VLDL, total cholesterol, eGFR...) are computed
 // from the inputs so a report is internally consistent. Flags are computed, never typed.
 import type { ReportExtraction } from "../../lib/ai/report-schema";
-import { FULL_BODY, LABS, PANELS, TESTS, type LabIndex, type NumericTest, type PanelKey, type Sex } from "./catalog";
+import { FULL_BODY, LABS, PANELS, STANDARD, TESTS, type LabIndex, type NumericTest, type PanelKey, type Sex } from "./catalog";
 
 export type Medicine = ReportExtraction["medicines"][number];
 
@@ -188,6 +188,7 @@ function labReport(e: LabEntry, spec: PatientSpec, id: string, rand: () => numbe
         unit: t.kind === "num" ? t.units[e.lab] : t.unit,
         refRange: t.kind === "num" ? refText(t, spec.sex, e.lab) : t.ref,
         flag: flagFor(key, asCanon, spec.sex, dataVersion),
+        standardName: STANDARD[key],
       });
       canon.push(asCanon);
     }
