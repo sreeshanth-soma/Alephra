@@ -1,10 +1,9 @@
 import { generateText } from "ai";
-import { getServerSession } from "next-auth";
 import { z } from "zod";
-import { authOptions } from "@/lib/auth";
 import { checkAnswer } from "@/lib/ai/chat-safety";
 import { chatRequestSchema, prepareAnswer } from "@/lib/ai/chat";
 import { voiceModel, voiceProviderOptions } from "@/lib/ai/models";
+import { fail, overDailyLimit, sessionUser } from "@/lib/api";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,8 +26,6 @@ const LANGUAGES: Record<string, string> = {
 
 const bodySchema = chatRequestSchema.and(z.object({ language: z.string().max(10).optional() }));
 
-const fail = (status: number, code: string, message: string) => Response.json({ error: { code, message } }, { status });
-
 /** Spoken text: no markdown, line breaks become pauses. */
 const forSpeech = (text: string) =>
   text
@@ -49,12 +46,13 @@ const forSpeech = (text: string) =>
  * model calls in a row and searched a Pinecone namespace shared by all users.
  */
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
-  const email = session?.user?.email;
+  const email = (await sessionUser())?.email;
   if (!email) return fail(401, "unauthorized", "Sign in to talk about your reports.");
 
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return fail(400, "bad_request", parsed.error.issues[0]?.message ?? "Invalid request.");
+  const limited = await overDailyLimit(email, "chat");
+  if (limited) return limited;
   const language = LANGUAGES[parsed.data.language ?? "en-IN"] ?? "English";
 
   try {

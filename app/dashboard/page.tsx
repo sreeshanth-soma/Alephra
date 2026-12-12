@@ -295,7 +295,11 @@ export default function DashboardPage() {
     if (!reportId) return;
     setIsExtracting(true);
     try {
-      const report = uploadedReports.find(r => r.id === reportId);
+      const listed = uploadedReports.find(r => r.id === reportId);
+      // The dashboard lists reports without their contents; fetch this one in full
+      const report = listed && !listed.extractedData && !listed.reportData
+        ? await prescriptionStorage.getPrescriptionById(reportId)
+        : listed;
       if (!report) {
         toast({ title: "Error", description: "Report not found", variant: "destructive" });
         return;
@@ -303,15 +307,16 @@ export default function DashboardPage() {
 
       let meds: any[] = [];
 
-      // Check if medicines were already extracted during report analysis
-      if (report.extractedData && report.extractedData.medicines && report.extractedData.medicines.length > 0) {
-        console.log("✅ Using pre-extracted medicines from report");
+      // Upload stores the report's medicines (an empty list when it has none); only older reports lack the list
+      if (Array.isArray(report.extractedData?.medicines)) {
         meds = report.extractedData.medicines;
+        if (meds.length === 0) {
+          toast({ title: "No medicines found", description: "This report doesn't list any medicines." });
+          return;
+        }
         toast({ title: "Success", description: `Auto-filled ${meds.length} medicines from report!` });
       } else {
-        // Fallback: Extract medicines now (for backward compatibility with old reports)
-        console.log("⚠️ No pre-extracted medicines found, extracting now...");
-        
+        // Reports saved before upload stored medicines: read them from the report text now
         if (!report.reportData) {
           toast({ title: "Error", description: "Report content not found", variant: "destructive" });
           return;
@@ -334,7 +339,9 @@ export default function DashboardPage() {
           
           toast({ title: "Success", description: `Auto-filled ${meds.length} medicines!` });
         } else {
-          throw new Error('Extraction failed');
+          const body = await response.json().catch(() => null);
+          toast({ title: "Extraction Failed", description: body?.error?.message ?? "Could not auto-fill medicines", variant: "destructive" });
+          return;
         }
       }
 

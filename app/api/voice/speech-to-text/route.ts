@@ -1,19 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-const maskKey = (k?: string) => {
-  if (!k) return 'NONE';
-  if (k.length <= 8) return '****';
-  return `${k.substring(0, 4)}...${k.substring(k.length - 4)}`;
-};
+import { fail, overDailyLimit, sessionUser } from '@/lib/api';
 
 export async function POST(request: NextRequest) {
+  const email = (await sessionUser())?.email;
+  if (!email) return fail(401, 'unauthorized', 'Sign in to use voice.');
+  const limited = await overDailyLimit(email, 'speech');
+  if (limited) return limited;
   try {
     const t0 = Date.now();
     const formData = await request.formData();
     const audioFile = formData.get('audio') as File;
     
     if (!audioFile) {
-      return NextResponse.json({ error: 'No audio file provided' }, { status: 400 });
+      return fail(400, 'bad_request', 'No audio was sent.');
     }
 
     console.log('Received audio file:', {
@@ -38,7 +37,6 @@ export async function POST(request: NextRequest) {
 
     // Call Sarvam AI API directly using configured key
     const apiKey = process.env.SARVAM_API_KEY;
-    console.log('Sarvam API key present:', !!apiKey, 'masked:', maskKey(apiKey));
     if (!apiKey) throw new Error('SARVAM_API_KEY not configured');
 
     const tApiStart = Date.now();
@@ -106,9 +104,6 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Speech-to-text error:', error);
     
-    return NextResponse.json({ 
-      error: 'Failed to process speech-to-text',
-      details: error instanceof Error ? error.message : 'Unknown error'
-    }, { status: 500 });
+    return fail(502, 'speech_error', "Couldn't make out the recording. Please try again.");
   }
 }

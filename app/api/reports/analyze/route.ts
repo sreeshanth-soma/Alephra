@@ -1,10 +1,9 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { extractReport } from "@/lib/ai/extract-report";
 import { reportToContext } from "@/lib/ai/report-context";
 import { embedDescriptor } from "@/lib/ai/report-descriptor";
 import type { ReportExtraction } from "@/lib/ai/report-schema";
+import { fail, overDailyLimit, sessionUser } from "@/lib/api";
 import { toClientReport, type ClientReport } from "@/lib/report-format";
 
 export const runtime = "nodejs";
@@ -26,19 +25,17 @@ export type AnalyzeEvent =
   | { type: "rejected"; reason: string } // not a medical report; nothing saved
   | { type: "error"; message: string };
 
-const fail = (status: number, code: string, message: string) =>
-  Response.json({ error: { code, message } }, { status });
-
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
-  const user = session?.user;
-  if (!user?.email) return fail(401, "unauthorized", "Sign in to analyze reports.");
+  const user = await sessionUser();
+  if (!user) return fail(401, "unauthorized", "Sign in to analyze reports.");
 
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");
   if (!(file instanceof File)) return fail(400, "bad_request", "Attach the report as the `file` field.");
   if (!TYPES.includes(file.type)) return fail(415, "unsupported_type", "Upload a PDF, JPEG, PNG or WebP file.");
   if (file.size > MAX_BYTES) return fail(413, "too_large", "The file must be smaller than 4 MB.");
+  const limited = await overDailyLimit(user.email, "report");
+  if (limited) return limited;
 
   const data = new Uint8Array(await file.arrayBuffer());
   const encoder = new TextEncoder();
@@ -78,9 +75,9 @@ export async function POST(req: Request) {
           return null;
         });
         const owner = await prisma.user.upsert({
-          where: { email: user.email! },
+          where: { email: user.email },
           update: {},
-          create: { email: user.email!, name: user.name, image: user.image },
+          create: { email: user.email, name: user.name, image: user.image },
         });
         const { summary, isMedicalReport, rejectReason, ...extracted } = report;
         const saved = await prisma.medicalReport.create({

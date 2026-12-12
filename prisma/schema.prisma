@@ -257,3 +257,14 @@ model ShareLink {
   @@index([userId])
   @@index([expiresAt])
 }
+
+/// AI and voice uses per user per day (India time), for the daily limits in lib/api.ts. Keyed by email because a
+/// signed-in user has no User row until they first save something.
+model AiUsage {
+  email String
+  day   DateTime @db.Date
+  kind  String // chat | report | speech
+  count Int      @default(0)
+
+  @@id([email, day, kind])
+}

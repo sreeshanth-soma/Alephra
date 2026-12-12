@@ -626,7 +626,7 @@ export default function VoiceAgentPage() {
         log('Using detected language:', detectedLanguage, 'from result:', result);
         await generateAndSpeakResponse(transcript, detectedLanguage);
       } else {
-        throw new Error(result.error || 'Speech recognition failed');
+        throw new Error(result.error?.message || 'Speech recognition failed');
       }
     } catch (error) {
       console.error('Speech-to-text error:', error);

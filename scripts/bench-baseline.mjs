@@ -1,5 +1,6 @@
 // One-off baseline: times the CURRENT Gemini routes on the synthetic fixtures,
 // so the Azure version can be compared on the same inputs.
+// The routes it times were removed in step 3 and 5; run it on commit 1dabf63 or earlier to repeat the baseline.
 // Usage: start `npm run dev`, then `node scripts/bench-baseline.mjs [baseUrl]`
 // Writes scripts/bench-results/baseline.json
 import { readFile, writeFile, mkdir } from "node:fs/promises";

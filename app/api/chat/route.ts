@@ -1,9 +1,8 @@
 import { streamText } from "ai";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { checkAnswer } from "@/lib/ai/chat-safety";
 import { chatRequestSchema, prepareAnswer } from "@/lib/ai/chat";
 import { chatModel, chatProviderOptions } from "@/lib/ai/models";
+import { fail, overDailyLimit, sessionUser } from "@/lib/api";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,15 +20,14 @@ export type ChatEvent =
   | { type: "done" }
   | { type: "error"; message: string };
 
-const fail = (status: number, code: string, message: string) => Response.json({ error: { code, message } }, { status });
-
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
-  const email = session?.user?.email;
+  const email = (await sessionUser())?.email;
   if (!email) return fail(401, "unauthorized", "Sign in to chat about your reports.");
 
   const parsed = chatRequestSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return fail(400, "bad_request", parsed.error.issues[0]?.message ?? "Invalid request.");
+  const limited = await overDailyLimit(email, "chat");
+  if (limited) return limited;
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({

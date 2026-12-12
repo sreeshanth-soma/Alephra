@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { fail, overDailyLimit, sessionUser } from '@/lib/api';
 
 export async function POST(request: NextRequest) {
+  const email = (await sessionUser())?.email;
+  if (!email) return fail(401, 'unauthorized', 'Sign in to use voice.');
+  const limited = await overDailyLimit(email, 'speech');
+  if (limited) return limited;
   try {
     const t0 = Date.now();
     const { text, target_language_code, speaker } = await request.json();
@@ -10,18 +15,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'No text provided' }, { status: 400 });
     }
 
-    // Try multiple API keys for better reliability
-    const apiKeys = [
-      process.env.SARVAM_API_KEY,
-      'sk_vnf56acj_KuD1DN8dhtnk1E5M200PWLoY', // Your new key with 1000 credits
-      'sk_ss9et7z4_epcVYu9AyouzQebioHCTIamD' // fallback
-    ].filter(Boolean);
-    
-    const apiKey = apiKeys[0];
-    
-    console.log('Using API key:', apiKey ? `${apiKey.substring(0, 10)}...` : 'NONE');
-    console.log('API key length:', apiKey ? apiKey.length : 0);
-    
+    const apiKey = process.env.SARVAM_API_KEY;
     if (!apiKey) {
       console.error('SARVAM_API_KEY is not set');
       return NextResponse.json({ 
@@ -122,12 +116,6 @@ export async function POST(request: NextRequest) {
     console.log('Sending request to Sarvam TTS:', {
       url: "https://api.sarvam.ai/text-to-speech",
       body: requestBody,
-      apiKey: apiKey.substring(0, 10) + '...',
-      apiKeyLength: apiKey.length,
-      headers: {
-        "Content-Type": "application/json",
-        "api-subscription-key": apiKey.substring(0, 10) + '...'
-      }
     });
     
     const tApiStart = Date.now();
