@@ -298,3 +298,40 @@ what was measured is what ships.
 - Reports saved before this change were not re-extracted: the 40 in the database belong mostly to test accounts, so
   the backfill was dropped on 2026-12-09. 36 of them have no test table (34 text only, 2 medicines only), the other 4
   have no `standardName` or `notes`, and none has a vector. Chat must not treat their missing values as "no record".
+
+## Chat and voice on the chosen approach (step 3, phase 3), 2026-12-12
+`lib/ai/health-context.ts` builds C2 for `/api/chat` and `/api/voice/respond`, from records the server loads for the
+signed-in user (`lib/ai/health-records.ts`). The benchmark's C2 is now built by the same module, so what was measured
+is what ships. The one change C2 needed for real data: test histories are labelled from the app's standard-name list
+(`lib/ai/standard-tests.ts`) instead of the benchmark's catalog, so some questions match a few more tests than before.
+
+### The shipped module against the decision rule (patient 2, 40 reports, 3 runs, `chat-2026-12-08-phase3-module-p2.json`)
+| | accuracy | worst kind | made up | 1st word p50 | p90 | prompt tokens |
+|---|---|---|---|---|---|---|
+| C2 before (benchmark copy) | 100% (144) | 100% | 0 | 1.50 s | 2.33 s | 5.4k |
+| C2 from `lib/ai/health-context.ts` | 99.3% (144) | trend 93.3% | 0 | 1.48 s | 1.94 s | 5.5k |
+
+It passes every gate. The one miss started a vitamin B12 trend at the low reading and left out the first value. On
+the five trend questions, old and new prompts alternating (6 runs each), both scored 30/30, so it was run-to-run noise.
+Every question still matched the test it asks about; the rest of the difference is label text.
+
+### Safety checks (`lib/ai/chat-safety.ts`, moved from the old chat and voice routes)
+Run offline on the benchmark's 99 questions and 288 C2 answers:
+- The symptom check sent 2 questions to the fixed "new symptom" reply instead of an answer, both about leaving
+  hospital ("What was I advised when I was discharged from hospital?"): the keyword "discharge" matched. Fixed in
+  `lib/medical/symptom-escalation.ts` for hospital discharge only; "discharge from my wound", "wound discharged pus"
+  and the other 10 symptom cases checked still escalate as before.
+- The validators after the model blocked none of the 288 answers (107 were classed as report questions and checked).
+- The emergency reply in chat said to call 911; it now says 112, India's emergency number. The replies used when an
+  answer fails validation described a thyroid lump to every user; they are now general.
+
+### Cases the benchmark doesn't cover (one live answer each, patient 2 plus extra records)
+All answered correctly: what HbA1c measures (a general question, not refused); a month covered only by a report saved
+before reports were read into tests ("not read in detail", upload it again, rather than "no record"); the latest
+blood pressure and the HbA1c values typed in on the dashboard; an open old report, answered from its old text; and a
+voice question in Telugu, answered in two Telugu sentences.
+
+### Limits
+- Not yet run through the app itself: the routes need the database, which this Mac can't reach (local DNS). Phase 4
+  measures the app end to end, including the time to load records, and checks two accounts can't see each other's.
+- Voice replies come back in one piece; speaking sentence by sentence as they arrive is not built.

@@ -656,114 +656,31 @@ export default function VoiceAgentPage() {
       };
       setMessages(prev => [...prev, processingMessage]);
 
-      // Get report data based on selection
-      let reportData = '';
-      let reportIdToSend = selectedReportId !== 'all' ? selectedReportId : undefined;
-      
-      try {
-        if (selectedReportId === 'all') {
-          // Get all reports combined (for context)
-          const allReports = await prescriptionStorage.getAllPrescriptions();
-          if (allReports.length > 0) {
-            reportData = allReports.map((report, idx) => 
-              `\n--- Report ${idx + 1} (${report.fileName}, uploaded: ${prescriptionStorage.formatDate(report.uploadedAt)}) ---\n${report.reportData || report.summary}`
-            ).join('\n\n');
-          }
-        } else {
-          // Get specific report
-          const selectedReport = await prescriptionStorage.getPrescriptionById(selectedReportId);
-          if (selectedReport) {
-            reportData = selectedReport.reportData || selectedReport.summary || '';
-          }
-        }
-      } catch (error) {
-        devLog('Error loading report data:', error);
-      }
-
-      // Get dashboard vitals data
-      let vitalsData = '';
-      try {
-        const vitals = JSON.parse(localStorage.getItem('alephra.vitals') || '[]');
-        if (vitals && vitals.length > 0) {
-          const latestVitals = vitals[vitals.length - 1];
-          const vitalsSummary = [];
-          
-          if (latestVitals.hr) vitalsSummary.push(`Heart Rate: ${latestVitals.hr} bpm`);
-          if (latestVitals.spo2) vitalsSummary.push(`SpO2: ${latestVitals.spo2}%`);
-          if (latestVitals.bp?.systolic && latestVitals.bp?.diastolic) {
-            vitalsSummary.push(`Blood Pressure: ${latestVitals.bp.systolic}/${latestVitals.bp.diastolic} mmHg`);
-          }
-          if (latestVitals.weight) vitalsSummary.push(`Weight: ${latestVitals.weight} kg`);
-          if (latestVitals.temperature) vitalsSummary.push(`Temperature: ${latestVitals.temperature}°C`);
-          
-          if (vitalsSummary.length > 0) {
-            vitalsData = `\n--- Latest Vitals (${latestVitals.date}) ---\n${vitalsSummary.join(', ')}`;
-          }
-        } else {
-          // Create sample vitals data for testing if none exists
-          const sampleVitals = [{
-            date: new Date().toISOString(),
-            hr: 78,
-            spo2: 98,
-            bp: { systolic: 120, diastolic: 80 },
-            weight: 70,
-            temperature: 36.5
-          }];
-          localStorage.setItem('alephra.vitals', JSON.stringify(sampleVitals));
-          
-          // Now process the sample data
-          const latestVitals = sampleVitals[0];
-          const vitalsSummary = [];
-          
-          if (latestVitals.hr) vitalsSummary.push(`Heart Rate: ${latestVitals.hr} bpm`);
-          if (latestVitals.spo2) vitalsSummary.push(`SpO2: ${latestVitals.spo2}%`);
-          if (latestVitals.bp?.systolic && latestVitals.bp?.diastolic) {
-            vitalsSummary.push(`Blood Pressure: ${latestVitals.bp.systolic}/${latestVitals.bp.diastolic} mmHg`);
-          }
-          if (latestVitals.weight) vitalsSummary.push(`Weight: ${latestVitals.weight} kg`);
-          if (latestVitals.temperature) vitalsSummary.push(`Temperature: ${latestVitals.temperature}°C`);
-          
-          if (vitalsSummary.length > 0) {
-            vitalsData = `\n--- Latest Vitals (${latestVitals.date}) ---\n${vitalsSummary.join(', ')}`;
-          }
-        }
-      } catch (error) {
-      }
-
-      // Call Gemini AI API for intelligent response with vector database
-      const finalReportData = reportData + vitalsData;
-      
+      // The server loads the reports and dashboard vitals itself; only the open report's id is sent.
       // Use detected language from speech-to-text, fallback to selectedLanguage
       const languageToUse = detectedLanguage || selectedLanguage;
-      log('Calling Gemini chat with language:', languageToUse, '(detected:', detectedLanguage, ', selected:', selectedLanguage, ')');
-      
-      const response = await fetch('/api/voice/gemini-chat', {
+      // Earlier turns go along so follow-ups like "and before that?" work (the server keeps the last three exchanges).
+      const history = messages
+        .filter((m) => m.text && m.text !== 'Thinking...')
+        .map((m) => ({ role: m.type, content: m.text }));
+      log('Asking for a voice reply in', languageToUse, '(detected:', detectedLanguage, ', selected:', selectedLanguage, ')');
+
+      const response = await fetch('/api/voice/respond', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          message: userText,
+          messages: [...history, { role: 'user', content: userText }].slice(-7),
+          selectedReportId: selectedReportId !== 'all' ? selectedReportId : undefined,
           language: languageToUse,
-          reportData: finalReportData, // Include both report and vitals data
-          reportId: reportIdToSend  // Pass reportId for vector search filtering
         }),
       });
+      const result = await response.json().catch(() => null);
 
-      const result = await response.json();
-      
       // Remove processing message
       setMessages(prev => prev.filter(msg => msg.id !== processingMessage.id));
-      
-      let responseText = '';
-      if (result.success && result.response) {
-        responseText = result.response;
-      } else {
-        // Context-preserving fallback if Gemini fails
-        const safeUser = userText?.trim().slice(0, 300) || '';
-        const hasReport = Boolean(reportData && reportData.trim());
-        responseText = `You said: "${safeUser}". I’m having trouble reaching the medical AI right now. ${hasReport ? 'I do have your latest report context saved, and we can still discuss general guidance.' : 'We can still talk through general guidance.'} If you want, re-ask your question or specify symptoms, medicines, or lab values, and I’ll help.`;
-      }
+
+      const responseText: string =
+        response.ok && result?.text ? result.text : result?.error?.message ?? "I couldn't answer just now. Please try again.";
 
       // Convert response to speech first, then show message when audio starts
       // Use the same language for TTS that was used for the chat response

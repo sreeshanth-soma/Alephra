@@ -102,6 +102,9 @@ const ESCALATION_KEYWORDS = {
   ]
 };
 
+const HOSPITAL_DISCHARGE =
+  /\b(?:was|were|been|got|get|getting|being|be)\s+discharged\b|\bdischarged\s+(?:from|home)\b|\bdischarge\s+(?:summary|summaries|instructions?|advice|date|notes?|letter|papers?|card|medicines?|medications?)\b|\b(?:hospital|at|on|after|before|since|upon|until|till)\s+discharge\b/g;
+
 /**
  * Detect symptom escalation in user query
  * 
@@ -113,7 +116,9 @@ export function detectSymptomEscalation(
   userQuery: string,
   context?: EscalationContext
 ): EscalationSignal {
-  const query = userQuery.toLowerCase();
+  // Leaving hospital is not the symptom "discharge": the chat benchmark's questions about discharge summaries were
+  // escalated as a new symptom. Symptom uses ("discharge from my wound", "wound discharged pus") still match.
+  const query = userQuery.toLowerCase().replace(HOSPITAL_DISCHARGE, ' ');
   const triggers: string[] = [];
   let level: EscalationSignal['level'] = 'none';
   

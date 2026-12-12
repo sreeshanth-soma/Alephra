@@ -15,7 +15,7 @@ export function formatTests(tests: ReportExtraction["tests"]) {
  * Flags were decided once at upload, so the chat model doesn't compare numbers with ranges itself
  * (the old chat missed MCHC 31.0 against 31.5-34.5 that way).
  */
-export function reportToContext(r: ReportExtraction, label = "Report") {
+export function reportToContext(r: Omit<ReportExtraction, "isMedicalReport" | "rejectReason">, label = "Report") {
   const head = [r.reportType || "Medical report", r.reportDate, r.facility].filter(Boolean).join(", ");
   const lines = [`${label}: ${head}`];
   if (r.tests.length) lines.push("Tests (name: value unit [reference interval] FLAG):", formatTests(r.tests));

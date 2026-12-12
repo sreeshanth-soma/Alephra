@@ -12,6 +12,7 @@ import { prescriptionStorage } from '@/lib/prescription-storage';
 import { PlaceholdersAndVanishInput } from '@/components/ui/placeholders-and-vanish-input';
 import { useSession } from 'next-auth/react';
 import { SignInPromptModal } from '@/components/ui/signin-prompt-modal';
+import type { ChatEvent } from '@/app/api/chat/route';
 
 type Props = {
   reportData?: string
@@ -26,8 +27,7 @@ const ChatComponent = ({ reportData, selectedReportId, allPrescriptions, onChang
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [data, setData] = useState<any>(undefined);
-  const [allReportsData, setAllReportsData] = useState<string>("");
+  const [hasReports, setHasReports] = useState<boolean>(false);
   const [showClearModal, setShowClearModal] = useState<boolean>(false);
   const [prescriptionCount, setPrescriptionCount] = useState<number>(0);
   const [showSignInPrompt, setShowSignInPrompt] = useState<boolean>(false);
@@ -80,23 +80,16 @@ const ChatComponent = ({ reportData, selectedReportId, allPrescriptions, onChang
           // Load only the selected report
           const selectedReport = prescriptionsToUse.find(p => p.id === effectiveReportId);
           if (selectedReport) {
-            setAllReportsData(selectedReport.reportData);
+            setHasReports(true);
             setSelectedReportName(selectedReport.fileName);
             setPrescriptionCount(1); // Show as 1 report loaded
             return;
           }
         }
         
-        // If no specific report selected, load all reports
-        if (prescriptionsToUse.length > 0) {
-          const combinedReports = prescriptionsToUse
-            .map((prescription, index) => 
-              `**Report ${index + 1} (${prescription.fileName} - ${prescriptionStorage.formatDate(prescription.uploadedAt)}):**\n${prescription.reportData}`
-            )
-            .join('\n\n---\n\n');
-          setAllReportsData(combinedReports);
-          setSelectedReportName("");
-        }
+        // No report open: chat uses all of them (the server loads them)
+        setHasReports(prescriptionsToUse.length > 0);
+        setSelectedReportName("");
       } else {
         // If reportData is provided directly, check if we have a selected report name from props
         if (selectedReportId && allPrescriptions) {
@@ -114,6 +107,60 @@ const ChatComponent = ({ reportData, selectedReportId, allPrescriptions, onChang
 
   // Preserve chat when a new report is selected
   // (Previously cleared messages on report change.)
+
+  // Sends the conversation and streams the answer into a new assistant message. The server loads the records itself;
+  // only the open report's id is sent.
+  const askChat = async (conversation: Message[]) => {
+    const answerId = crypto.randomUUID();
+    const show = (text: string) =>
+      setMessages((prev) =>
+        prev.some((m) => m.id === answerId)
+          ? prev.map((m) => (m.id === answerId ? { ...m, parts: [{ type: 'text', text }] } : m))
+          : [...prev, { id: answerId, role: 'assistant', parts: [{ type: 'text', text }] }],
+      );
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          // The server uses the question and the three exchanges before it.
+          messages: conversation
+            .map((m) => ({ role: m.role, content: m.parts.map((p) => (p.type === 'text' ? p.text : '')).join('').trim() }))
+            .filter((m) => (m.role === 'user' || m.role === 'assistant') && m.content)
+            .slice(-7),
+          selectedReportId: selectedReportId || undefined,
+        }),
+      });
+      if (!res.ok || !res.body) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error?.message ?? 'Chat request failed');
+      }
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffered = '';
+      let answer = '';
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffered += decoder.decode(value, { stream: true });
+        const lines = buffered.split('\n');
+        buffered = lines.pop() ?? '';
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          const event = JSON.parse(line) as ChatEvent;
+          if (event.type === 'text') answer += event.delta;
+          else if (event.type === 'replace') answer = event.text;
+          else if (event.type === 'error') throw new Error(event.message);
+          else continue;
+          setIsLoading(false);
+          show(answer);
+        }
+      }
+    } catch (err) {
+      console.error('Chat error:', err);
+      show(err instanceof Error && err.message ? err.message : "Couldn't answer just now. Please try again.");
+    }
+  };
 
   // Clear chat function
   const clearChat = () => {
@@ -149,9 +196,9 @@ const ChatComponent = ({ reportData, selectedReportId, allPrescriptions, onChang
             <h3 className="text-xs sm:text-base md:text-lg font-bold text-black dark:text-white leading-tight truncate font-mono">
               {selectedReportName 
                 ? selectedReportName
-                : reportData || (allReportsData && prescriptionCount === 1) 
-                  ? "Report Loaded" 
-                  : allReportsData 
+                : reportData || (hasReports && prescriptionCount === 1)
+                  ? "Report Loaded"
+                  : hasReports
                     ? `All Reports (${prescriptionCount})` 
                     : "No Report Selected"}
             </h3>
@@ -189,7 +236,7 @@ const ChatComponent = ({ reportData, selectedReportId, allPrescriptions, onChang
       </div>
       
       <div className="flex-1 px-2 sm:px-6 pt-2 sm:pt-4 pb-2 sm:pb-4 overflow-y-auto min-h-0" style={{ WebkitOverflowScrolling: 'touch' }}>
-        <Messages messages={messages} isLoading={isLoading} data={data} />
+        <Messages messages={messages} isLoading={isLoading} />
       </div>
       
       <div className="px-2 pb-2 pt-2 sm:px-6 sm:pb-6 sm:pt-4 shrink-0">
@@ -223,30 +270,7 @@ const ChatComponent = ({ reportData, selectedReportId, allPrescriptions, onChang
             setMessages(nextMessages);
             setInput("");
             setIsLoading(true);
-            
-            // Get the effective report data to send
-            const effectiveReportData = reportData || allReportsData;
-            
-            fetch('/api/medichatgemini', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ 
-                messages: nextMessages, 
-                reportData: effectiveReportData 
-              }),
-            })
-              .then(async (res) => {
-                const json = await res.json().catch(() => ({}));
-                setData(json);
-                const assistantText = typeof json === 'string' ? json : (json?.text ?? json?.message ?? '');
-                if (assistantText) {
-                  setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: 'assistant', parts: [{ type: 'text', text: assistantText }] }]);
-                }
-              })
-              .catch((err) => {
-                console.error('Chat error:', err);
-              })
-              .finally(() => setIsLoading(false));
+            askChat(nextMessages).finally(() => setIsLoading(false));
           }}
         />
       </div>

@@ -6,6 +6,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { cosineSimilarity, embed, embedMany, stepCountIs, tool, type ModelMessage, type PrepareStepFunction, type ToolSet } from "ai";
 import { z } from "zod";
+import { buildChatContext, warmLabelVectors } from "../../lib/ai/health-context";
 import { embeddingModel, embeddingProviderOptions } from "../../lib/ai/models";
 import { reportToContext } from "../../lib/ai/report-context";
 import { reportDescriptor } from "../../lib/ai/report-descriptor";
@@ -15,7 +16,8 @@ import { longDate } from "./questions";
 
 export const TODAY = "2026-12-08";
 /** Cp and Dp are C and D grouping tests by printed name, kept to measure what standard names are worth.
- *  C2 is C after the general fixes made when nothing passed the decision rule (see structured()). */
+ *  C2 is C after three general fixes made when nothing passed the decision rule (docs/benchmarks.md); it is built
+ *  by the app's own module, lib/ai/health-context.ts. */
 export const APPROACHES = ["A", "B", "C", "D", "Cp", "Dp", "C2"] as const;
 export type ApproachId = (typeof APPROACHES)[number];
 
@@ -64,9 +66,7 @@ export function indexLine(r: BenchReport) {
 }
 
 const messagesFor = (ask: Ask): ModelMessage[] => [...ask.history, { role: "user", content: ask.question }];
-/** `extra` rules go with the others, before the date line. */
-const header = (ask: Ask, extra?: string) =>
-  `(conversation ${ask.nonce})\n${extra ? INSTRUCTIONS.replace("\nToday is", `\n${extra}\nToday is`) : INSTRUCTIONS}`;
+const header = (ask: Ask) => `(conversation ${ask.nonce})\n${INSTRUCTIONS}`;
 const selectedBlock = (ask: Ask) =>
   ask.selected ? `\n\nThe user has this report open, so "this report" means it:\n${reportText(ask.selected)}` : "";
 /** What to search with: the question, plus the previous questions so "and before that?" still finds its topic. */
@@ -121,7 +121,7 @@ function topK<T>(items: T[], vectors: number[][], query: number[], k: number) {
 
 // ---------- per-history indexes (what upload would have stored) ----------
 type Chunk = { report: BenchReport; text: string };
-type TestGroup = { label: string; lines: string[]; points: { date: string; value: string; unit: string; flag: string }[] };
+type TestGroup = { label: string; lines: string[] };
 /** How C and D group results into a test's history. "standard": by a standard test name picked at upload from a
  *  fixed list (simulated with the catalog key). "printed": by the name as printed, which differs between labs. */
 export type Grouping = "standard" | "printed";
@@ -160,10 +160,9 @@ function testGroups(reports: BenchReport[], grouping: Grouping): TestGroup[] {
     r.tests.forEach((t, i) => {
       const key = grouping === "standard" ? r.keys[i] : t.name.toLowerCase().replace(/[^a-z0-9]/g, "");
       const label = grouping === "standard" ? `${TESTS[key].names[0]} (${panelOf(key)})` : `${t.name} (${t.section})`;
-      const g = groups.get(key) ?? { label, lines: [], points: [] };
+      const g = groups.get(key) ?? { label, lines: [] };
       const asPrinted = grouping === "standard" && t.name !== TESTS[key].names[0] ? `, printed as "${t.name}"` : "";
       g.lines.push(`${r.reportDate}: ${t.value} ${t.unit} [${t.refRange}] ${t.flag.toUpperCase()} (${r.facility}${asPrinted}, ${r.id})`);
-      g.points.push({ date: r.reportDate, value: t.value, unit: t.unit, flag: t.flag });
       groups.set(key, g);
     });
   }
@@ -178,6 +177,8 @@ export async function buildIndex(reports: BenchReport[]): Promise<Index> {
     embedCorpus(groups.standard.map((g) => g.label)),
     embedCorpus(groups.printed.map((g) => g.label)),
     embedCorpus(reports.map(reportDescriptor)),
+    // C2's test labels, so its per-question timings match a warm server
+    warmLabelVectors(reports.map((r) => ({ id: r.id, date: r.reportDate, name: "", data: r, vector: null }))),
   ]);
   return { chunks, chunkVectors, groups, groupVectors: { standard: standardVectors, printed: printedVectors }, descriptors };
 }
@@ -209,39 +210,37 @@ const medicineTimeline = (reports: BenchReport[]) =>
     .flatMap((r) => r.medicines.map((m) => `${r.reportDate}: ${[m.name, m.dosage, m.frequency, m.duration, m.instructions].filter(Boolean).join(", ")} (${r.reportType}, ${r.facility})`))
     .join("\n") || "No medicines recorded.";
 
-/** Counted by code, so the model never has to count lines: "13 results: 9 HIGH, 4 normal. First ...; latest ...". */
-function historySummary(g: TestGroup) {
-  const n = (flag: string) => g.points.filter((p) => p.flag === flag).length;
-  const counts = ["high", "low", "abnormal", "normal"].filter((f) => n(f)).map((f) => `${n(f)} ${f === "normal" ? f : f.toUpperCase()}`);
-  const first = g.points[0], last = g.points.at(-1)!;
-  const one = (p: TestGroup["points"][number]) => `${p.date} ${p.value} ${p.unit} ${p.flag.toUpperCase()}`;
-  return `${g.points.length} result${g.points.length === 1 ? "" : "s"}: ${counts.join(", ")}. First ${one(first)}; latest ${one(last)}.`;
-}
-
-/** Fixes in C2 (general, from the failure types in the first patient-2 run; checked on patient 1 first):
- *  1. each test history starts with counts and first/latest computed by code (models miscounted flagged lines);
- *  2. the open report goes last, labelled, and the latest report isn't added in full beside it (it was mistaken for it);
- *  3. scans and discharge summaries are answered from the printed findings, not only the plain-language summary. */
-async function structured(ask: Ask, index: Index, grouping: Grouping, tuned = false): Promise<Prepared> {
+async function structured(ask: Ask, index: Index, grouping: Grouping): Promise<Prepared> {
   const query = await embedQuery(searchText(ask));
   const groups = matchGroups(index, query, grouping);
   const relevant = topK(ask.reports, index.descriptors, query, 2).map((x) => x.item);
   const latestLab = [...ask.reports].reverse().find((r) => r.tests.length);
-  const addLatest = latestLab && !(tuned && ask.selected);
   const full = new Map<string, BenchReport>();
-  for (const r of [...relevant, ...reportsForMentionedMonths(searchText(ask), ask.reports), ...(addLatest ? [latestLab] : [])]) {
+  for (const r of [...relevant, ...reportsForMentionedMonths(searchText(ask), ask.reports), ...(latestLab ? [latestLab] : [])]) {
     if (r.id !== ask.selected?.id) full.set(r.id, r);
   }
-  const history = (g: TestGroup) => `${g.label}${tuned ? `: ${historySummary(g)}` : ""}\n${g.lines.join("\n")}`;
   const system = [
-    tuned ? header(ask, "- For scans and discharge summaries, give the findings and impression as printed, not only the summary.") : header(ask) + selectedBlock(ask),
+    header(ask) + selectedBlock(ask),
     `\n\nAll of the user's reports, one line each (${ask.reports.length}, oldest first):\n${ask.reports.map(indexLine).join("\n")}`,
-    `\n\nFull history of the tests this question is about:\n${groups.map(history).join("\n\n")}`,
+    `\n\nFull history of the tests this question is about:\n${groups.map((g) => `${g.label}\n${g.lines.join("\n")}`).join("\n\n")}`,
     `\n\nAll medicines prescribed, oldest first:\n${medicineTimeline(ask.reports)}`,
-    full.size || !tuned ? `\n\nReports most related to the question, in full:\n${[...full.values()].map(reportText).join("\n\n")}` : "",
-    tuned && ask.selected ? `\n\nTHE REPORT THE USER HAS OPEN. When they say "this report", they mean this one:\n${reportText(ask.selected)}` : "",
+    `\n\nReports most related to the question, in full:\n${[...full.values()].map(reportText).join("\n\n")}`,
   ].join("");
   return { system, messages: messagesFor(ask) };
+}
+
+/** C2, as the app builds it. The conversation line only defeats Azure's prompt cache between questions. */
+async function c2(ask: Ask, index: Index): Promise<Prepared> {
+  const built = await buildChatContext({
+    reports: ask.reports.map((r, i) => ({ id: r.id, date: r.reportDate, name: "", data: r, vector: index.descriptors[i] })),
+    labs: [],
+    vitals: [],
+    selectedId: ask.selected?.id,
+    history: ask.history,
+    question: ask.question,
+    today: TODAY,
+  });
+  return { system: `(conversation ${ask.nonce})\n${built.system}`, messages: built.messages };
 }
 
 // ---------- the approaches ----------
@@ -268,7 +267,7 @@ export async function prepare(id: ApproachId, ask: Ask, index: Index): Promise<P
     case "Cp":
       return structured(ask, index, "printed");
     case "C2":
-      return structured(ask, index, "standard", true);
+      return c2(ask, index);
     case "D":
       return withTools(ask, index, "standard");
     case "Dp":
