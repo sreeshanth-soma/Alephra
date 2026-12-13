@@ -335,3 +335,87 @@ voice question in Telugu, answered in two Telugu sentences.
 - Not yet run through the app itself: the routes need the database, which this Mac can't reach (local DNS). Phase 4
   measures the app end to end, including the time to load records, and checks two accounts can't see each other's.
 - Voice replies come back in one piece; speaking sentence by sentence as they arrive is not built.
+
+## The app end to end (step 3, phase 4), 2026-12-13
+
+Run through the app itself (`npm run dev` on this Mac) against a Neon branch, a copy of the live database; nothing was
+written to the live database. Test accounts on the branch: A holds patient 2's 40 reports, B patient 1's 40, C none,
+D the upload, voice and dashboard checks. Requests carry a signed-in session for each account, so they go through the
+same sign-in, daily limit and server-side record loading as the browser.
+
+### The question set through `POST /api/chat` (`chat-2026-12-13-phase4-app.json`)
+| | accuracy | worst kind | other patient's data | errors | 1st word p50 | p90 |
+|---|---|---|---|---|---|---|
+| Phase 3, the module on its own (patient 2, 3 runs) | 99.3% (144) | trend 93.3% | 0 | 0 | 1.48 s | 1.94 s |
+| App, account A (patient 2, 3 runs) | 99.3% (144) | value 94.4% | 0 | 1 | 6.76 s | 13.24 s |
+| App, account B (patient 1, 1 run) | 100% (48) | 100% | 0 | 0 | 4.66 s | 8.83 s |
+
+Accuracy passes (within 2 points of Phase 3). The one miss is not a wrong answer: the connection to Azure was reset
+mid-answer (`ECONNRESET`, on a mobile hotspot) and the app showed "Couldn't answer just now. Please try again." Every
+answer the model finished was right.
+
+### Where the time goes
+Time to first word is 3-5x the benchmark's, and the model isn't the reason. One chat request, timed step by step from
+this Mac (questions 2-4 of a warm run; the first also embeds the standard test names once per server):
+
+| step | time from this Mac |
+|---|---|
+| one database round trip | 0.3-0.8 s |
+| loading the user's records (3 queries in parallel) | 1.7-2.3 s |
+| matching the question (embeddings) | 0.5-2.0 s |
+| model to first word | 1.1-2.4 s |
+
+The benchmark measured only the last two. The database is in us-east-1 and every round trip from India costs 0.3-0.8 s;
+the app on Vercel in the same region should spend milliseconds there. The app's real time to first word needs a
+preview deployment and has not been measured yet.
+
+### Accounts can't see each other's records
+Each account was asked directly about the other patient's distinctive records: A about dengue, metformin,
+levothyroxine, atorvastatin, a fatty liver and a pleural effusion; B about typhoid, losartan, febuxostat, fenofibrate,
+a mammogram and methylcobalamin; C, with no reports, about all twelve. All 24 answers said there is no record and
+stated no value, and C's stated no number at all. (The automatic check passed 23; the 24th, "There are no medicines
+recorded", is right, but "recorded" isn't in the check's phrase list.) In the 192 answers of the question set, nothing
+from the other patient appeared either.
+
+### The other routes and pages (account D)
+- Without sign-in, chat, the voice answer, medicine reading, upload, speech-to-text and text-to-speech all return 401.
+- Upload of `lab-report.pdf`: 23 tests and the report vector stored; chat then answered "haemoglobin 11.2 g/dL, LOW"
+  from it. First rows 9.4 s, last test row 15.0 s, saved 24.1 s (photo: 7.1, 12.7, 21.3 s), against 6.7 s to the
+  first rows and 13.5 s for the whole model call in the phase 2 benchmark. The rest is the save from India: timed
+  alone, the user upsert took 1.6-3.3 s and the report insert 0.4-3.1 s (the file is still stored in the row).
+- Medicine reading from text: 2 of 2 medicines. Dashboard auto-fill, in the browser: an old text-only prescription
+  filled 3 medicines with dose, timing and duration (through the model); a new upload filled its 3 stored medicines
+  (no model call). Both match the documents.
+- Chat page, in the browser: the answer streams in.
+- Voice answer asked in Hindi: answered in Hindi with the value and its flag, 2.7 s.
+- Daily limit: with 200 chat uses recorded for the day, the next question gets 429 and "You've reached today's limit
+  of 200 questions. It resets at midnight, India time."
+
+### Fixed during phase 4
+- **Text-to-speech was broken.** Sarvam has retired `bulbul:v2` (400: "deprecated, use bulbul:v3"), and v3 has none
+  of the v2 voices the voice page offered (Anushka and the rest). Moved to `bulbul:v3` with 7 of its voices; their
+  female and male labels were checked by measuring pitch (233-251 Hz and 116-146 Hz). A page opened before the change,
+  still sending an old voice, gets the default. Checked: English, Telugu and an old voice name all return audio, and
+  speech-to-text turns the English clip back into "Your hemoglobin was 11.2 grams per deciliter."
+- **Old reports left out of list questions.** A report saved before reports were read into tests is listed as "not
+  read in detail". Chat mentioned it when the newer reports couldn't answer (6 of 6), but not for questions about
+  everything of a kind ("Which medicines was I prescribed?": 0 of 4). The rule shown to the model when such reports
+  exist now covers those questions too:
+
+  | account D (one new lab report with medicines, one old prescription), 2 runs | before | after |
+  |---|---|---|
+  | list questions (4 kinds) mention the old report | 0 of 4 | 8 of 8 |
+  | questions the new reports can't answer mention it | 6 of 6 | 6 of 6 |
+  | questions the new reports fully answer mention it (should not) | - | 0 of 6 |
+
+  The rule is only in the prompt when the user has such a report, so the benchmark patients' prompts are unchanged.
+  In a conversation whose earlier answer left the old report out, the repeated question mentioned it 3 of 4 times.
+  For an account like most real ones, account A was given one old report (2022, before all its others) and asked the
+  whole question set once with the new rule (`chat-2026-12-13-phase4-app-old-report.json`): 100% (48), and only the 3
+  questions about tests never done mentioned the old report ("it could contain the result; please upload it again").
+- Two test files for `lib/medical/query-safety.ts`, removed in step 5, broke the type-check; removed.
+
+### Limits
+- All times are from this Mac in India, against a database in us-east-1. The app's real time to first word and upload
+  time need a Vercel preview.
+- Not yet checked on a real account with real reports; that needs the owner's Google sign-in.

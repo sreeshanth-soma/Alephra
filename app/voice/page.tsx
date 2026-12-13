@@ -103,7 +103,7 @@ export default function VoiceAgentPage() {
   const [currentText, setCurrentText] = useState('');
   const [isMuted, setIsMuted] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('en-IN');
-  const [selectedSpeaker, setSelectedSpeaker] = useState('anushka');
+  const [selectedSpeaker, setSelectedSpeaker] = useState('priya');
   const [showClearModal, setShowClearModal] = useState(false);
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [speechMethod, setSpeechMethod] = useState<'browser' | 'sarvam' | 'unknown'>('unknown');
@@ -138,108 +138,16 @@ export default function VoiceAgentPage() {
     { code: 'pa-IN', name: 'ਪੰਜਾਬੀ - Punjabi (India)', browserCode: 'pa-IN', fallbackCode: 'pa' }
   ];
 
+  // Sarvam bulbul:v3 voices (v2 voices such as Anushka were retired with bulbul:v2)
   const sarvamSpeakers = [
-    { code: 'anushka', name: 'Anushka (Female) - Default', gender: 'female' },
-    { code: 'manisha', name: 'Manisha (Female)', gender: 'female' },
-    { code: 'vidya', name: 'Vidya (Female)', gender: 'female' },
-    { code: 'arya', name: 'Arya (Female)', gender: 'female' },
-    { code: 'abhilash', name: 'Abhilash (Male)', gender: 'male' },
-    { code: 'karun', name: 'Karun (Male)', gender: 'male' },
-    { code: 'hitesh', name: 'Hitesh (Male)', gender: 'male' }
+    { code: 'priya', name: 'Priya (Female) - Default', gender: 'female' },
+    { code: 'ritu', name: 'Ritu (Female)', gender: 'female' },
+    { code: 'neha', name: 'Neha (Female)', gender: 'female' },
+    { code: 'kavya', name: 'Kavya (Female)', gender: 'female' },
+    { code: 'shubh', name: 'Shubh (Male)', gender: 'male' },
+    { code: 'aditya', name: 'Aditya (Male)', gender: 'male' },
+    { code: 'rahul', name: 'Rahul (Male)', gender: 'male' }
   ];
-
-  // Function to get speaker name with native script
-  const getSpeakerNameWithNativeScript = (speaker: any, languageCode: string) => {
-    const nativeScripts: { [key: string]: { [key: string]: string } } = {
-      'hi-IN': {
-        'anushka': 'अनुष्का',
-        'manisha': 'मनीषा',
-        'vidya': 'विद्या',
-        'arya': 'आर्या',
-        'abhilash': 'अभिलाष',
-        'karun': 'करुण',
-        'hitesh': 'हितेश'
-      },
-      'bn-IN': {
-        'anushka': 'অনুষ্কা',
-        'manisha': 'মনীষা',
-        'vidya': 'বিদ্যা',
-        'arya': 'আর্যা',
-        'abhilash': 'অভিলাষ',
-        'karun': 'করুণ',
-        'hitesh': 'হিতেশ'
-      },
-      'ta-IN': {
-        'anushka': 'அனுஷ்கா',
-        'manisha': 'மனிஷா',
-        'vidya': 'வித்யா',
-        'arya': 'ஆர்யா',
-        'abhilash': 'அபிலாஷ்',
-        'karun': 'கருண்',
-        'hitesh': 'ஹிதேஷ்'
-      },
-      'te-IN': {
-        'anushka': 'అనుష్కా',
-        'manisha': 'మనీషా',
-        'vidya': 'విద్యా',
-        'arya': 'ఆర్యా',
-        'abhilash': 'అభిలాష్',
-        'karun': 'కరుణ్',
-        'hitesh': 'హితేష్'
-      },
-      'mr-IN': {
-        'anushka': 'अनुष्का',
-        'manisha': 'मनीषा',
-        'vidya': 'विद्या',
-        'arya': 'आर्या',
-        'abhilash': 'अभिलाष',
-        'karun': 'करुण',
-        'hitesh': 'हितेश'
-      },
-      'gu-IN': {
-        'anushka': 'અનુષ્કા',
-        'manisha': 'મનીષા',
-        'vidya': 'વિદ્યા',
-        'arya': 'આર્યા',
-        'abhilash': 'અભિલાષ',
-        'karun': 'કરુણ',
-        'hitesh': 'હિતેષ'
-      },
-      'kn-IN': {
-        'anushka': 'ಅನುಷ್ಕಾ',
-        'manisha': 'ಮನೀಷಾ',
-        'vidya': 'ವಿದ್ಯಾ',
-        'arya': 'ಆರ್ಯಾ',
-        'abhilash': 'ಅಭಿಲಾಷ್',
-        'karun': 'ಕರುಣ್',
-        'hitesh': 'ಹಿತೇಷ್'
-      },
-      'ml-IN': {
-        'anushka': 'അനുഷ്കാ',
-        'manisha': 'മനീഷാ',
-        'vidya': 'വിദ്യാ',
-        'arya': 'ആര്യാ',
-        'abhilash': 'അഭിലാഷ്',
-        'karun': 'കരുണ്',
-        'hitesh': 'ഹിതേഷ്'
-      },
-      'pa-IN': {
-        'anushka': 'ਅਨੁਸ਼ਕਾ',
-        'manisha': 'ਮਨੀਸ਼ਾ',
-        'vidya': 'ਵਿਦਿਆ',
-        'arya': 'ਆਰਿਆ',
-        'abhilash': 'ਅਭਿਲਾਸ਼',
-        'karun': 'ਕਰੁਣ',
-        'hitesh': 'ਹਿਤੇਸ਼'
-      }
-    };
-
-    const nativeScript = nativeScripts[languageCode]?.[speaker.code];
-    if (nativeScript && languageCode !== 'en-IN') {
-      return `${speaker.name.split(' (')[0]} (${nativeScript})`;
-    }
-    return speaker.name;
-  };
 
   useEffect(() => {
     // Load available reports
@@ -1132,9 +1040,7 @@ export default function VoiceAgentPage() {
                   <div className="flex items-center gap-2 flex-1 text-left min-w-0 overflow-hidden">
                     <UserCircle className="h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-500" />
                     <span className="text-xs md:text-sm font-medium text-gray-900 dark:text-gray-100 truncate block">
-                      {sarvamSpeakers.find(speaker => speaker.code === selectedSpeaker) ? 
-                      getSpeakerNameWithNativeScript(sarvamSpeakers.find(speaker => speaker.code === selectedSpeaker)!, selectedLanguage) : 
-                      'Select Speaker'}
+                      {sarvamSpeakers.find(speaker => speaker.code === selectedSpeaker)?.name ?? 'Select Speaker'}
                     </span>
                   </div>
                   <UserCircle className="h-4 w-4 flex-shrink-0 text-gray-500 dark:text-gray-400" />
@@ -1281,7 +1187,7 @@ export default function VoiceAgentPage() {
       title="Select Voice Speaker"
       options={sarvamSpeakers.map(speaker => ({
         value: speaker.code,
-        label: getSpeakerNameWithNativeScript(speaker, selectedLanguage),
+        label: speaker.name,
         icon: speaker.gender === 'female' ? 
           <Image src="/woman.svg" alt="Female" width={24} height={24} className="w-6 h-6" /> : 
           <Image src="/man.svg" alt="Male" width={24} height={24} className="w-6 h-6" />,

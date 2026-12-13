@@ -73,7 +73,7 @@ const RULES = `You are Alephra's health assistant. You answer questions about th
 - For scans and discharge summaries, give the findings and impression as printed, not only the summary.`;
 
 const OLD_REPORTS_RULE =
-  '- Reports marked "not read in detail" were saved before Alephra read reports into tests, so their values are missing here. If the answer could be in one of them, say so and suggest uploading it again, rather than saying there is no record.';
+  '- Reports marked "not read in detail" were saved before Alephra read reports into tests, so their values are missing here. If the answer could be in one of them, say so and suggest uploading it again, rather than saying there is no record. This includes questions about everything of a kind (all medicines, every result): answer from the other reports, then name the ones not read in detail that could add to it.';
 
 const voiceRule = (language: string) =>
   `- Your answer is spoken aloud: two or three short sentences, no lists, symbols or formatting. Reply in ${language}.`;

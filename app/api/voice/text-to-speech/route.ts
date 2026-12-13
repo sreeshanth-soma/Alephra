@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fail, overDailyLimit, sessionUser } from '@/lib/api';
 
+const V3_SPEAKERS = new Set(['priya', 'ritu', 'neha', 'kavya', 'shubh', 'aditya', 'rahul']);
+const DEFAULT_SPEAKER = 'priya';
+
 export async function POST(request: NextRequest) {
   const email = (await sessionUser())?.email;
   if (!email) return fail(401, 'unauthorized', 'Sign in to use voice.');
@@ -57,31 +60,9 @@ export async function POST(request: NextRequest) {
     console.log('Full text length:', text.length);
     console.log('Text is empty?', text.trim() === '');
 
-    // Select appropriate speaker based on language
-    const getSpeakerForLanguage = (langCode: string): string => {
-      const languageSpeakers: { [key: string]: string[] } = {
-        'hi-IN': ['anushka', 'manisha', 'vidya', 'arya', 'abhilash', 'karun', 'hitesh'], // Hindi
-        'te-IN': ['anushka', 'manisha', 'vidya', 'arya', 'abhilash', 'karun', 'hitesh'], // Telugu - anushka is default
-        'ta-IN': ['anushka', 'manisha', 'vidya', 'arya', 'abhilash', 'karun', 'hitesh'], // Tamil
-        'bn-IN': ['anushka', 'manisha', 'vidya', 'arya', 'abhilash', 'karun', 'hitesh'], // Bengali
-        'gu-IN': ['anushka', 'manisha', 'vidya', 'arya', 'abhilash', 'karun', 'hitesh'], // Gujarati
-        'kn-IN': ['anushka', 'manisha', 'vidya', 'arya', 'abhilash', 'karun', 'hitesh'], // Kannada
-        'ml-IN': ['anushka', 'manisha', 'vidya', 'arya', 'abhilash', 'karun', 'hitesh'], // Malayalam
-        'mr-IN': ['anushka', 'manisha', 'vidya', 'arya', 'abhilash', 'karun', 'hitesh'], // Marathi
-        'pa-IN': ['anushka', 'manisha', 'vidya', 'arya', 'abhilash', 'karun', 'hitesh'], // Punjabi
-        'en-IN': ['anushka', 'manisha', 'vidya', 'arya', 'abhilash', 'karun', 'hitesh'], // English
-      };
-      
-      const speakers = languageSpeakers[langCode] || ['anushka'];
-      // Use the first speaker (anushka) as default, but you can randomize or let user choose
-      return speakers[0];
-    };
-
-    // Use the speaker from the request, or fallback to language-appropriate speaker
-    const selectedSpeaker = speaker || getSpeakerForLanguage(targetLanguageCode);
-    console.log('Selected speaker:', selectedSpeaker, 'for language:', targetLanguageCode);
-    console.log('Speaker parameter from request:', speaker);
-    console.log('Computed speaker from language:', getSpeakerForLanguage(targetLanguageCode));
+    // The bulbul:v3 voices the voice page offers. v3 rejects the retired v2 voices (anushka, ...), which a page loaded
+    // before this change may still send, so anything else gets the default.
+    const selectedSpeaker = V3_SPEAKERS.has(speaker) ? speaker : DEFAULT_SPEAKER;
 
     // Map language codes to Sarvam AI supported format
     const sarvamLanguageMap: { [key: string]: string } = {
@@ -108,7 +89,7 @@ export async function POST(request: NextRequest) {
       target_language_code: sarvamLanguageCode,
       speaker: selectedSpeaker,
       speech_sample_rate: 22050, // High quality
-      model: "bulbul:v2", // Best quality model
+      model: "bulbul:v3", // bulbul:v2 was retired by Sarvam (400 "deprecated")
       pace: 1.0, // Normal speaking pace
       loudness: 1.0 // Normal volume
     };
@@ -136,7 +117,7 @@ export async function POST(request: NextRequest) {
         text: text.substring(0, 50) + '...',
         target_language_code: sarvamLanguageCode,
         speaker: selectedSpeaker,
-        model: "bulbul:v2",
+        model: requestBody.model,
         fullRequestBody: requestBody
       });
       
