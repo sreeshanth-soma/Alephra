@@ -20,7 +20,7 @@ export type ReportData = Omit<ReportExtraction, "isMedicalReport" | "rejectReaso
 export type HealthReport = {
   /** Short and stable within one prompt ("r07"); the model only uses it to tell reports apart. */
   id: string;
-  /** YYYY-MM-DD: the date on the report, else the upload date. */
+  /** YYYY-MM-DD: the date on the report; for reports not read in detail, the day it was saved. */
   date: string;
   /** File name, shown for reports that weren't read in detail. */
   name: string;
@@ -28,6 +28,8 @@ export type HealthReport = {
   data: ReportData | null;
   /** Old reports only: the text extracted back then, used when the user has that report open. */
   oldText?: string;
+  /** Old reports only: the medicines listed when it was saved, if any. */
+  oldMedicines?: ReportData["medicines"];
   /** MedicalReport.descriptorEmbedding; null when missing. */
   vector: number[] | null;
 };
@@ -73,7 +75,7 @@ const RULES = `You are Alephra's health assistant. You answer questions about th
 - For scans and discharge summaries, give the findings and impression as printed, not only the summary.`;
 
 const OLD_REPORTS_RULE =
-  '- Reports marked "not read in detail" were saved before Alephra read reports into tests, so their values are missing here. If the answer could be in one of them, say so and suggest uploading it again, rather than saying there is no record. This includes questions about everything of a kind (all medicines, every result): answer from the other reports, then name the ones not read in detail that could add to it.';
+  '- Reports marked "not read in detail" were saved before Alephra read reports into tests, so their values are missing here, and their date is the day they were saved: the report itself can be from any earlier date. If the answer could be in one of them, say so and suggest uploading it again, rather than saying there is no record. This includes questions about everything of a kind (all medicines, every result): answer from the other reports, then name the ones not read in detail that could add to it, giving any medicines listed for them.';
 
 const voiceRule = (language: string) =>
   `- Your answer is spoken aloud: two or three short sentences, no lists, symbols or formatting. Reply in ${language}.`;
@@ -82,7 +84,7 @@ const voiceRule = (language: string) =>
 const reportText = (r: HealthReport & { data: ReportData }) => `[${r.id}] ${reportToContext(r.data)}`;
 
 function indexLine(r: HealthReport) {
-  if (!r.data) return `[${r.id}] ${r.date} | ${r.name} | not read in detail`;
+  if (!r.data) return `[${r.id}] saved ${r.date} | ${r.name} | not read in detail`;
   const d = r.data;
   const what = d.tests.length
     ? (() => {
@@ -103,6 +105,13 @@ const medicineTimeline = (reports: HealthReport[]) =>
       ),
     )
     .join("\n") || "No medicines recorded.";
+
+/** Medicines listed when an old report was saved; that report's own date is unknown. */
+const oldMedicineLines = (reports: HealthReport[]) =>
+  reports
+    .filter((r) => !r.data && r.oldMedicines?.length)
+    .map((r) => `${r.name} (${r.id}, saved ${r.date}): ${r.oldMedicines!.map((m) => [m.name, m.dosage, m.frequency, m.duration].filter(Boolean).join(", ")).join("; ")}`)
+    .join("\n");
 
 // ---------- test histories ----------
 type TestGroup = {
@@ -191,8 +200,8 @@ function matchGroups(groups: TestGroup[], query: number[], text: string) {
 
 const MONTH_NAMES = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
-/** Reports from months the question names ("March 2025", "2025-03", "14 September 2025"). */
-function reportsForMentionedMonths<T extends { date: string }>(text: string, reports: T[]) {
+/** Months the question names ("March 2025", "2025-03", "14 September 2025"), as YYYY-MM. */
+function mentionedMonths(text: string) {
   const months = new Set<string>();
   for (const m of text.toLowerCase().matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(?:\d{1,2},?\s+)?(20\d\d)\b/g)) {
     months.add(`${m[2]}-${String(MONTH_NAMES.indexOf(m[1]) + 1).padStart(2, "0")}`);
@@ -201,7 +210,22 @@ function reportsForMentionedMonths<T extends { date: string }>(text: string, rep
     months.add(`${m[2]}-${String(MONTH_NAMES.indexOf(m[1].toLowerCase()) + 1).padStart(2, "0")}`);
   }
   for (const m of text.matchAll(/\b(20\d\d)-(\d\d)\b/g)) months.add(`${m[1]}-${m[2]}`);
+  return months;
+}
+
+/** Reports from months the question names. */
+function reportsForMentionedMonths<T extends { date: string }>(text: string, reports: T[]) {
+  const months = mentionedMonths(text);
   return reports.filter((r) => months.has(r.date.slice(0, 7))).slice(0, 3);
+}
+
+/** Reports not read in detail that could be from the earliest month the question names: saved in or after it. */
+function oldReportsForMentionedMonths(text: string, reports: HealthReport[]) {
+  const first = [...mentionedMonths(text)].sort()[0];
+  const old = first ? reports.filter((r) => !r.data && r.date.slice(0, 7) >= first) : [];
+  if (!old.length) return "";
+  const month = `${MONTHS[Number(first.slice(5, 7)) - 1]} ${first.slice(0, 4)}`;
+  return `Not read in detail, and saved in or after ${month}, so they could be from ${month}: ${old.map((r) => `${r.name} (${r.id}, saved ${r.date})`).join(", ")}.`;
 }
 
 // ---------- dashboard entries ----------
@@ -248,18 +272,22 @@ export async function buildChatContext(input: ChatInput): Promise<{ system: stri
     if (r.id !== selected?.id) full.set(r.id, r);
   }
 
+  const oldMedicines = oldMedicineLines(reports);
+  const oldForMonths = oldReportsForMentionedMonths(search, reports);
   const extra = [reports.length > read.length ? OLD_REPORTS_RULE : "", input.voice ? voiceRule(input.voice.language) : ""].filter(Boolean);
   const openReport = !selected
     ? ""
     : selected.data
       ? reportText(selected as HealthReport & { data: ReportData })
-      : `[${selected.id}] ${selected.name}, ${selected.date}. Not read in detail; the text extracted when it was uploaded:\n${(selected.oldText ?? "").slice(0, 6000)}`;
+      : `[${selected.id}] ${selected.name}, saved ${selected.date}. Not read in detail; the text extracted when it was uploaded:\n${(selected.oldText ?? "").slice(0, 6000)}`;
 
   const system = [
     `${[RULES, ...extra].join("\n")}\nToday is ${longDate(input.today)}.`,
     `\n\nAll of the user's reports, one line each (${reports.length}, oldest first):\n${reports.map(indexLine).join("\n") || "No reports uploaded."}`,
     `\n\nFull history of the tests this question is about:\n${matched.map(history).join("\n\n")}`,
-    `\n\nAll medicines prescribed, oldest first:\n${medicineTimeline(read)}`,
+    oldForMonths ? `\n${oldForMonths}` : "",
+    `\n\nAll medicines prescribed, oldest first:\n${oldMedicines && !read.some((r) => r.data.medicines.length) ? "None in the reports read in detail." : medicineTimeline(read)}`,
+    oldMedicines ? `\nAlso listed when a report not read in detail was saved (its own date unknown):\n${oldMedicines}` : "",
     full.size ? `\n\nReports most related to the question, in full:\n${[...full.values()].map(reportText).join("\n\n")}` : "",
     input.labs.length ? `\n\n${labLines(input.labs)}` : "",
     input.vitals.length ? `\n\n${vitalLines(input.vitals)}` : "",

@@ -26,6 +26,16 @@ function readData(extractedData: string | null, summary: string | null): ReportD
   };
 }
 
+/** Older reports only: the medicines listed when the report was saved, if that reading found any. */
+function readOldMedicines(extractedData: string | null): ReportData["medicines"] {
+  try {
+    const parsed = extractedData ? JSON.parse(extractedData) : null;
+    return Array.isArray(parsed?.medicines) ? parsed.medicines.filter((m: any) => typeof m?.name === "string" && m.name.trim()) : [];
+  } catch {
+    return [];
+  }
+}
+
 export type HealthRecords = {
   reports: HealthReport[];
   labs: ManualLab[];
@@ -60,6 +70,7 @@ export async function loadHealthRecords(email: string, selectedReportId?: string
     date,
     name: row.fileName,
     data,
+    ...(data ? {} : { oldMedicines: readOldMedicines(row.extractedData) }),
     vector: row.descriptorEmbedding ? bytesToVector(row.descriptorEmbedding) : null,
   }));
 

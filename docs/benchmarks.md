@@ -415,7 +415,43 @@ from the other patient appeared either.
   questions about tests never done mentioned the old report ("it could contain the result; please upload it again").
 - Two test files for `lib/medical/query-safety.ts`, removed in step 5, broke the type-check; removed.
 
+### On a real account
+The owner signed in with Google on the local app (still on the Neon branch). The account has 6 reports: 4 copies of the
+sample lab report (uploaded while testing step 2) and 2 real reports saved before step 2, a blood count and a
+prescription, both "not read in detail". Their stored date is the day they were saved, not the date printed on them
+(true of all 37 such reports in the database), and the medicine list read from the prescription back then was stored
+but not shown to chat.
+
+Before the fix, 5 of 7 questions were right. Two kinds failed:
+- A test value from a month only the old blood count covers ("haemoglobin in May 2025?"): "There's no record", 3 of 3.
+  The old report was ruled out by its saved date.
+- Medicine lists: named the old reports 3 of 5 times, never gave the old prescription's medicines.
+
+The fix only applies when the user has reports not read in detail; the benchmark patients' 96 prompts hash the same
+before and after it.
+- Their date is shown as "saved <date>", and the rule says the report itself can be from any earlier date.
+- The medicines stored with them are listed under medicines, marked as from a report whose own date is unknown, and the
+  rule asks for them in list answers.
+- When a question names a month, code lists the old reports saved in or after it as possibly from that month. Wording
+  alone failed first: a note on the test history made 2-3 of 5 "latest" answers add an unneeded line, and a dated
+  version of it made 2 of 3 answers claim the old report "can't contain" a May 2025 result.
+
+| real account | before | after |
+|---|---|---|
+| "latest" questions (HbA1c, haemoglobin, MCHC) with no old-report line | 1 of 1 | 6 of 6 |
+| a test value from a month only the old report covers: points to it | 0 of 3 | 3 of 3 |
+| medicine lists give the old prescription's medicines | 0 of 5 | 3 of 3 |
+| a diagnosis named only on the old prescription: points to it, not "no record" | 1 of 1 | 1 of 1 |
+| a blood count in a given year: points to the old one | - | 1 of 1 |
+| old report open: values, dates, diagnosis and medicines as printed | 2 of 2 | 2 of 2 |
+
+Account D after the fix, 2 runs: list questions 8 of 8, questions the new report can't answer 6 of 6, questions it
+fully answers with no old-report line 6 of 6. Account A with its 2022 old report, whole question set once
+(`chat-2026-12-13-phase4-app-old-report-dates.json`): 100% (48), and again only the 3 questions about tests never done
+mentioned the old report.
+The raw answers from the real account are not kept in the repo: they are real health data.
+
 ### Limits
 - All times are from this Mac in India, against a database in us-east-1. The app's real time to first word and upload
   time need a Vercel preview.
-- Not yet checked on a real account with real reports; that needs the owner's Google sign-in.
+- The real-account check is 16 questions on one account with two old reports.
