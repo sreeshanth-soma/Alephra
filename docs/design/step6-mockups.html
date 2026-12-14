@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alephra: step 6 mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+/* Mockup chrome (not part of the design) */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:#E6E8E4;color:#1E2420}
+.mockbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px 16px;background:#FBFBFA;border-bottom:1px solid #D3D7D2;font-size:13px}
+.mockbar strong{font-weight:600;margin-right:4px}
+.mockbar .grp{display:flex;border:1px solid #CBD0CA;border-radius:8px;overflow:hidden}
+.mockbar button{font:inherit;border:0;background:none;padding:6px 11px;cursor:pointer;color:#3A423C}
+.mockbar button+button{border-left:1px solid #CBD0CA}
+.mockbar button[aria-pressed=true]{background:#1E2420;color:#fff}
+.mocknotes{max-width:1280px;margin:14px auto 0;padding:12px 16px;font-size:13px;line-height:1.55;color:#3A423C;background:#FBFBFA;border:1px solid #D3D7D2;border-radius:10px}
+.mocknotes[hidden]{display:none}
+.mocknotes li{margin-left:18px}
+.stage{padding:18px 16px 48px;display:flex;justify-content:center}
+
+/* ===== Design tokens ===== */
+.frame{
+  --paper:#F5F6F2; --surface:#FFFFFF; --ink:#18211C; --ink-2:#555F58; --line:#DEE2DC; --line-strong:#C7CEC7;
+  --accent:#1F5C46; --accent-ink:#FFFFFF; --accent-tint:#E4EEE8; --flag:#B42318; --flag-tint:#FBEAE8;
+  --band:#D6E6DC; --series:#555F58; --med:#7E8A82; --shadow:0 8px 28px rgba(24,33,28,.12);
+  width:min(1280px,100%);height:820px;overflow:hidden;border:1px solid #C9CEC8;border-radius:12px;
+  container:app / inline-size;background:var(--paper);color:var(--ink);
+  font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;position:relative
+}
+.frame[data-theme=dark]{
+  --paper:#131714; --surface:#1A1F1C; --ink:#E6EAE5; --ink-2:#A6AFA8; --line:#2A312C; --line-strong:#3A433D;
+  --accent:#7CC4A0; --accent-ink:#0F1A14; --accent-tint:#1F2E27; --flag:#F2877E; --flag-tint:#3A1F1C;
+  --band:#243A2F; --series:#A6AFA8; --med:#6E7A72; --shadow:0 8px 28px rgba(0,0,0,.45);
+  border-color:#2A2F2B
+}
+.frame.phone{width:390px;height:844px;border:6px solid #262B27;border-radius:34px}
+.frame a{color:inherit}
+.frame :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--ink-2)}
+.serif{font-family:Newsreader,Georgia,serif}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== App shell ===== */
+.screen{height:100%}
+.screen[hidden]{display:none}
+.app{display:grid;grid-template-columns:224px minmax(0,1fr);height:100%}
+.side{display:flex;flex-direction:column;gap:2px;padding:22px 12px 14px;border-right:1px solid var(--line)}
+.wordmark{font-family:Newsreader,Georgia,serif;font-size:25px;font-weight:500;letter-spacing:-.015em;line-height:1;color:var(--ink);text-decoration:none}
+.side .wordmark{padding:0 10px 22px}
+.nav a{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:7px;text-decoration:none;color:var(--ink-2);font-size:14px;font-weight:500}
+.nav a:hover{color:var(--ink)}
+.nav a[aria-current=page]{background:var(--accent-tint);color:var(--ink)}
+.acct{margin-top:auto;position:relative}
+.acct-btn{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;background:none;border-radius:7px;font:inherit;font-size:13px;color:var(--ink-2);cursor:pointer;text-align:left}
+.acct-btn:hover{background:var(--accent-tint);color:var(--ink)}
+.avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent-tint);color:var(--ink);font-size:13px;font-weight:600;flex:none}
+.menu{position:absolute;bottom:calc(100% + 6px);left:0;width:250px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:6px;z-index:5}
+.menu[hidden]{display:none}
+.menu .who{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:6px;font-size:13px}
+.menu button,.menu .row{display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 10px;border:0;background:none;border-radius:6px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-align:left}
+.menu button:hover{background:var(--accent-tint)}
+.menu .danger{color:var(--flag)}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:6px;overflow:hidden}
+.seg span{padding:2px 8px;font-size:12px;color:var(--ink-2)}
+.seg span[aria-current]{background:var(--ink);color:var(--paper)}
+.main{overflow:auto;min-width:0;position:relative}
+.page{max-width:1080px;padding:36px 44px 64px}
+.topbar,.tabbar{display:none}
+
+/* ===== Shared pieces ===== */
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:30px}
+.t1{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:36px;line-height:1.12;letter-spacing:-.015em}
+.sub{color:var(--ink-2);font-size:14px;margin-top:8px}
+.actions{display:flex;gap:10px;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 15px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:500 14px/1 Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.frame .link{color:var(--accent);font-weight:500;font-size:14px;text-decoration:none}
+.frame .link:hover{text-decoration:underline}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--ink-2);text-decoration:none;font-size:14px;margin:-8px 0 14px -4px}
+.back:hover{color:var(--ink)}
+.sec{margin-top:40px}
+.sec:first-child{margin-top:0}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+.sec-h h2{font-size:15px;font-weight:600;letter-spacing:-.005em}
+.sec-h p{font-size:13px;color:var(--ink-2)}
+.sec-h a{white-space:nowrap}
+.pvl{display:none}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.flag{display:inline-block;padding:1px 7px;border-radius:4px;background:var(--flag-tint);color:var(--flag);font-size:12px;font-weight:600;line-height:20px;white-space:nowrap}
+.ok{color:var(--ink-2);font-size:13px}
+.note{font-size:13px;color:var(--ink-2)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:44px;align-items:start}
+.empty{padding:20px;border:1px dashed var(--line-strong);border-radius:10px;font-size:14px}
+.empty p{color:var(--ink-2);margin:4px 0 14px}
+
+/* Overview: needs attention */
+.att .row{display:grid;grid-template-columns:minmax(140px,1fr) minmax(190px,1.1fr) minmax(130px,1fr) 104px;gap:16px;align-items:center;padding:14px 18px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.att .row:first-child{border-top:0}
+.att .row:hover{background:color-mix(in srgb,var(--accent-tint) 45%,transparent)}
+.att .name{font-weight:500}
+.att .val{display:flex;gap:10px;align-items:center}
+.att .val b{font-weight:600;white-space:nowrap}
+.att .meta{font-size:13px;color:var(--ink-2)}
+.att .stale{padding:12px 18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.att .stale b{color:var(--ink);font-weight:500}
+
+/* Report list rows */
+.rlist a{display:grid;grid-template-columns:108px minmax(0,1fr) auto;gap:16px;align-items:baseline;padding:12px 2px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.rlist a:last-child{border-bottom:1px solid var(--line)}
+.rlist a:hover .rt{text-decoration:underline}
+.rlist .d{font-size:13px;color:var(--ink-2)}
+.rlist .rt{font-weight:500;font-size:14px}
+.rlist .lab{font-size:13px;color:var(--ink-2)}
+.rlist .st{font-size:13px;text-align:right;white-space:nowrap}
+
+/* Medicines list */
+.meds li{list-style:none;padding:11px 0;border-top:1px solid var(--line)}
+.meds li:last-child{border-bottom:1px solid var(--line)}
+.meds .mn{font-weight:500;font-size:14px}
+.meds .md{font-size:13px;color:var(--ink-2)}
+.src{font-size:12.5px;color:var(--ink-2);margin-top:10px}
+
+/* Report detail */
+.summary{padding:18px 20px;margin-bottom:34px}
+.summary h2{font-size:13px;font-weight:600;margin-bottom:6px}
+.summary p{font-family:Newsreader,Georgia,serif;font-size:18px;line-height:1.55;max-width:68ch}
+.summary .note{margin-top:10px;font-family:Inter,system-ui,sans-serif;font-size:13px;line-height:1.5}
+table.rt{width:100%;border-collapse:collapse;font-size:14px}
+.rt caption{text-align:left;font-weight:600;font-size:15px;padding:0 0 10px}
+.rt th{text-align:left;font-size:12.5px;font-weight:500;color:var(--ink-2);padding:8px 12px;border-bottom:1px solid var(--line-strong)}
+.rt td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rt tr.out td{background:color-mix(in srgb,var(--flag-tint) 40%,transparent)}
+.frame[data-theme=dark] .rt tr.out td{background:color-mix(in srgb,var(--flag-tint) 28%,transparent)}
+.rt .tn a{text-decoration:none;font-weight:500}
+.rt .tn a:hover{text-decoration:underline}
+.rt .res{white-space:nowrap}
+.rt .res b{font-weight:600}
+.rt .u{color:var(--ink-2);font-size:13px;margin-left:3px}
+.rt .rg{color:var(--ink-2);white-space:nowrap}
+.rt .rg .rgt{display:inline-block;min-width:92px;vertical-align:middle}
+.rt .rg svg{vertical-align:middle}
+.rt .res .flag{margin-left:6px}
+.rt .pv{color:var(--ink-2);font-size:13px;white-space:nowrap}
+.rt .fl{width:96px}
+.tblock{margin-bottom:34px}
+.filemeta{font-size:13px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:14px}
+
+/* Results */
+.res-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0;height:100%}
+.res-list{border-right:1px solid var(--line);overflow:auto;padding:28px 0 40px}
+.res-list .hd{padding:0 20px 14px}
+.res-list .hd .t1{font-size:30px}
+.search{display:flex;align-items:center;gap:8px;margin-top:14px;height:38px;padding:0 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink-2);font-size:14px}
+.res-list h3{font-size:12.5px;font-weight:600;color:var(--ink-2);padding:16px 20px 6px}
+.res-list a{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:10px;align-items:center;padding:7px 20px;text-decoration:none;color:inherit}
+.res-list a:hover{background:color-mix(in srgb,var(--accent-tint) 50%,transparent)}
+.res-list a[aria-current]{background:var(--accent-tint)}
+.res-list .n{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res-list .v{font-size:12.5px;color:var(--ink-2)}
+.res-list .v .fw{color:var(--flag);font-weight:600}
+.res-detail{overflow:auto}
+.res-detail .page{max-width:900px;padding-top:32px}
+.big{display:flex;align-items:baseline;gap:12px;margin:22px 0 4px}
+.big b{font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.big .u{font-size:15px;color:var(--ink-2)}
+.fact{font-size:15px;max-width:62ch}
+.chart{position:relative;margin-top:22px}
+.chart svg{display:block;overflow:visible}
+.chart text{font-family:Inter,system-ui,sans-serif;fill:var(--ink-2);font-size:12px}
+.chart .hit{fill:transparent;cursor:crosshair}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:10px 12px;font-size:13px;min-width:180px;max-width:260px;z-index:3}
+.tip[hidden]{display:none}
+.tip .tv{font-size:15px;font-weight:600}
+.tip .tm{color:var(--ink-2);margin-top:2px}
+.tip .tk{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:var(--ink-2)}
+.lane-h{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 6px}
+.lane-h h2{font-size:14px;font-weight:600}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;background:var(--band)}
+.legend i.dash{height:0;border-top:1.5px dashed var(--ink-2);border-radius:0;background:none}
+.legend i.dot{width:9px;height:9px;border-radius:50%;background:var(--flag)}
+
+/* Ask */
+.ask{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%}
+.ask-h{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 44px 18px;border-bottom:1px solid var(--line)}
+.ask-h .t1{font-size:28px}
+.scope{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);font-size:14px;color:var(--ink);cursor:pointer;font-family:inherit}
+.convo{overflow:auto;padding:28px 44px 20px}
+.convo .col{max-width:700px;margin:0 auto}
+.q{margin-left:auto;max-width:78%;width:fit-content;background:var(--surface);border:1px solid var(--line);border-radius:12px 12px 4px 12px;padding:10px 14px;font-size:15px}
+.a{margin:22px 0 30px;font-size:15.5px;line-height:1.65}
+.a p+p{margin-top:12px}
+.a .who{font-size:12.5px;color:var(--ink-2);margin-bottom:6px;font-weight:500}
+.composer{padding:12px 44px 16px;border-top:1px solid var(--line);background:var(--paper)}
+.composer .col{max-width:700px;margin:0 auto}
+.box{display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 14px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface)}
+.box .ph-text{flex:1;align-self:center;color:var(--ink-2);font-size:15px}
+.ibtn{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer;flex:none}
+.ibtn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.disclaim{font-size:12.5px;color:var(--ink-2);margin-top:8px;text-align:center}
+
+/* Landing */
+.land{height:100%;overflow:auto}
+.lwrap{max-width:1120px;margin:0 auto;padding:0 48px}
+.lnav{display:flex;align-items:center;justify-content:space-between;height:72px;border-bottom:1px solid var(--line)}
+.lnav nav{display:flex;align-items:center;gap:26px;font-size:14px}
+.lnav nav a{text-decoration:none;color:var(--ink-2)}
+.lnav nav a:hover{color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center;padding:72px 0 80px}
+.hero h1{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:58px;line-height:1.04;letter-spacing:-.025em;max-width:13ch}
+.hero .lede{font-size:18px;line-height:1.6;color:var(--ink-2);margin-top:22px;max-width:46ch}
+.hero .cta{display:flex;align-items:center;gap:20px;margin-top:32px}
+.hero .btn{height:46px;padding:0 20px;font-size:15px}
+.hero figure{padding:20px 22px 16px}
+.hero figcaption{font-size:12.5px;color:var(--ink-2);margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.hero .fh{display:flex;justify-content:space-between;align-items:baseline}
+.hero .fh b{font-weight:600}
+.hero .mini td{padding:9px 6px}
+.how{padding:64px 0;border-top:1px solid var(--line)}
+.how h2,.plain h2{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:34px;letter-spacing:-.015em;line-height:1.15}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:34px;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;border-top:1px solid var(--ink);padding-top:14px}
+.steps li::before{content:counter(s);font-family:Newsreader,Georgia,serif;font-size:22px;display:block;margin-bottom:10px}
+.steps h3{font-size:15px;font-weight:600}
+.steps p{font-size:14px;color:var(--ink-2);margin-top:6px;line-height:1.55}
+.plain{display:grid;grid-template-columns:1fr 1fr;gap:56px;padding:64px 0;border-top:1px solid var(--line)}
+.plain p{font-size:16px;line-height:1.65;color:var(--ink-2);margin-top:14px;max-width:52ch}
+.plain ul{margin-top:14px;list-style:none}
+.plain li{padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.plain li:last-child{border-bottom:1px solid var(--line)}
+.lfoot{display:flex;justify-content:space-between;gap:16px;padding:26px 0 40px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.lfoot nav{display:flex;gap:20px}
+.lfoot a{text-decoration:none}
+
+/* ===== Phone (container query on the frame) ===== */
+@container app (max-width:700px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto}
+  .side{display:none}
+  .topbar{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 16px;border-bottom:1px solid var(--line);position:relative}
+  .topbar .wordmark{font-size:23px}
+  .topbar .menu{top:calc(100% + 4px);bottom:auto;left:auto;right:12px}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);padding:6px 4px 20px;background:var(--paper)}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:46px;justify-content:center;font-size:11px;font-weight:500;color:var(--ink-2);text-decoration:none;border-radius:8px}
+  .tabbar a[aria-current=page]{color:var(--ink)}
+  .tabbar a[aria-current=page] svg{stroke:var(--accent);stroke-width:2}
+  .page{padding:20px 16px 36px}
+  .ph{flex-direction:column;align-items:stretch;gap:14px;margin-bottom:22px}
+  .t1{font-size:28px}
+  .btn{height:44px}
+  .actions{width:100%}
+  .actions .btn{flex:1}
+  .cols{grid-template-columns:1fr;gap:0}
+  .cols>aside{margin-top:40px}
+  .att .row{grid-template-columns:minmax(0,1fr) 96px;grid-template-areas:"n s" "v s" "m m";gap:4px 12px;padding:13px 14px}
+  .att .name{grid-area:n}.att .val{grid-area:v}.att .meta{grid-area:m}.att .spk{grid-area:s;align-self:center}
+  .rlist a{grid-template-columns:1fr auto;grid-template-areas:"t st" "d d";gap:2px 12px}
+  .rlist .rt{grid-area:t}.rlist .st{grid-area:st}.rlist .d{grid-area:d;order:3}
+  .rlist .rt .lab{display:block}
+  .summary{padding:14px 16px}
+  .summary p{font-size:17px}
+  table.rt, .rt tbody, .rt tr, .rt td, .rt caption{display:block;width:100%}
+  .rt thead{display:none}
+  .rt tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n r" "g g" "p p";gap:2px 12px;padding:11px 10px;border-bottom:1px solid var(--line)}
+  .rt td{padding:0;border:0;background:none!important}
+  .rt tr.out{background:color-mix(in srgb,var(--flag-tint) 40%,transparent)}
+  .frame[data-theme=dark] .rt tr.out{background:color-mix(in srgb,var(--flag-tint) 28%,transparent)}
+  .rt .tn{grid-area:n}.rt .res{grid-area:r;text-align:right}.rt .rg{grid-area:g;font-size:13px}.rt .pv{grid-area:p}
+  .rt .pv:empty{display:none}
+  .pvl{display:inline}
+  .res-grid{grid-template-columns:1fr}
+  .res-list{display:none}
+  .res-detail .page{padding-top:16px}
+  .big b{font-size:30px}
+  .ask-h{padding:14px 16px;flex-wrap:wrap}
+  .ask-h .t1{display:none}
+  .scope{width:100%;justify-content:space-between}
+  .convo{padding:18px 16px}
+  .q{max-width:88%}
+  .composer{padding:10px 12px 12px}
+  .lwrap{padding:0 20px}
+  .lnav nav a:not(.btn){display:none}
+  .hero{grid-template-columns:1fr;gap:36px;padding:40px 0 48px}
+  .hero h1{font-size:40px}
+  .hero .lede{font-size:16.5px}
+  .hero .cta{flex-direction:column;align-items:stretch;gap:14px}
+  .hero .cta .link{text-align:center}
+  .how,.plain{padding:44px 0}
+  .how h2,.plain h2{font-size:28px}
+  .steps{grid-template-columns:1fr;gap:22px}
+  .plain{grid-template-columns:1fr;gap:44px}
+  .lfoot{flex-direction:column}
+}
+@media (prefers-reduced-motion:no-preference){.btn,.nav a,.res-list a{transition:background-color .12s,border-color .12s,color .12s}}
+</style>
+</head>
+<body>
+<div class="mockbar" role="toolbar" aria-label="Mockup controls">
+  <strong>Alephra mockups</strong>
+  <div class="grp" data-ctl="screen">
+    <button data-v="overview">Overview</button><button data-v="report">Report</button><button data-v="results">Results</button><button data-v="ask">Ask</button><button data-v="landing">Landing</button>
+  </div>
+  <div class="grp" data-ctl="size"><button data-v="desktop">Desktop</button><button data-v="phone">Phone</button></div>
+  <div class="grp" data-ctl="theme"><button data-v="light">Light</button><button data-v="dark">Dark</button></div>
+  <div class="grp"><button id="notesBtn" aria-pressed="false">Notes</button></div>
+</div>
+<div class="mocknotes" id="notes" hidden></div>
+
+<div class="stage">
+<div class="frame" id="frame" data-theme="light">
+
+  <!-- ============ OVERVIEW ============ -->
+  <section class="screen" data-screen="overview">
+    <div class="app" data-nav="overview">
+      <div data-slot="shell-top"></div>
+      <main class="main"><div class="page">
+        <div class="ph">
+          <div><h1 class="t1">Overview</h1><p class="sub" id="ov-sub"></p></div>
+          <div class="actions"><button class="btn primary" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Upload report</button></div>
+        </div>
+        <div class="cols">
+          <div>
+            <section class="sec">
+              <div class="sec-h"><h2>Outside the range in your latest results</h2><a class="link" href="#results">All results</a></div>
+              <div class="sheet att" id="ov-att"></div>
+            </section>
+            <section class="sec">
+              <div class="sec-h"><h2>Latest reports</h2><a class="link" href="#" id="ov-all"></a></div>
+              <div class="rlist" id="ov-reports"></div>
+            </section>
+          </div>
+          <aside>
+            <section class="sec">
+              <div class="sec-h"><h2>Medicines</h2></div>
+              <ul class="meds" id="ov-meds"></ul>
+              <p class="src" id="ov-meds-src"></p>
+            </section>
+            <section class="sec">
+              <div class="sec-h"><h2>Reminders and appointments</h2></div>
+              <div class="empty"><strong>Nothing scheduled</strong><p>Add a reminder for a medicine or a test, or an upcoming appointment.</p><button class="btn" type="button">Add reminder</button></div>
+            </section>
+          </aside>
+        </div>
+      </div></main>
+      <div data-slot="shell-tabs"></div>
+    </div>
+  </section>
+
+  <!-- ============ REPORT DETAIL ============ -->
+  <section class="screen" data-screen="report" hidden>
+    <div class="app" data-nav="reports">
+      <div data-slot="shell-top"></div>
+      <main class="main"><div class="page">
+        <a class="back" href="#"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Reports</a>
+        <div class="ph">
+          <div><h1 class="t1" id="rp-title"></h1><p class="sub" id="rp-sub"></p></div>
+          <div class="actions">
+            <button class="btn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4M12 2v13"/></svg>Share</button>
+            <a class="btn primary" href="#ask"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Ask about this report</a>
+          </div>
+        </div>
+        <section class="sheet summary"><h2>Summary</h2><p id="rp-summary"></p><p class="note">Written by Alephra from this report. Your doctor can tell you what these results mean for you.</p></section>
+        <div id="rp-tables"></div>
+        <p class="filemeta" id="rp-file"></p>
+      </div></main>
+      <div data-slot="shell-tabs"></div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section class="screen" data-screen="results" hidden>
+    <div class="app" data-nav="results">
+      <div data-slot="shell-top"></div>
+      <main class="main" style="overflow:hidden">
+        <div class="res-grid">
+          <div class="res-list">
+            <div class="hd"><h1 class="t1">Results</h1><p class="sub" id="rs-count"></p>
+              <div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find a test</div></div>
+            <div id="rs-list"></div>
+          </div>
+          <div class="res-detail"><div class="page">
+            <a class="back" href="#">
+              <svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>All results</a>
+            <h1 class="t1" id="td-name"></h1>
+            <p class="sub" id="td-sub"></p>
+            <div class="big"><b class="num" id="td-val"></b><span class="u" id="td-unit"></span><span id="td-flag"></span></div>
+            <p class="fact" id="td-fact"></p>
+            <div class="chart" id="td-chart" tabindex="0" role="img"></div>
+            <div class="legend" id="td-legend"></div>
+            <div class="lane-h"><h2>Medicines from your prescriptions</h2></div>
+            <div class="chart" id="td-lane"></div>
+            <section class="sec">
+              <div class="sec-h"><h2 id="td-tbl-h"></h2></div>
+              <table class="rt" id="td-table"><thead><tr><th>Date</th><th>Result</th><th>Range</th><th>Lab</th></tr></thead><tbody></tbody></table>
+            </section>
+          </div></div>
+        </div>
+      </main>
+      <div data-slot="shell-tabs"></div>
+    </div>
+  </section>
+
+  <!-- ============ ASK ============ -->
+  <section class="screen" data-screen="ask" hidden>
+    <div class="app" data-nav="ask">
+      <div data-slot="shell-top"></div>
+      <main class="main" style="overflow:hidden">
+        <div class="ask">
+          <div class="ask-h">
+            <h1 class="t1">Ask</h1>
+            <button class="scope" type="button" id="ask-scope"></button>
+          </div>
+          <div class="convo"><div class="col">
+            <div class="q">How has my creatinine changed since I started losartan?</div>
+            <div class="a">
+              <div class="who">Alephra</div>
+              <p>You started losartan 25 mg on 25 Mar 2025, and it was raised to 50 mg on 5 Aug 2025. Both prescriptions are from Dr. Sanjay Kulkarni at City Kidney Centre.</p>
+              <p>Before losartan, your creatinine was 1.18 mg/dL on 14 Jan 2025. Since then it has gone up at every test: 1.22 on 6 May 2025, 1.26 on 29 Jul 2025, 1.29 on 7 Oct 2025, 1.34 on 13 Jan 2026, 1.36 on 14 Apr 2026, 1.38 on 18 Aug 2026, and 1.41 mg/dL on 24 Nov 2026. All of these are above the lab's range of 0.50 to 1.10 mg/dL.</p>
+              <p>Over the same time your eGFR went from 56 to 45 mL/min/1.73m², and urine protein has been 1+ in all four urine tests since 20 Mar 2025.</p>
+              <p>Your reports can't show whether losartan caused any of this. Your kidney doctor can explain what this trend means for you.</p>
+            </div>
+          </div></div>
+          <div class="composer"><div class="col">
+            <div class="box">
+              <span class="ph-text">Ask about your records</span>
+              <a class="ibtn" href="#" aria-label="Ask by voice"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg></a>
+              <button class="ibtn primary" type="button" aria-label="Send"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></button>
+            </div>
+            <p class="disclaim">Answers come only from your uploaded reports. Not medical advice. In an emergency, call 112.</p>
+          </div></div>
+        </div>
+      </main>
+      <div data-slot="shell-tabs"></div>
+    </div>
+  </section>
+
+  <!-- ============ LANDING ============ -->
+  <section class="screen" data-screen="landing" hidden>
+    <div class="land"><div class="lwrap">
+      <header class="lnav">
+        <a class="wordmark" href="#">Alephra</a>
+        <nav><a href="#how">How it works</a><a href="#">Privacy</a><a class="btn" href="#">Sign in</a></nav>
+      </header>
+      <section class="hero">
+        <div>
+          <h1>Every result from every lab report, in one place.</h1>
+          <p class="lede">Upload a PDF or a photo of a report. Alephra reads each result, shows it against the lab's own range, and follows the same test across every report you add, whichever lab printed it.</p>
+          <div class="cta">
+            <a class="btn primary" href="#">Continue with Google</a>
+            <a class="link" href="#how">See how it works</a>
+          </div>
+        </div>
+        <figure class="sheet" id="hero-fig">
+          <div class="fh"><span><b>Creatinine</b> <span class="muted">mg/dL, 2023 to 2026</span></span><span class="flag">High</span></div>
+          <div class="chart" id="hero-chart"></div>
+          <table class="rt mini" id="hero-rows"><tbody></tbody></table>
+          <figcaption>Sample records, not a real patient.</figcaption>
+        </figure>
+      </section>
+      <section class="how" id="how">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li><h3>Upload a report</h3><p>A PDF or a phone photo of a lab report, prescription, scan report or discharge summary.</p></li>
+          <li><h3>See each result against its range</h3><p>Every value, unit and reference range as the lab printed it, with results outside the range marked.</p></li>
+          <li><h3>Follow a test over time</h3><p>The same test is matched across labs, even when one prints S. Creatinine and another Creatinine.</p></li>
+          <li><h3>Ask about your records</h3><p>Type a question, or speak it in English, Hindi or eight other Indian languages.</p></li>
+        </ol>
+      </section>
+      <section class="plain">
+        <div>
+          <h2>What Alephra doesn't do</h2>
+          <p>It doesn't diagnose, prescribe, or replace your doctor. Answers come only from the reports you upload, and they say so when your reports don't cover a question. In an emergency, call 112.</p>
+        </div>
+        <div>
+          <h2>Your records stay yours</h2>
+          <ul>
+            <li>Only you can see your reports when you sign in.</li>
+            <li>Share one report with a doctor through a link that expires.</li>
+            <li>Delete any report at any time.</li>
+          </ul>
+        </div>
+      </section>
+      <footer class="lfoot"><span>Alephra</span><nav><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Sign in</a></nav></footer>
+    </div></div>
+  </section>
+
+</div>
+</div>
+
+<template id="tpl-top">
+  <div class="topbar">
+    <a class="wordmark" href="#">Alephra</a>
+    <div class="acct" style="margin:0"><button class="acct-btn" type="button" data-acct style="padding:6px"><span class="avatar">A</span></button></div>
+  </div>
+  <nav class="side" aria-label="Main">
+    <a class="wordmark" href="#">Alephra</a>
+    <div class="nav">
+      <a href="#overview" data-k="overview"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Overview</a>
+      <a href="#report" data-k="reports"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Reports</a>
+      <a href="#results" data-k="results"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/></svg>Results</a>
+      <a href="#ask" data-k="ask"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Ask</a>
+      <a href="#" data-k="voice"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg>Voice</a>
+      <a href="#" data-k="care"><svg class="i" viewBox="0 0 24 24"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>Care</a>
+    </div>
+    <div class="acct">
+      <button class="acct-btn" type="button" data-acct><span class="avatar">A</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">phase4-a@alephra.test</span></button>
+    </div>
+  </nav>
+</template>
+<template id="tpl-menu">
+  <div class="menu" role="menu">
+    <div class="who"><div style="font-weight:500">Test account A</div><div class="muted">phase4-a@alephra.test</div></div>
+    <div class="row"><span>Theme</span><span class="seg"><span aria-current="true">System</span><span>Light</span><span>Dark</span></span></div>
+    <button type="button" role="menuitem">Privacy and data</button>
+    <button type="button" role="menuitem" class="danger">Clear data saved on this device</button>
+    <button type="button" role="menuitem">Sign out</button>
+  </div>
+</template>
+<template id="tpl-tabs">
+  <nav class="tabbar" aria-label="Main">
+    <a href="#overview" data-k="overview"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Overview</a>
+    <a href="#report" data-k="reports"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Reports</a>
+    <a href="#results" data-k="results"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/></svg>Results</a>
+    <a href="#ask" data-k="ask"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Ask</a>
+    <a href="#" data-k="care"><svg class="i" viewBox="0 0 24 24"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>Care</a>
+  </nav>
+</template>
+
+<script>
+const DATA = {"today":"2026-12-14","reports":[{"date":"2023-01-09","title":"Comprehensive health checkup","kind":"lab","lab":"MedPoint Labs","n":70,"flagged":5,"meds":0,"notes":false},{"date":"2023-02-15","title":"Lipid profile","kind":"lab","lab":"MedPoint Labs","n":7,"flagged":4,"meds":0,"notes":false},{"date":"2023-03-10","title":"Kidney function test","kind":"lab","lab":"Sunrise Diagnostics","n":9,"flagged":2,"meds":0,"notes":false},{"date":"2023-04-02","title":"Prescription","kind":"prescription","lab":"Dr. Kavitha Reddy, Sunshine Family Clinic","n":0,"flagged":0,"meds":1,"notes":true},{"date":"2023-05-18","title":"Complete blood count","kind":"lab","lab":"CityCare Pathology","n":18,"flagged":2,"meds":0,"notes":false},{"date":"2023-07-06","title":"Kidney function test","kind":"lab","lab":"MedPoint Labs","n":9,"flagged":1,"meds":0,"notes":false},{"date":"2023-08-30","title":"Thyroid profile","kind":"lab","lab":"Sunrise Diagnostics","n":3,"flagged":0,"meds":0,"notes":false},{"date":"2023-10-12","title":"Vitamin B12","kind":"lab","lab":"CityCare Pathology","n":1,"flagged":1,"meds":0,"notes":false},{"date":"2023-10-16","title":"Prescription","kind":"prescription","lab":"Dr. Kavitha Reddy, Sunshine Family Clinic","n":0,"flagged":0,"meds":2,"notes":true},{"date":"2023-12-05","title":"Urine routine","kind":"lab","lab":"Sunrise Diagnostics","n":11,"flagged":0,"meds":0,"notes":false},{"date":"2024-01-11","title":"Comprehensive health checkup","kind":"lab","lab":"MedPoint Labs","n":70,"flagged":4,"meds":0,"notes":false},{"date":"2024-03-19","title":"Diabetes panel","kind":"lab","lab":"CityCare Pathology","n":4,"flagged":0,"meds":0,"notes":false},{"date":"2024-04-22","title":"Vitamin B12","kind":"lab","lab":"MedPoint Labs","n":1,"flagged":0,"meds":0,"notes":false},{"date":"2024-07-08","title":"Complete blood count and fever panel (typhoid)","kind":"lab","lab":"CityCare Pathology","n":21,"flagged":2,"meds":0,"notes":false},{"date":"2024-07-13","title":"Discharge summary","kind":"discharge summary","lab":"St. Anne's Hospital","n":0,"flagged":0,"meds":2,"notes":true},{"date":"2024-08-20","title":"Kidney function test","kind":"lab","lab":"Sunrise Diagnostics","n":9,"flagged":2,"meds":0,"notes":false},{"date":"2024-10-15","title":"Lipid profile","kind":"lab","lab":"Sunrise Diagnostics","n":7,"flagged":4,"meds":0,"notes":false},{"date":"2024-11-26","title":"Radiology report","kind":"radiology report","lab":"ClearView Imaging","n":0,"flagged":0,"meds":0,"notes":true},{"date":"2025-01-14","title":"Comprehensive health checkup","kind":"lab","lab":"MedPoint Labs","n":70,"flagged":6,"meds":0,"notes":false},{"date":"2025-02-03","title":"Prescription","kind":"prescription","lab":"Dr. Kavitha Reddy, Sunshine Family Clinic","n":0,"flagged":0,"meds":2,"notes":true},{"date":"2025-03-12","title":"Radiology report","kind":"radiology report","lab":"ClearView Imaging","n":0,"flagged":0,"meds":0,"notes":true},{"date":"2025-03-20","title":"Urine routine","kind":"lab","lab":"CityCare Pathology","n":11,"flagged":1,"meds":0,"notes":false},{"date":"2025-03-25","title":"Prescription","kind":"prescription","lab":"Dr. Sanjay Kulkarni, City Kidney Centre","n":0,"flagged":0,"meds":3,"notes":true},{"date":"2025-05-06","title":"Kidney function test","kind":"lab","lab":"Sunrise Diagnostics","n":9,"flagged":2,"meds":0,"notes":false},{"date":"2025-06-17","title":"Lipid profile","kind":"lab","lab":"CityCare Pathology","n":7,"flagged":1,"meds":0,"notes":false},{"date":"2025-07-29","title":"Kidney function test","kind":"lab","lab":"MedPoint Labs","n":9,"flagged":2,"meds":0,"notes":false},{"date":"2025-08-05","title":"Prescription","kind":"prescription","lab":"Dr. Sanjay Kulkarni, City Kidney Centre","n":0,"flagged":0,"meds":3,"notes":true},{"date":"2025-10-07","title":"Kidney function test","kind":"lab","lab":"Sunrise Diagnostics","n":9,"flagged":2,"meds":0,"notes":false},{"date":"2025-11-11","title":"Complete blood count","kind":"lab","lab":"CityCare Pathology","n":18,"flagged":0,"meds":0,"notes":false},{"date":"2026-01-13","title":"Comprehensive health checkup","kind":"lab","lab":"MedPoint Labs","n":70,"flagged":3,"meds":0,"notes":false},{"date":"2026-02-24","title":"Vitamin D","kind":"lab","lab":"Sunrise Diagnostics","n":1,"flagged":1,"meds":0,"notes":false},{"date":"2026-03-02","title":"Prescription","kind":"prescription","lab":"Dr. Kavitha Reddy, Sunshine Family Clinic","n":0,"flagged":0,"meds":4,"notes":true},{"date":"2026-04-14","title":"Kidney function test","kind":"lab","lab":"CityCare Pathology","n":9,"flagged":2,"meds":0,"notes":false},{"date":"2026-05-19","title":"Lipid profile","kind":"lab","lab":"Sunrise Diagnostics","n":7,"flagged":1,"meds":0,"notes":false},{"date":"2026-06-30","title":"Thyroid profile","kind":"lab","lab":"MedPoint Labs","n":3,"flagged":0,"meds":0,"notes":false},{"date":"2026-07-21","title":"Urine routine","kind":"lab","lab":"CityCare Pathology","n":11,"flagged":1,"meds":0,"notes":false},{"date":"2026-08-18","title":"Kidney function test","kind":"lab","lab":"Sunrise Diagnostics","n":9,"flagged":2,"meds":0,"notes":false},{"date":"2026-09-22","title":"Complete blood count and ESR","kind":"lab","lab":"MedPoint Labs","n":19,"flagged":0,"meds":0,"notes":false},{"date":"2026-10-27","title":"Vitamin D","kind":"lab","lab":"Sunrise Diagnostics","n":1,"flagged":0,"meds":0,"notes":false},{"date":"2026-11-24","title":"Kidney function test and urine routine","kind":"lab","lab":"MedPoint Labs","n":20,"flagged":3,"meds":0,"notes":false}],"results":[{"key":"absolute_eosinophil_count","name":"Absolute eosinophil count","panel":"Complete blood count","points":[{"date":"2023-01-09","v":"152","unit":"cells/\u00b5L","ref":"20 - 500","flag":"normal","lab":"MedPoint Labs","printed":"Abs. Eosinophils"},{"date":"2023-05-18","v":"224","unit":"cells/\u00b5L","ref":"20 - 500","flag":"normal","lab":"CityCare Pathology","printed":"AEC"},{"date":"2024-01-11","v":"162","unit":"cells/\u00b5L","ref":"20 - 500","flag":"normal","lab":"MedPoint Labs","printed":"Abs. Eosinophils"},{"date":"2024-07-08","v":"128","unit":"cells/\u00b5L","ref":"20 - 500","flag":"normal","lab":"CityCare Pathology","printed":"AEC"},{"date":"2025-01-14","v":"192","unit":"cells/\u00b5L","ref":"20 - 500","flag":"normal","lab":"MedPoint Labs","printed":"Abs. Eosinophils"},{"date":"2025-11-11","v":"183","unit":"cells/\u00b5L","ref":"20 - 500","flag":"normal","lab":"CityCare Pathology","printed":"AEC"},{"date":"2026-01-13","v":"176","unit":"cells/\u00b5L","ref":"20 - 500","flag":"normal","lab":"MedPoint Labs","printed":"Abs. Eosinophils"},{"date":"2026-09-22","v":"152","unit":"cells/\u00b5L","ref":"20 - 500","flag":"normal","lab":"MedPoint Labs","printed":"Abs. Eosinophils"}]},{"key":"absolute_lymphocyte_count","name":"Absolute lymphocyte count","panel":"Complete blood count","points":[{"date":"2023-01-09","v":"2.02","unit":"x10^3/\u00b5L","ref":"1.00 - 3.00","flag":"normal","lab":"MedPoint Labs","printed":"Abs. Lymphocytes"},{"date":"2023-05-18","v":"2024","unit":"cells/\u00b5L","ref":"1000 - 3000","flag":"normal","lab":"CityCare Pathology","printed":"ALC"},{"date":"2024-01-11","v":"1.78","unit":"x10^3/\u00b5L","ref":"1.00 - 3.00","flag":"normal","lab":"MedPoint Labs","printed":"Abs. Lymphocytes"},{"date":"2024-07-08","v":"1267","unit":"cells/\u00b5L","ref":"1000 - 3000","flag":"normal","lab":"CityCare Pathology","printed":"ALC"},{"date":"2025-01-14","v":"2.09","unit":"x10^3/\u00b5L","ref":"1.00 - 3.00","flag":"normal","lab":"MedPoint Labs","printed":"Abs. Lymphocytes"},{"date":"2025-11-11","v":"2073","unit":"cells/\u00b5L","ref":"1000 - 3000","flag":"normal","lab":"CityCare Pathology","printed":"ALC"},{"date":"2026-01-13","v":"2.13","unit":"x10^3/\u00b5L","ref":"1.00 - 3.00","flag":"normal","lab":"MedPoint Labs","printed":"Abs. Lymphocytes"},{"date":"2026-09-22","v":"1.82","unit":"x10^3/\u00b5L","ref":"1.00 - 3.00","flag":"normal","lab":"MedPoint Labs","printed":"Abs. Lymphocytes"}]},{"key":"absolute_neutrophil_count","name":"Absolute neutrophil count","panel":"Complete blood count","points":[{"date":"2023-01-09","v":"4.28","unit":"x10^3/\u00b5L","ref":"2.00 - 7.00","flag":"normal","lab":"MedPoint Labs","printed":"Abs. Neutrophils"},{"date":"2023-05-18","v":"4380","unit":"cells/\u00b5L","ref":"2000 - 7000","flag":"normal","lab":"CityCare Pathology","printed":"ANC"},{"date":"2024-01-11","v":"4.26","unit":"x10^3/\u00b5L","ref":"2.00 - 7.00","flag":"normal","lab":"MedPoint Labs","printed":"Abs. Neutrophils"},{"date":"2024-07-08","v":"2904","unit":"cells/\u00b5L","ref":"2000 - 7000","flag":"normal","lab":"CityCare Pathology","printed":"ANC"},{"date":"2025-01-14","v":"3.98","unit":"x10^3/\u00b5L","ref":"2.00 - 7.00","flag":"normal","lab":"MedPoint Labs","printed":"Abs. Neutrophils"},{"date":"2025-11-11","v":"4132","unit":"cells/\u00b5L","ref":"2000 - 7000","flag":"normal","lab":"CityCare Pathology","printed":"ANC"},{"date":"2026-01-13","v":"4.20","unit":"x10^3/\u00b5L","ref":"2.00 - 7.00","flag":"normal","lab":"MedPoint Labs","printed":"Abs. Neutrophils"},{"date":"2026-09-22","v":"4.24","unit":"x10^3/\u00b5L","ref":"2.00 - 7.00","flag":"normal","lab":"MedPoint Labs","printed":"Abs. Neutrophils"}]},{"key":"basophils_percent","name":"Basophils %","panel":"Complete blood count","points":[{"date":"2023-01-09","v":"1","unit":"%","ref":"< 2","flag":"normal","lab":"MedPoint Labs","printed":"Basophils"},{"date":"2023-05-18","v":"1","unit":"%","ref":"< 2","flag":"normal","lab":"CityCare Pathology","printed":"Basophils %"},{"date":"2024-01-11","v":"1","unit":"%","ref":"< 2","flag":"normal","lab":"MedPoint Labs","printed":"Basophils"},{"date":"2024-07-08","v":"0","unit":"%","ref":"< 2","flag":"normal","lab":"CityCare Pathology","printed":"Basophils %"},{"date":"2025-01-14","v":"0","unit":"%","ref":"< 2","flag":"normal","lab":"MedPoint Labs","printed":"Basophils"},{"date":"2025-11-11","v":"1","unit":"%","ref":"< 2","flag":"normal","lab":"CityCare Pathology","printed":"Basophils %"},{"date":"2026-01-13","v":"0","unit":"%","ref":"< 2","flag":"normal","lab":"MedPoint Labs","printed":"Basophils"},{"date":"2026-09-22","v":"0","unit":"%","ref":"< 2","flag":"normal","lab":"MedPoint Labs","printed":"Basophils"}]},{"key":"esr","name":"ESR","panel":"Complete blood count","points":[{"date":"2023-01-09","v":"13","unit":"mm/hr","ref":"< 20","flag":"normal","lab":"MedPoint Labs","printed":"Erythrocyte Sedimentation Rate"},{"date":"2024-01-11","v":"13","unit":"mm/hr","ref":"< 20","flag":"normal","lab":"MedPoint Labs","printed":"Erythrocyte Sedimentation Rate"},{"date":"2025-01-14","v":"13","unit":"mm/hr","ref":"< 20","flag":"normal","lab":"MedPoint Labs","printed":"Erythrocyte Sedimentation Rate"},{"date":"2026-01-13","v":"13","unit":"mm/hr","ref":"< 20","flag":"normal","lab":"MedPoint Labs","printed":"Erythrocyte Sedimentation Rate"},{"date":"2026-09-22","v":"13","unit":"mm/hr","ref":"< 20","flag":"normal","lab":"MedPoint Labs","printed":"Erythrocyte Sedimentation Rate"}]},{"key":"eosinophils_percent","name":"Eosinophils %","panel":"Complete blood count","points":[{"date":"2023-01-09","v":"2","unit":"%","ref":"1 - 6","flag":"normal","lab":"MedPoint Labs","printed":"Eosinophils"},{"date":"2023-05-18","v":"3","unit":"%","ref":"1 - 6","flag":"normal","lab":"CityCare Pathology","printed":"Eosinophils %"},{"date":"2024-01-11","v":"2","unit":"%","ref":"1 - 6","flag":"normal","lab":"MedPoint Labs","printed":"Eosinophils"},{"date":"2024-07-08","v":"3","unit":"%","ref":"1 - 6","flag":"normal","lab":"CityCare Pathology","printed":"Eosinophils %"},{"date":"2025-01-14","v":"3","unit":"%","ref":"1 - 6","flag":"normal","lab":"MedPoint Labs","printed":"Eosinophils"},{"date":"2025-11-11","v":"3","unit":"%","ref":"1 - 6","flag":"normal","lab":"CityCare Pathology","printed":"Eosinophils %"},{"date":"2026-01-13","v":"3","unit":"%","ref":"1 - 6","flag":"normal","lab":"MedPoint Labs","printed":"Eosinophils"},{"date":"2026-09-22","v":"2","unit":"%","ref":"1 - 6","flag":"normal","lab":"MedPoint Labs","printed":"Eosinophils"}]},{"key":"haemoglobin","name":"Haemoglobin","panel":"Complete blood count","points":[{"date":"2023-01-09","v":"12.9","unit":"g/dL","ref":"12.0 - 15.5","flag":"normal","lab":"MedPoint Labs","printed":"Hemoglobin"},{"date":"2023-05-18","v":"11.6","unit":"g/dL","ref":"12.0 - 15.5","flag":"low","lab":"CityCare Pathology","printed":"Hb"},{"date":"2024-01-11","v":"12.8","unit":"g/dL","ref":"12.0 - 15.5","flag":"normal","lab":"MedPoint Labs","printed":"Hemoglobin"},{"date":"2024-07-08","v":"12.8","unit":"g/dL","ref":"12.0 - 15.5","flag":"normal","lab":"CityCare Pathology","printed":"Hb"},{"date":"2025-01-14","v":"12.6","unit":"g/dL","ref":"12.0 - 15.5","flag":"normal","lab":"MedPoint Labs","printed":"Hemoglobin"},{"date":"2025-11-11","v":"12.9","unit":"g/dL","ref":"12.0 - 15.5","flag":"normal","lab":"CityCare Pathology","printed":"Hb"},{"date":"2026-01-13","v":"12.8","unit":"g/dL","ref":"12.0 - 15.5","flag":"normal","lab":"MedPoint Labs","printed":"Hemoglobin"},{"date":"2026-09-22","v":"12.2","unit":"g/dL","ref":"12.0 - 15.5","flag":"normal","lab":"MedPoint Labs","printed":"Hemoglobin"}]},{"key":"lymphocytes_percent","name":"Lymphocytes %","panel":"Complete blood count","points":[{"date":"2023-01-09","v":"29","unit":"%","ref":"20 - 40","flag":"normal","lab":"MedPoint Labs","printed":"Lymphocytes"},{"date":"2023-05-18","v":"29","unit":"%","ref":"20 - 40","flag":"normal","lab":"CityCare Pathology","printed":"Lymphocytes %"},{"date":"2024-01-11","v":"27","unit":"%","ref":"20 - 40","flag":"normal","lab":"MedPoint Labs","printed":"Lymphocytes"},{"date":"2024-07-08","v":"28","unit":"%","ref":"20 - 40","flag":"normal","lab":"CityCare Pathology","printed":"Lymphocytes %"},{"date":"2025-01-14","v":"32","unit":"%","ref":"20 - 40","flag":"normal","lab":"MedPoint Labs","printed":"Lymphocytes"},{"date":"2025-11-11","v":"30","unit":"%","ref":"20 - 40","flag":"normal","lab":"CityCare Pathology","printed":"Lymphocytes %"},{"date":"2026-01-13","v":"31","unit":"%","ref":"20 - 40","flag":"normal","lab":"MedPoint Labs","printed":"Lymphocytes"},{"date":"2026-09-22","v":"27","unit":"%","ref":"20 - 40","flag":"normal","lab":"MedPoint Labs","printed":"Lymphocytes"}]},{"key":"mch","name":"MCH","panel":"Complete blood count","points":[{"date":"2023-01-09","v":"29.6","unit":"pg","ref":"27.0 - 32.0","flag":"normal","lab":"MedPoint Labs","printed":"Mean Corpuscular Hb"},{"date":"2023-05-18","v":"29.3","unit":"pg","ref":"27.0 - 32.0","flag":"normal","lab":"CityCare Pathology","printed":"MCH"},{"date":"2024-01-11","v":"29.2","unit":"pg","ref":"27.0 - 32.0","flag":"normal","lab":"MedPoint Labs","printed":"Mean Corpuscular Hb"},{"date":"2024-07-08","v":"29.6","unit":"pg","ref":"27.0 - 32.0","flag":"normal","lab":"CityCare Pathology","printed":"MCH"},{"date":"2025-01-14","v":"29.4","unit":"pg","ref":"27.0 - 32.0","flag":"normal","lab":"MedPoint Labs","printed":"Mean Corpuscular Hb"},{"date":"2025-11-11","v":"29.7","unit":"pg","ref":"27.0 - 32.0","flag":"normal","lab":"CityCare Pathology","printed":"MCH"},{"date":"2026-01-13","v":"29.5","unit":"pg","ref":"27.0 - 32.0","flag":"normal","lab":"MedPoint Labs","printed":"Mean Corpuscular Hb"},{"date":"2026-09-22","v":"29.8","unit":"pg","ref":"27.0 - 32.0","flag":"normal","lab":"MedPoint Labs","printed":"Mean Corpuscular Hb"}]},{"key":"mchc","name":"MCHC","panel":"Complete blood count","points":[{"date":"2023-01-09","v":"33.5","unit":"g/dL","ref":"31.5 - 34.5","flag":"normal","lab":"MedPoint Labs","printed":"Mean Corpuscular Hb Concentration"},{"date":"2023-05-18","v":"33.4","unit":"g/dL","ref":"31.5 - 34.5","flag":"normal","lab":"CityCare Pathology","printed":"MCHC"},{"date":"2024-01-11","v":"33.3","unit":"g/dL","ref":"31.5 - 34.5","flag":"normal","lab":"MedPoint Labs","printed":"Mean Corpuscular Hb Concentration"},{"date":"2024-07-08","v":"33.7","unit":"g/dL","ref":"31.5 - 34.5","flag":"normal","lab":"CityCare Pathology","printed":"MCHC"},{"date":"2025-01-14","v":"33.7","unit":"g/dL","ref":"31.5 - 34.5","flag":"normal","lab":"MedPoint Labs","printed":"Mean Corpuscular Hb Concentration"},{"date":"2025-11-11","v":"33.8","unit":"g/dL","ref":"31.5 - 34.5","flag":"normal","lab":"CityCare Pathology","printed":"MCHC"},{"date":"2026-01-13","v":"33.4","unit":"g/dL","ref":"31.5 - 34.5","flag":"normal","lab":"MedPoint Labs","printed":"Mean Corpuscular Hb Concentration"},{"date":"2026-09-22","v":"33.8","unit":"g/dL","ref":"31.5 - 34.5","flag":"normal","lab":"MedPoint Labs","printed":"Mean Corpuscular Hb Concentration"}]},{"key":"mcv","name":"MCV","panel":"Complete blood count","points":[{"date":"2023-01-09","v":"88.6","unit":"fL","ref":"83.0 - 101.0","flag":"normal","lab":"MedPoint Labs","printed":"Mean Corpuscular Volume"},{"date":"2023-05-18","v":"87.5","unit":"fL","ref":"83.0 - 101.0","flag":"normal","lab":"CityCare Pathology","printed":"MCV"},{"date":"2024-01-11","v":"87.6","unit":"fL","ref":"83.0 - 101.0","flag":"normal","lab":"MedPoint Labs","printed":"Mean Corpuscular Volume"},{"date":"2024-07-08","v":"87.9","unit":"fL","ref":"83.0 - 101.0","flag":"normal","lab":"CityCare Pathology","printed":"MCV"},{"date":"2025-01-14","v":"87.4","unit":"fL","ref":"83.0 - 101.0","flag":"normal","lab":"MedPoint Labs","printed":"Mean Corpuscular Volume"},{"date":"2025-11-11","v":"87.9","unit":"fL","ref":"83.0 - 101.0","flag":"normal","lab":"CityCare Pathology","printed":"MCV"},{"date":"2026-01-13","v":"88.3","unit":"fL","ref":"83.0 - 101.0","flag":"normal","lab":"MedPoint Labs","printed":"Mean Corpuscular Volume"},{"date":"2026-09-22","v":"88.0","unit":"fL","ref":"83.0 - 101.0","flag":"normal","lab":"MedPoint Labs","printed":"Mean Corpuscular Volume"}]},{"key":"mpv","name":"MPV","panel":"Complete blood count","points":[{"date":"2023-01-09","v":"9.5","unit":"fL","ref":"7.5 - 11.5","flag":"normal","lab":"MedPoint Labs","printed":"Mean Platelet Volume"},{"date":"2023-05-18","v":"9.4","unit":"fL","ref":"7.5 - 11.5","flag":"normal","lab":"CityCare Pathology","printed":"MPV"},{"date":"2024-01-11","v":"9.5","unit":"fL","ref":"7.5 - 11.5","flag":"normal","lab":"MedPoint Labs","printed":"Mean Platelet Volume"},{"date":"2024-07-08","v":"9.4","unit":"fL","ref":"7.5 - 11.5","flag":"normal","lab":"CityCare Pathology","printed":"MPV"},{"date":"2025-01-14","v":"9.4","unit":"fL","ref":"7.5 - 11.5","flag":"normal","lab":"MedPoint Labs","printed":"Mean Platelet Volume"},{"date":"2025-11-11","v":"9.6","unit":"fL","ref":"7.5 - 11.5","flag":"normal","lab":"CityCare Pathology","printed":"MPV"},{"date":"2026-01-13","v":"9.4","unit":"fL","ref":"7.5 - 11.5","flag":"normal","lab":"MedPoint Labs","printed":"Mean Platelet Volume"},{"date":"2026-09-22","v":"9.5","unit":"fL","ref":"7.5 - 11.5","flag":"normal","lab":"MedPoint Labs","printed":"Mean Platelet Volume"}]},{"key":"monocytes_percent","name":"Monocytes %","panel":"Complete blood count","points":[{"date":"2023-01-09","v":"5","unit":"%","ref":"2 - 10","flag":"normal","lab":"MedPoint Labs","printed":"Monocytes"},{"date":"2023-05-18","v":"4","unit":"%","ref":"2 - 10","flag":"normal","lab":"CityCare Pathology","printed":"Monocytes %"},{"date":"2024-01-11","v":"6","unit":"%","ref":"2 - 10","flag":"normal","lab":"MedPoint Labs","printed":"Monocytes"},{"date":"2024-07-08","v":"6","unit":"%","ref":"2 - 10","flag":"normal","lab":"CityCare Pathology","printed":"Monocytes %"},{"date":"2025-01-14","v":"6","unit":"%","ref":"2 - 10","flag":"normal","lab":"MedPoint Labs","printed":"Monocytes"},{"date":"2025-11-11","v":"6","unit":"%","ref":"2 - 10","flag":"normal","lab":"CityCare Pathology","printed":"Monocytes %"},{"date":"2026-01-13","v":"5","unit":"%","ref":"2 - 10","flag":"normal","lab":"MedPoint Labs","printed":"Monocytes"},{"date":"2026-09-22","v":"6","unit":"%","ref":"2 - 10","flag":"normal","lab":"MedPoint Labs","printed":"Monocytes"}]},{"key":"neutrophils_percent","name":"Neutrophils %","panel":"Complete blood count","points":[{"date":"2023-01-09","v":"62","unit":"%","ref":"40 - 80","flag":"normal","lab":"MedPoint Labs","printed":"Polymorphs"},{"date":"2023-05-18","v":"63","unit":"%","ref":"40 - 80","flag":"normal","lab":"CityCare Pathology","printed":"Neutrophils %"},{"date":"2024-01-11","v":"64","unit":"%","ref":"40 - 80","flag":"normal","lab":"MedPoint Labs","printed":"Polymorphs"},{"date":"2024-07-08","v":"63","unit":"%","ref":"40 - 80","flag":"normal","lab":"CityCare Pathology","printed":"Neutrophils %"},{"date":"2025-01-14","v":"60","unit":"%","ref":"40 - 80","flag":"normal","lab":"MedPoint Labs","printed":"Polymorphs"},{"date":"2025-11-11","v":"60","unit":"%","ref":"40 - 80","flag":"normal","lab":"CityCare Pathology","printed":"Neutrophils %"},{"date":"2026-01-13","v":"61","unit":"%","ref":"40 - 80","flag":"normal","lab":"MedPoint Labs","printed":"Polymorphs"},{"date":"2026-09-22","v":"64","unit":"%","ref":"40 - 80","flag":"normal","lab":"MedPoint Labs","printed":"Polymorphs"}]},{"key":"pcv_haematocrit","name":"PCV / Haematocrit","panel":"Complete blood count","points":[{"date":"2023-01-09","v":"38.5","unit":"%","ref":"36.0 - 46.0","flag":"normal","lab":"MedPoint Labs","printed":"Hematocrit (HCT)"},{"date":"2023-05-18","v":"34.7","unit":"%","ref":"36.0 - 46.0","flag":"low","lab":"CityCare Pathology","printed":"PCV"},{"date":"2024-01-11","v":"38.5","unit":"%","ref":"36.0 - 46.0","flag":"normal","lab":"MedPoint Labs","printed":"Hematocrit (HCT)"},{"date":"2024-07-08","v":"38.0","unit":"%","ref":"36.0 - 46.0","flag":"normal","lab":"CityCare Pathology","printed":"PCV"},{"date":"2025-01-14","v":"37.4","unit":"%","ref":"36.0 - 46.0","flag":"normal","lab":"MedPoint Labs","printed":"Hematocrit (HCT)"},{"date":"2025-11-11","v":"38.2","unit":"%","ref":"36.0 - 46.0","flag":"normal","lab":"CityCare Pathology","printed":"PCV"},{"date":"2026-01-13","v":"38.4","unit":"%","ref":"36.0 - 46.0","flag":"normal","lab":"MedPoint Labs","printed":"Hematocrit (HCT)"},{"date":"2026-09-22","v":"36.1","unit":"%","ref":"36.0 - 46.0","flag":"normal","lab":"MedPoint Labs","printed":"Hematocrit (HCT)"}]},{"key":"platelet_count","name":"Platelet count","panel":"Complete blood count","points":[{"date":"2023-01-09","v":"264","unit":"x10^3/\u00b5L","ref":"150 - 410","flag":"normal","lab":"MedPoint Labs","printed":"Platelets"},{"date":"2023-05-18","v":"262099","unit":"/cumm","ref":"150000 - 410000","flag":"normal","lab":"CityCare Pathology","printed":"PLT"},{"date":"2024-01-11","v":"266","unit":"x10^3/\u00b5L","ref":"150 - 410","flag":"normal","lab":"MedPoint Labs","printed":"Platelets"},{"date":"2024-07-08","v":"257896","unit":"/cumm","ref":"150000 - 410000","flag":"normal","lab":"CityCare Pathology","printed":"PLT"},{"date":"2025-01-14","v":"260","unit":"x10^3/\u00b5L","ref":"150 - 410","flag":"normal","lab":"MedPoint Labs","printed":"Platelets"},{"date":"2025-11-11","v":"261459","unit":"/cumm","ref":"150000 - 410000","flag":"normal","lab":"CityCare Pathology","printed":"PLT"},{"date":"2026-01-13","v":"253","unit":"x10^3/\u00b5L","ref":"150 - 410","flag":"normal","lab":"MedPoint Labs","printed":"Platelets"},{"date":"2026-09-22","v":"264","unit":"x10^3/\u00b5L","ref":"150 - 410","flag":"normal","lab":"MedPoint Labs","printed":"Platelets"}]},{"key":"rbc_count","name":"RBC count","panel":"Complete blood count","points":[{"date":"2023-01-09","v":"4.34","unit":"x10^6/\u00b5L","ref":"3.80 - 4.80","flag":"normal","lab":"MedPoint Labs","printed":"RBC Count"},{"date":"2023-05-18","v":"3.96","unit":"million/cumm","ref":"3.80 - 4.80","flag":"normal","lab":"CityCare Pathology","printed":"Red Blood Cell Count"},{"date":"2024-01-11","v":"4.39","unit":"x10^6/\u00b5L","ref":"3.80 - 4.80","flag":"normal","lab":"MedPoint Labs","printed":"RBC Count"},{"date":"2024-07-08","v":"4.32","unit":"million/cumm","ref":"3.80 - 4.80","flag":"normal","lab":"CityCare Pathology","printed":"Red Blood Cell Count"},{"date":"2025-01-14","v":"4.28","unit":"x10^6/\u00b5L","ref":"3.80 - 4.80","flag":"normal","lab":"MedPoint Labs","printed":"RBC Count"},{"date":"2025-11-11","v":"4.34","unit":"million/cumm","ref":"3.80 - 4.80","flag":"normal","lab":"CityCare Pathology","printed":"Red Blood Cell Count"},{"date":"2026-01-13","v":"4.35","unit":"x10^6/\u00b5L","ref":"3.80 - 4.80","flag":"normal","lab":"MedPoint Labs","printed":"RBC Count"},{"date":"2026-09-22","v":"4.10","unit":"x10^6/\u00b5L","ref":"3.80 - 4.80","flag":"normal","lab":"MedPoint Labs","printed":"RBC Count"}]},{"key":"rdw_cv","name":"RDW-CV","panel":"Complete blood count","points":[{"date":"2023-01-09","v":"12.8","unit":"%","ref":"11.6 - 14.0","flag":"normal","lab":"MedPoint Labs","printed":"Red Cell Distribution Width"},{"date":"2023-05-18","v":"12.8","unit":"%","ref":"11.6 - 14.0","flag":"normal","lab":"CityCare Pathology","printed":"RDW"},{"date":"2024-01-11","v":"12.8","unit":"%","ref":"11.6 - 14.0","flag":"normal","lab":"MedPoint Labs","printed":"Red Cell Distribution Width"},{"date":"2024-07-08","v":"12.8","unit":"%","ref":"11.6 - 14.0","flag":"normal","lab":"CityCare Pathology","printed":"RDW"},{"date":"2025-01-14","v":"12.8","unit":"%","ref":"11.6 - 14.0","flag":"normal","lab":"MedPoint Labs","printed":"Red Cell Distribution Width"},{"date":"2025-11-11","v":"12.8","unit":"%","ref":"11.6 - 14.0","flag":"normal","lab":"CityCare Pathology","printed":"RDW"},{"date":"2026-01-13","v":"12.8","unit":"%","ref":"11.6 - 14.0","flag":"normal","lab":"MedPoint Labs","printed":"Red Cell Distribution Width"},{"date":"2026-09-22","v":"12.9","unit":"%","ref":"11.6 - 14.0","flag":"normal","lab":"MedPoint Labs","printed":"Red Cell Distribution Width"}]},{"key":"wbc_count","name":"WBC count (total leucocytes)","panel":"Complete blood count","points":[{"date":"2023-01-09","v":"6.87","unit":"x10^3/\u00b5L","ref":"4.00 - 10.00","flag":"normal","lab":"MedPoint Labs","printed":"Total Leucocyte Count (TLC)"},{"date":"2023-05-18","v":"6966","unit":"/cumm","ref":"4000 - 10000","flag":"normal","lab":"CityCare Pathology","printed":"WBC Count"},{"date":"2024-01-11","v":"6.69","unit":"x10^3/\u00b5L","ref":"4.00 - 10.00","flag":"normal","lab":"MedPoint Labs","printed":"Total Leucocyte Count (TLC)"},{"date":"2024-07-08","v":"4600","unit":"/cumm","ref":"4000 - 10000","flag":"normal","lab":"CityCare Pathology","printed":"WBC Count"},{"date":"2025-01-14","v":"6.63","unit":"x10^3/\u00b5L","ref":"4.00 - 10.00","flag":"normal","lab":"MedPoint Labs","printed":"Total Leucocyte Count (TLC)"},{"date":"2025-11-11","v":"6837","unit":"/cumm","ref":"4000 - 10000","flag":"normal","lab":"CityCare Pathology","printed":"WBC Count"},{"date":"2026-01-13","v":"6.87","unit":"x10^3/\u00b5L","ref":"4.00 - 10.00","flag":"normal","lab":"MedPoint Labs","printed":"Total Leucocyte Count (TLC)"},{"date":"2026-09-22","v":"6.64","unit":"x10^3/\u00b5L","ref":"4.00 - 10.00","flag":"normal","lab":"MedPoint Labs","printed":"Total Leucocyte Count (TLC)"}]},{"key":"hdl_cholesterol","name":"HDL cholesterol","panel":"Lipid profile","points":[{"date":"2023-01-09","v":"57","unit":"mg/dL","ref":"> 50","flag":"normal","lab":"MedPoint Labs","printed":"HDL-C"},{"date":"2023-02-15","v":"55","unit":"mg/dL","ref":"> 50","flag":"normal","lab":"MedPoint Labs","printed":"HDL-C"},{"date":"2024-01-11","v":"55","unit":"mg/dL","ref":"> 50","flag":"normal","lab":"MedPoint Labs","printed":"HDL-C"},{"date":"2024-10-15","v":"56","unit":"mg/dL","ref":"> 50","flag":"normal","lab":"Sunrise Diagnostics","printed":"HDL Cholesterol"},{"date":"2025-01-14","v":"56","unit":"mg/dL","ref":"> 50","flag":"normal","lab":"MedPoint Labs","printed":"HDL-C"},{"date":"2025-06-17","v":"56","unit":"mg/dL","ref":"> 50","flag":"normal","lab":"CityCare Pathology","printed":"Cholesterol HDL"},{"date":"2026-01-13","v":"56","unit":"mg/dL","ref":"> 50","flag":"normal","lab":"MedPoint Labs","printed":"HDL-C"},{"date":"2026-05-19","v":"56","unit":"mg/dL","ref":"> 50","flag":"normal","lab":"Sunrise Diagnostics","printed":"HDL Cholesterol"}]},{"key":"ldl_cholesterol","name":"LDL cholesterol","panel":"Lipid profile","points":[{"date":"2023-01-09","v":"113","unit":"mg/dL","ref":"< 130","flag":"normal","lab":"MedPoint Labs","printed":"LDL-C (Calculated)"},{"date":"2023-02-15","v":"118","unit":"mg/dL","ref":"< 130","flag":"normal","lab":"MedPoint Labs","printed":"LDL-C (Calculated)"},{"date":"2024-01-11","v":"107","unit":"mg/dL","ref":"< 130","flag":"normal","lab":"MedPoint Labs","printed":"LDL-C (Calculated)"},{"date":"2024-10-15","v":"124","unit":"mg/dL","ref":"< 130","flag":"normal","lab":"Sunrise Diagnostics","printed":"LDL Cholesterol"},{"date":"2025-01-14","v":"111","unit":"mg/dL","ref":"< 130","flag":"normal","lab":"MedPoint Labs","printed":"LDL-C (Calculated)"},{"date":"2025-06-17","v":"104","unit":"mg/dL","ref":"< 130","flag":"normal","lab":"CityCare Pathology","printed":"Cholesterol LDL"},{"date":"2026-01-13","v":"113","unit":"mg/dL","ref":"< 130","flag":"normal","lab":"MedPoint Labs","printed":"LDL-C (Calculated)"},{"date":"2026-05-19","v":"98","unit":"mg/dL","ref":"< 130","flag":"normal","lab":"Sunrise Diagnostics","printed":"LDL Cholesterol"}]},{"key":"non_hdl_cholesterol","name":"Non-HDL cholesterol","panel":"Lipid profile","points":[{"date":"2023-01-09","v":"155","unit":"mg/dL","ref":"< 160","flag":"normal","lab":"MedPoint Labs","printed":"Non HDL-C"},{"date":"2023-02-15","v":"165","unit":"mg/dL","ref":"< 160","flag":"high","lab":"MedPoint Labs","printed":"Non HDL-C"},{"date":"2024-01-11","v":"153","unit":"mg/dL","ref":"< 160","flag":"normal","lab":"MedPoint Labs","printed":"Non HDL-C"},{"date":"2024-10-15","v":"173","unit":"mg/dL","ref":"< 160","flag":"high","lab":"Sunrise Diagnostics","printed":"Non-HDL Cholesterol"},{"date":"2025-01-14","v":"164","unit":"mg/dL","ref":"< 160","flag":"high","lab":"MedPoint Labs","printed":"Non HDL-C"},{"date":"2025-06-17","v":"138","unit":"mg/dL","ref":"< 160","flag":"normal","lab":"CityCare Pathology","printed":"Non-HDL Cholesterol"},{"date":"2026-01-13","v":"142","unit":"mg/dL","ref":"< 160","flag":"normal","lab":"MedPoint Labs","printed":"Non HDL-C"},{"date":"2026-05-19","v":"128","unit":"mg/dL","ref":"< 160","flag":"normal","lab":"Sunrise Diagnostics","printed":"Non-HDL Cholesterol"}]},{"key":"total_cholesterol","name":"Total cholesterol","panel":"Lipid profile","points":[{"date":"2023-01-09","v":"212","unit":"mg/dL","ref":"< 200","flag":"high","lab":"MedPoint Labs","printed":"Cholesterol, Total"},{"date":"2023-02-15","v":"221","unit":"mg/dL","ref":"< 200","flag":"high","lab":"MedPoint Labs","printed":"Cholesterol, Total"},{"date":"2024-01-11","v":"208","unit":"mg/dL","ref":"< 200","flag":"high","lab":"MedPoint Labs","printed":"Cholesterol, Total"},{"date":"2024-10-15","v":"228","unit":"mg/dL","ref":"< 200","flag":"high","lab":"Sunrise Diagnostics","printed":"Total Cholesterol"},{"date":"2025-01-14","v":"220","unit":"mg/dL","ref":"< 200","flag":"high","lab":"MedPoint Labs","printed":"Cholesterol, Total"},{"date":"2025-06-17","v":"193","unit":"mg/dL","ref":"< 200","flag":"normal","lab":"CityCare Pathology","printed":"S. Cholesterol"},{"date":"2026-01-13","v":"197","unit":"mg/dL","ref":"< 200","flag":"normal","lab":"MedPoint Labs","printed":"Cholesterol, Total"},{"date":"2026-05-19","v":"184","unit":"mg/dL","ref":"< 200","flag":"normal","lab":"Sunrise Diagnostics","printed":"Total Cholesterol"}]},{"key":"cholesterol_hdl_ratio","name":"Total cholesterol / HDL ratio","panel":"Lipid profile","points":[{"date":"2023-01-09","v":"3.7","unit":"","ref":"< 5.0","flag":"normal","lab":"MedPoint Labs","printed":"Chol/HDL Ratio"},{"date":"2023-02-15","v":"4.0","unit":"","ref":"< 5.0","flag":"normal","lab":"MedPoint Labs","printed":"Chol/HDL Ratio"},{"date":"2024-01-11","v":"3.8","unit":"","ref":"< 5.0","flag":"normal","lab":"MedPoint Labs","printed":"Chol/HDL Ratio"},{"date":"2024-10-15","v":"4.1","unit":"","ref":"< 5.0","flag":"normal","lab":"Sunrise Diagnostics","printed":"TC/HDL Ratio"},{"date":"2025-01-14","v":"3.9","unit":"","ref":"< 5.0","flag":"normal","lab":"MedPoint Labs","printed":"Chol/HDL Ratio"},{"date":"2025-06-17","v":"3.5","unit":"","ref":"< 5.0","flag":"normal","lab":"CityCare Pathology","printed":"Total Cholesterol/HDL Ratio"},{"date":"2026-01-13","v":"3.5","unit":"","ref":"< 5.0","flag":"normal","lab":"MedPoint Labs","printed":"Chol/HDL Ratio"},{"date":"2026-05-19","v":"3.3","unit":"","ref":"< 5.0","flag":"normal","lab":"Sunrise Diagnostics","printed":"TC/HDL Ratio"}]},{"key":"triglycerides","name":"Triglycerides","panel":"Lipid profile","points":[{"date":"2023-01-09","v":"210","unit":"mg/dL","ref":"< 150","flag":"high","lab":"MedPoint Labs","printed":"Serum Triglycerides"},{"date":"2023-02-15","v":"236","unit":"mg/dL","ref":"< 150","flag":"high","lab":"MedPoint Labs","printed":"Serum Triglycerides"},{"date":"2024-01-11","v":"228","unit":"mg/dL","ref":"< 150","flag":"high","lab":"MedPoint Labs","printed":"Serum Triglycerides"},{"date":"2024-10-15","v":"244","unit":"mg/dL","ref":"< 150","flag":"high","lab":"Sunrise Diagnostics","printed":"Triglycerides"},{"date":"2025-01-14","v":"262","unit":"mg/dL","ref":"< 150","flag":"high","lab":"MedPoint Labs","printed":"Serum Triglycerides"},{"date":"2025-06-17","v":"168","unit":"mg/dL","ref":"< 150","flag":"high","lab":"CityCare Pathology","printed":"TG"},{"date":"2026-01-13","v":"142","unit":"mg/dL","ref":"< 150","flag":"normal","lab":"MedPoint Labs","printed":"Serum Triglycerides"},{"date":"2026-05-19","v":"150","unit":"mg/dL","ref":"< 150","flag":"high","lab":"Sunrise Diagnostics","printed":"Triglycerides"}]},{"key":"vldl_cholesterol","name":"VLDL cholesterol","panel":"Lipid profile","points":[{"date":"2023-01-09","v":"42","unit":"mg/dL","ref":"5 - 40","flag":"high","lab":"MedPoint Labs","printed":"VLDL"},{"date":"2023-02-15","v":"47","unit":"mg/dL","ref":"5 - 40","flag":"high","lab":"MedPoint Labs","printed":"VLDL"},{"date":"2024-01-11","v":"46","unit":"mg/dL","ref":"5 - 40","flag":"high","lab":"MedPoint Labs","printed":"VLDL"},{"date":"2024-10-15","v":"49","unit":"mg/dL","ref":"5 - 40","flag":"high","lab":"Sunrise Diagnostics","printed":"VLDL Cholesterol"},{"date":"2025-01-14","v":"52","unit":"mg/dL","ref":"5 - 40","flag":"high","lab":"MedPoint Labs","printed":"VLDL"},{"date":"2025-06-17","v":"34","unit":"mg/dL","ref":"5 - 40","flag":"normal","lab":"CityCare Pathology","printed":"Cholesterol VLDL"},{"date":"2026-01-13","v":"28","unit":"mg/dL","ref":"5 - 40","flag":"normal","lab":"MedPoint Labs","printed":"VLDL"},{"date":"2026-05-19","v":"30","unit":"mg/dL","ref":"5 - 40","flag":"normal","lab":"Sunrise Diagnostics","printed":"VLDL Cholesterol"}]},{"key":"tsh","name":"TSH","panel":"Thyroid profile","points":[{"date":"2023-01-09","v":"2.19","unit":"\u00b5IU/mL","ref":"0.27 - 4.20","flag":"normal","lab":"MedPoint Labs","printed":"Thyroid Stimulating Hormone"},{"date":"2023-08-30","v":"2.10","unit":"\u00b5IU/mL","ref":"0.27 - 4.20","flag":"normal","lab":"Sunrise Diagnostics","printed":"TSH"},{"date":"2024-01-11","v":"2.25","unit":"\u00b5IU/mL","ref":"0.27 - 4.20","flag":"normal","lab":"MedPoint Labs","printed":"Thyroid Stimulating Hormone"},{"date":"2025-01-14","v":"2.15","unit":"\u00b5IU/mL","ref":"0.27 - 4.20","flag":"normal","lab":"MedPoint Labs","printed":"Thyroid Stimulating Hormone"},{"date":"2026-01-13","v":"2.07","unit":"\u00b5IU/mL","ref":"0.27 - 4.20","flag":"normal","lab":"MedPoint Labs","printed":"Thyroid Stimulating Hormone"},{"date":"2026-06-30","v":"2.40","unit":"\u00b5IU/mL","ref":"0.27 - 4.20","flag":"normal","lab":"MedPoint Labs","printed":"Thyroid Stimulating Hormone"}]},{"key":"total_t3","name":"Total T3","panel":"Thyroid profile","points":[{"date":"2023-01-09","v":"139","unit":"ng/dL","ref":"80 - 200","flag":"normal","lab":"MedPoint Labs","printed":"T3, Total"},{"date":"2023-08-30","v":"138","unit":"ng/dL","ref":"80 - 200","flag":"normal","lab":"Sunrise Diagnostics","printed":"Total T3"},{"date":"2024-01-11","v":"141","unit":"ng/dL","ref":"80 - 200","flag":"normal","lab":"MedPoint Labs","printed":"T3, Total"},{"date":"2025-01-14","v":"141","unit":"ng/dL","ref":"80 - 200","flag":"normal","lab":"MedPoint Labs","printed":"T3, Total"},{"date":"2026-01-13","v":"140","unit":"ng/dL","ref":"80 - 200","flag":"normal","lab":"MedPoint Labs","printed":"T3, Total"},{"date":"2026-06-30","v":"136","unit":"ng/dL","ref":"80 - 200","flag":"normal","lab":"MedPoint Labs","printed":"T3, Total"}]},{"key":"total_t4","name":"Total T4","panel":"Thyroid profile","points":[{"date":"2023-01-09","v":"9.8","unit":"\u00b5g/dL","ref":"5.1 - 14.1","flag":"normal","lab":"MedPoint Labs","printed":"T4, Total"},{"date":"2023-08-30","v":"9.3","unit":"\u00b5g/dL","ref":"5.1 - 14.1","flag":"normal","lab":"Sunrise Diagnostics","printed":"Total T4"},{"date":"2024-01-11","v":"9.8","unit":"\u00b5g/dL","ref":"5.1 - 14.1","flag":"normal","lab":"MedPoint Labs","printed":"T4, Total"},{"date":"2025-01-14","v":"9.8","unit":"\u00b5g/dL","ref":"5.1 - 14.1","flag":"normal","lab":"MedPoint Labs","printed":"T4, Total"},{"date":"2026-01-13","v":"9.9","unit":"\u00b5g/dL","ref":"5.1 - 14.1","flag":"normal","lab":"MedPoint Labs","printed":"T4, Total"},{"date":"2026-06-30","v":"9.9","unit":"\u00b5g/dL","ref":"5.1 - 14.1","flag":"normal","lab":"MedPoint Labs","printed":"T4, Total"}]},{"key":"alt_sgpt","name":"ALT (SGPT)","panel":"Liver function","points":[{"date":"2023-01-09","v":"23","unit":"U/L","ref":"7 - 56","flag":"normal","lab":"MedPoint Labs","printed":"Alanine Aminotransferase (ALT)"},{"date":"2024-01-11","v":"23","unit":"U/L","ref":"7 - 56","flag":"normal","lab":"MedPoint Labs","printed":"Alanine Aminotransferase (ALT)"},{"date":"2025-01-14","v":"23","unit":"U/L","ref":"7 - 56","flag":"normal","lab":"MedPoint Labs","printed":"Alanine Aminotransferase (ALT)"},{"date":"2026-01-13","v":"23","unit":"U/L","ref":"7 - 56","flag":"normal","lab":"MedPoint Labs","printed":"Alanine Aminotransferase (ALT)"}]},{"key":"ast_sgot","name":"AST (SGOT)","panel":"Liver function","points":[{"date":"2023-01-09","v":"22","unit":"U/L","ref":"5 - 40","flag":"normal","lab":"MedPoint Labs","printed":"Aspartate Aminotransferase (AST)"},{"date":"2024-01-11","v":"22","unit":"U/L","ref":"5 - 40","flag":"normal","lab":"MedPoint Labs","printed":"Aspartate Aminotransferase (AST)"},{"date":"2025-01-14","v":"23","unit":"U/L","ref":"5 - 40","flag":"normal","lab":"MedPoint Labs","printed":"Aspartate Aminotransferase (AST)"},{"date":"2026-01-13","v":"21","unit":"U/L","ref":"5 - 40","flag":"normal","lab":"MedPoint Labs","printed":"Aspartate Aminotransferase (AST)"}]},{"key":"albumin","name":"Albumin (serum)","panel":"Liver function","points":[{"date":"2023-01-09","v":"4.3","unit":"g/dL","ref":"3.5 - 5.2","flag":"normal","lab":"MedPoint Labs","printed":"S. Albumin"},{"date":"2024-01-11","v":"4.3","unit":"g/dL","ref":"3.5 - 5.2","flag":"normal","lab":"MedPoint Labs","printed":"S. Albumin"},{"date":"2025-01-14","v":"4.3","unit":"g/dL","ref":"3.5 - 5.2","flag":"normal","lab":"MedPoint Labs","printed":"S. Albumin"},{"date":"2026-01-13","v":"4.3","unit":"g/dL","ref":"3.5 - 5.2","flag":"normal","lab":"MedPoint Labs","printed":"S. Albumin"}]},{"key":"albumin_globulin_ratio","name":"Albumin / globulin ratio","panel":"Liver function","points":[{"date":"2023-01-09","v":"1.6","unit":"","ref":"1.1 - 2.2","flag":"normal","lab":"MedPoint Labs","printed":"Albumin/Globulin Ratio"},{"date":"2024-01-11","v":"1.5","unit":"","ref":"1.1 - 2.2","flag":"normal","lab":"MedPoint Labs","printed":"Albumin/Globulin Ratio"},{"date":"2025-01-14","v":"1.5","unit":"","ref":"1.1 - 2.2","flag":"normal","lab":"MedPoint Labs","printed":"Albumin/Globulin Ratio"},{"date":"2026-01-13","v":"1.5","unit":"","ref":"1.1 - 2.2","flag":"normal","lab":"MedPoint Labs","printed":"Albumin/Globulin Ratio"}]},{"key":"alkaline_phosphatase","name":"Alkaline phosphatase","panel":"Liver function","points":[{"date":"2023-01-09","v":"96","unit":"U/L","ref":"44 - 147","flag":"normal","lab":"MedPoint Labs","printed":"ALP"},{"date":"2024-01-11","v":"96","unit":"U/L","ref":"44 - 147","flag":"normal","lab":"MedPoint Labs","printed":"ALP"},{"date":"2025-01-14","v":"95","unit":"U/L","ref":"44 - 147","flag":"normal","lab":"MedPoint Labs","printed":"ALP"},{"date":"2026-01-13","v":"95","unit":"U/L","ref":"44 - 147","flag":"normal","lab":"MedPoint Labs","printed":"ALP"}]},{"key":"bilirubin_direct","name":"Bilirubin, direct","panel":"Liver function","points":[{"date":"2023-01-09","v":"0.13","unit":"mg/dL","ref":"< 0.30","flag":"normal","lab":"MedPoint Labs","printed":"Direct Bilirubin"},{"date":"2024-01-11","v":"0.13","unit":"mg/dL","ref":"< 0.30","flag":"normal","lab":"MedPoint Labs","printed":"Direct Bilirubin"},{"date":"2025-01-14","v":"0.13","unit":"mg/dL","ref":"< 0.30","flag":"normal","lab":"MedPoint Labs","printed":"Direct Bilirubin"},{"date":"2026-01-13","v":"0.14","unit":"mg/dL","ref":"< 0.30","flag":"normal","lab":"MedPoint Labs","printed":"Direct Bilirubin"}]},{"key":"bilirubin_indirect","name":"Bilirubin, indirect","panel":"Liver function","points":[{"date":"2023-01-09","v":"0.47","unit":"mg/dL","ref":"0.20 - 0.90","flag":"normal","lab":"MedPoint Labs","printed":"Indirect Bilirubin"},{"date":"2024-01-11","v":"0.45","unit":"mg/dL","ref":"0.20 - 0.90","flag":"normal","lab":"MedPoint Labs","printed":"Indirect Bilirubin"},{"date":"2025-01-14","v":"0.47","unit":"mg/dL","ref":"0.20 - 0.90","flag":"normal","lab":"MedPoint Labs","printed":"Indirect Bilirubin"},{"date":"2026-01-13","v":"0.48","unit":"mg/dL","ref":"0.20 - 0.90","flag":"normal","lab":"MedPoint Labs","printed":"Indirect Bilirubin"}]},{"key":"bilirubin_total","name":"Bilirubin, total","panel":"Liver function","points":[{"date":"2023-01-09","v":"0.61","unit":"mg/dL","ref":"0.30 - 1.20","flag":"normal","lab":"MedPoint Labs","printed":"Total Bilirubin"},{"date":"2024-01-11","v":"0.58","unit":"mg/dL","ref":"0.30 - 1.20","flag":"normal","lab":"MedPoint Labs","printed":"Total Bilirubin"},{"date":"2025-01-14","v":"0.60","unit":"mg/dL","ref":"0.30 - 1.20","flag":"normal","lab":"MedPoint Labs","printed":"Total Bilirubin"},{"date":"2026-01-13","v":"0.62","unit":"mg/dL","ref":"0.30 - 1.20","flag":"normal","lab":"MedPoint Labs","printed":"Total Bilirubin"}]},{"key":"ggt","name":"GGT","panel":"Liver function","points":[{"date":"2023-01-09","v":"21","unit":"U/L","ref":"5 - 36","flag":"normal","lab":"MedPoint Labs","printed":"Gamma GT"},{"date":"2024-01-11","v":"20","unit":"U/L","ref":"5 - 36","flag":"normal","lab":"MedPoint Labs","printed":"Gamma GT"},{"date":"2025-01-14","v":"21","unit":"U/L","ref":"5 - 36","flag":"normal","lab":"MedPoint Labs","printed":"Gamma GT"},{"date":"2026-01-13","v":"20","unit":"U/L","ref":"5 - 36","flag":"normal","lab":"MedPoint Labs","printed":"Gamma GT"}]},{"key":"globulin","name":"Globulin","panel":"Liver function","points":[{"date":"2023-01-09","v":"2.7","unit":"g/dL","ref":"2.0 - 3.5","flag":"normal","lab":"MedPoint Labs","printed":"Globulin"},{"date":"2024-01-11","v":"2.9","unit":"g/dL","ref":"2.0 - 3.5","flag":"normal","lab":"MedPoint Labs","printed":"Globulin"},{"date":"2025-01-14","v":"2.8","unit":"g/dL","ref":"2.0 - 3.5","flag":"normal","lab":"MedPoint Labs","printed":"Globulin"},{"date":"2026-01-13","v":"2.8","unit":"g/dL","ref":"2.0 - 3.5","flag":"normal","lab":"MedPoint Labs","printed":"Globulin"}]},{"key":"total_protein","name":"Total protein (serum)","panel":"Liver function","points":[{"date":"2023-01-09","v":"7.0","unit":"g/dL","ref":"6.4 - 8.3","flag":"normal","lab":"MedPoint Labs","printed":"Protein, Total"},{"date":"2024-01-11","v":"7.1","unit":"g/dL","ref":"6.4 - 8.3","flag":"normal","lab":"MedPoint Labs","printed":"Protein, Total"},{"date":"2025-01-14","v":"7.1","unit":"g/dL","ref":"6.4 - 8.3","flag":"normal","lab":"MedPoint Labs","printed":"Protein, Total"},{"date":"2026-01-13","v":"7.0","unit":"g/dL","ref":"6.4 - 8.3","flag":"normal","lab":"MedPoint Labs","printed":"Protein, Total"}]},{"key":"blood_urea_nitrogen","name":"Blood urea nitrogen (BUN)","panel":"Kidney function","points":[{"date":"2023-01-09","v":"13.4","unit":"mg/dL","ref":"7.0 - 20.0","flag":"normal","lab":"MedPoint Labs","printed":"BUN"},{"date":"2023-03-10","v":"12.8","unit":"mg/dL","ref":"7.0 - 20.0","flag":"normal","lab":"Sunrise Diagnostics","printed":"Blood Urea Nitrogen (BUN)"},{"date":"2023-07-06","v":"12.9","unit":"mg/dL","ref":"7.0 - 20.0","flag":"normal","lab":"MedPoint Labs","printed":"BUN"},{"date":"2024-01-11","v":"13.4","unit":"mg/dL","ref":"7.0 - 20.0","flag":"normal","lab":"MedPoint Labs","printed":"BUN"},{"date":"2024-08-20","v":"13.0","unit":"mg/dL","ref":"7.0 - 20.0","flag":"normal","lab":"Sunrise Diagnostics","printed":"Blood Urea Nitrogen (BUN)"},{"date":"2025-01-14","v":"13.1","unit":"mg/dL","ref":"7.0 - 20.0","flag":"normal","lab":"MedPoint Labs","printed":"BUN"},{"date":"2025-05-06","v":"13.3","unit":"mg/dL","ref":"7.0 - 20.0","flag":"normal","lab":"Sunrise Diagnostics","printed":"Blood Urea Nitrogen (BUN)"},{"date":"2025-07-29","v":"13.3","unit":"mg/dL","ref":"7.0 - 20.0","flag":"normal","lab":"MedPoint Labs","printed":"BUN"},{"date":"2025-10-07","v":"13.1","unit":"mg/dL","ref":"7.0 - 20.0","flag":"normal","lab":"Sunrise Diagnostics","printed":"Blood Urea Nitrogen (BUN)"},{"date":"2026-01-13","v":"13.1","unit":"mg/dL","ref":"7.0 - 20.0","flag":"normal","lab":"MedPoint Labs","printed":"BUN"},{"date":"2026-04-14","v":"12.7","unit":"mg/dL","ref":"7.0 - 20.0","flag":"normal","lab":"CityCare Pathology","printed":"Urea Nitrogen"},{"date":"2026-08-18","v":"12.9","unit":"mg/dL","ref":"7.0 - 20.0","flag":"normal","lab":"Sunrise Diagnostics","printed":"Blood Urea Nitrogen (BUN)"},{"date":"2026-11-24","v":"13.3","unit":"mg/dL","ref":"7.0 - 20.0","flag":"normal","lab":"MedPoint Labs","printed":"BUN"}]},{"key":"creatinine","name":"Creatinine (serum)","panel":"Kidney function","points":[{"date":"2023-01-09","v":"0.92","unit":"mg/dL","ref":"0.50 - 1.10","flag":"normal","lab":"MedPoint Labs","printed":"Creatinine"},{"date":"2023-03-10","v":"0.95","unit":"mg/dL","ref":"0.50 - 1.10","flag":"normal","lab":"Sunrise Diagnostics","printed":"Serum Creatinine"},{"date":"2023-07-06","v":"0.98","unit":"mg/dL","ref":"0.50 - 1.10","flag":"normal","lab":"MedPoint Labs","printed":"Creatinine"},{"date":"2024-01-11","v":"1.05","unit":"mg/dL","ref":"0.50 - 1.10","flag":"normal","lab":"MedPoint Labs","printed":"Creatinine"},{"date":"2024-08-20","v":"1.12","unit":"mg/dL","ref":"0.50 - 1.10","flag":"high","lab":"Sunrise Diagnostics","printed":"Serum Creatinine"},{"date":"2025-01-14","v":"1.18","unit":"mg/dL","ref":"0.50 - 1.10","flag":"high","lab":"MedPoint Labs","printed":"Creatinine"},{"date":"2025-05-06","v":"1.22","unit":"mg/dL","ref":"0.50 - 1.10","flag":"high","lab":"Sunrise Diagnostics","printed":"Serum Creatinine"},{"date":"2025-07-29","v":"1.26","unit":"mg/dL","ref":"0.50 - 1.10","flag":"high","lab":"MedPoint Labs","printed":"Creatinine"},{"date":"2025-10-07","v":"1.29","unit":"mg/dL","ref":"0.50 - 1.10","flag":"high","lab":"Sunrise Diagnostics","printed":"Serum Creatinine"},{"date":"2026-01-13","v":"1.34","unit":"mg/dL","ref":"0.50 - 1.10","flag":"high","lab":"MedPoint Labs","printed":"Creatinine"},{"date":"2026-04-14","v":"1.36","unit":"mg/dL","ref":"0.50 - 1.10","flag":"high","lab":"CityCare Pathology","printed":"S. Creatinine"},{"date":"2026-08-18","v":"1.38","unit":"mg/dL","ref":"0.50 - 1.10","flag":"high","lab":"Sunrise Diagnostics","printed":"Serum Creatinine"},{"date":"2026-11-24","v":"1.41","unit":"mg/dL","ref":"0.50 - 1.10","flag":"high","lab":"MedPoint Labs","printed":"Creatinine"}]},{"key":"urea","name":"Urea","panel":"Kidney function","points":[{"date":"2023-01-09","v":"29","unit":"mg/dL","ref":"15 - 40","flag":"normal","lab":"MedPoint Labs","printed":"Urea"},{"date":"2023-03-10","v":"27","unit":"mg/dL","ref":"15 - 40","flag":"normal","lab":"Sunrise Diagnostics","printed":"Blood Urea"},{"date":"2023-07-06","v":"28","unit":"mg/dL","ref":"15 - 40","flag":"normal","lab":"MedPoint Labs","printed":"Urea"},{"date":"2024-01-11","v":"29","unit":"mg/dL","ref":"15 - 40","flag":"normal","lab":"MedPoint Labs","printed":"Urea"},{"date":"2024-08-20","v":"28","unit":"mg/dL","ref":"15 - 40","flag":"normal","lab":"Sunrise Diagnostics","printed":"Blood Urea"},{"date":"2025-01-14","v":"28","unit":"mg/dL","ref":"15 - 40","flag":"normal","lab":"MedPoint Labs","printed":"Urea"},{"date":"2025-05-06","v":"28","unit":"mg/dL","ref":"15 - 40","flag":"normal","lab":"Sunrise Diagnostics","printed":"Blood Urea"},{"date":"2025-07-29","v":"29","unit":"mg/dL","ref":"15 - 40","flag":"normal","lab":"MedPoint Labs","printed":"Urea"},{"date":"2025-10-07","v":"28","unit":"mg/dL","ref":"15 - 40","flag":"normal","lab":"Sunrise Diagnostics","printed":"Blood Urea"},{"date":"2026-01-13","v":"28","unit":"mg/dL","ref":"15 - 40","flag":"normal","lab":"MedPoint Labs","printed":"Urea"},{"date":"2026-04-14","v":"27","unit":"mg/dL","ref":"15 - 40","flag":"normal","lab":"CityCare Pathology","printed":"S. Urea"},{"date":"2026-08-18","v":"28","unit":"mg/dL","ref":"15 - 40","flag":"normal","lab":"Sunrise Diagnostics","printed":"Blood Urea"},{"date":"2026-11-24","v":"28","unit":"mg/dL","ref":"15 - 40","flag":"normal","lab":"MedPoint Labs","printed":"Urea"}]},{"key":"uric_acid","name":"Uric acid","panel":"Kidney function","points":[{"date":"2023-01-09","v":"7.4","unit":"mg/dL","ref":"2.6 - 6.0","flag":"high","lab":"MedPoint Labs","printed":"Serum Uric Acid"},{"date":"2023-03-10","v":"7.8","unit":"mg/dL","ref":"2.6 - 6.0","flag":"high","lab":"Sunrise Diagnostics","printed":"Uric Acid"},{"date":"2023-07-06","v":"5.6","unit":"mg/dL","ref":"2.6 - 6.0","flag":"normal","lab":"MedPoint Labs","printed":"Serum Uric Acid"},{"date":"2024-01-11","v":"5.4","unit":"mg/dL","ref":"2.6 - 6.0","flag":"normal","lab":"MedPoint Labs","printed":"Serum Uric Acid"},{"date":"2024-08-20","v":"5.1","unit":"mg/dL","ref":"2.6 - 6.0","flag":"normal","lab":"Sunrise Diagnostics","printed":"Uric Acid"},{"date":"2025-01-14","v":"5.3","unit":"mg/dL","ref":"2.6 - 6.0","flag":"normal","lab":"MedPoint Labs","printed":"Serum Uric Acid"},{"date":"2025-05-06","v":"5.2","unit":"mg/dL","ref":"2.6 - 6.0","flag":"normal","lab":"Sunrise Diagnostics","printed":"Uric Acid"},{"date":"2025-07-29","v":"5.2","unit":"mg/dL","ref":"2.6 - 6.0","flag":"normal","lab":"MedPoint Labs","printed":"Serum Uric Acid"},{"date":"2025-10-07","v":"5.1","unit":"mg/dL","ref":"2.6 - 6.0","flag":"normal","lab":"Sunrise Diagnostics","printed":"Uric Acid"},{"date":"2026-01-13","v":"5.0","unit":"mg/dL","ref":"2.6 - 6.0","flag":"normal","lab":"MedPoint Labs","printed":"Serum Uric Acid"},{"date":"2026-04-14","v":"5.1","unit":"mg/dL","ref":"2.6 - 6.0","flag":"normal","lab":"CityCare Pathology","printed":"S. Uric Acid"},{"date":"2026-08-18","v":"5.3","unit":"mg/dL","ref":"2.6 - 6.0","flag":"normal","lab":"Sunrise Diagnostics","printed":"Uric Acid"},{"date":"2026-11-24","v":"5.2","unit":"mg/dL","ref":"2.6 - 6.0","flag":"normal","lab":"MedPoint Labs","printed":"Serum Uric Acid"}]},{"key":"egfr","name":"eGFR","panel":"Kidney function","points":[{"date":"2023-01-09","v":"75","unit":"mL/min/1.73m\u00b2","ref":"> 90","flag":"low","lab":"MedPoint Labs","printed":"Estimated GFR"},{"date":"2023-03-10","v":"72","unit":"mL/min/1.73m\u00b2","ref":"> 90","flag":"low","lab":"Sunrise Diagnostics","printed":"eGFR"},{"date":"2023-07-06","v":"69","unit":"mL/min/1.73m\u00b2","ref":"> 90","flag":"low","lab":"MedPoint Labs","printed":"Estimated GFR"},{"date":"2024-01-11","v":"64","unit":"mL/min/1.73m\u00b2","ref":"> 90","flag":"low","lab":"MedPoint Labs","printed":"Estimated GFR"},{"date":"2024-08-20","v":"59","unit":"mL/min/1.73m\u00b2","ref":"> 90","flag":"low","lab":"Sunrise Diagnostics","printed":"eGFR"},{"date":"2025-01-14","v":"56","unit":"mL/min/1.73m\u00b2","ref":"> 90","flag":"low","lab":"MedPoint Labs","printed":"Estimated GFR"},{"date":"2025-05-06","v":"53","unit":"mL/min/1.73m\u00b2","ref":"> 90","flag":"low","lab":"Sunrise Diagnostics","printed":"eGFR"},{"date":"2025-07-29","v":"51","unit":"mL/min/1.73m\u00b2","ref":"> 90","flag":"low","lab":"MedPoint Labs","printed":"Estimated GFR"},{"date":"2025-10-07","v":"50","unit":"mL/min/1.73m\u00b2","ref":"> 90","flag":"low","lab":"Sunrise Diagnostics","printed":"eGFR"},{"date":"2026-01-13","v":"48","unit":"mL/min/1.73m\u00b2","ref":"> 90","flag":"low","lab":"MedPoint Labs","printed":"Estimated GFR"},{"date":"2026-04-14","v":"47","unit":"mL/min/1.73m\u00b2","ref":"> 90","flag":"low","lab":"CityCare Pathology","printed":"eGFR (CKD-EPI)"},{"date":"2026-08-18","v":"46","unit":"mL/min/1.73m\u00b2","ref":"> 90","flag":"low","lab":"Sunrise Diagnostics","printed":"eGFR"},{"date":"2026-11-24","v":"45","unit":"mL/min/1.73m\u00b2","ref":"> 90","flag":"low","lab":"MedPoint Labs","printed":"Estimated GFR"}]},{"key":"calcium","name":"Calcium (total)","panel":"Electrolytes and minerals","points":[{"date":"2023-01-09","v":"9.4","unit":"mg/dL","ref":"8.6 - 10.2","flag":"normal","lab":"MedPoint Labs","printed":"Serum Calcium"},{"date":"2023-03-10","v":"9.4","unit":"mg/dL","ref":"8.6 - 10.2","flag":"normal","lab":"Sunrise Diagnostics","printed":"Calcium"},{"date":"2023-07-06","v":"9.4","unit":"mg/dL","ref":"8.6 - 10.2","flag":"normal","lab":"MedPoint Labs","printed":"Serum Calcium"},{"date":"2024-01-11","v":"9.5","unit":"mg/dL","ref":"8.6 - 10.2","flag":"normal","lab":"MedPoint Labs","printed":"Serum Calcium"},{"date":"2024-08-20","v":"9.4","unit":"mg/dL","ref":"8.6 - 10.2","flag":"normal","lab":"Sunrise Diagnostics","printed":"Calcium"},{"date":"2025-01-14","v":"9.4","unit":"mg/dL","ref":"8.6 - 10.2","flag":"normal","lab":"MedPoint Labs","printed":"Serum Calcium"},{"date":"2025-05-06","v":"9.4","unit":"mg/dL","ref":"8.6 - 10.2","flag":"normal","lab":"Sunrise Diagnostics","printed":"Calcium"},{"date":"2025-07-29","v":"9.4","unit":"mg/dL","ref":"8.6 - 10.2","flag":"normal","lab":"MedPoint Labs","printed":"Serum Calcium"},{"date":"2025-10-07","v":"9.5","unit":"mg/dL","ref":"8.6 - 10.2","flag":"normal","lab":"Sunrise Diagnostics","printed":"Calcium"},{"date":"2026-01-13","v":"9.4","unit":"mg/dL","ref":"8.6 - 10.2","flag":"normal","lab":"MedPoint Labs","printed":"Serum Calcium"},{"date":"2026-04-14","v":"9.5","unit":"mg/dL","ref":"8.6 - 10.2","flag":"normal","lab":"CityCare Pathology","printed":"S. Calcium"},{"date":"2026-08-18","v":"9.4","unit":"mg/dL","ref":"8.6 - 10.2","flag":"normal","lab":"Sunrise Diagnostics","printed":"Calcium"},{"date":"2026-11-24","v":"9.3","unit":"mg/dL","ref":"8.6 - 10.2","flag":"normal","lab":"MedPoint Labs","printed":"Serum Calcium"}]},{"key":"chloride","name":"Chloride","panel":"Electrolytes and minerals","points":[{"date":"2023-01-09","v":"102","unit":"mmol/L","ref":"98 - 107","flag":"normal","lab":"MedPoint Labs","printed":"Chloride (Cl-)"},{"date":"2023-03-10","v":"102","unit":"mmol/L","ref":"98 - 107","flag":"normal","lab":"Sunrise Diagnostics","printed":"Chloride"},{"date":"2023-07-06","v":"102","unit":"mmol/L","ref":"98 - 107","flag":"normal","lab":"MedPoint Labs","printed":"Chloride (Cl-)"},{"date":"2024-01-11","v":"103","unit":"mmol/L","ref":"98 - 107","flag":"normal","lab":"MedPoint Labs","printed":"Chloride (Cl-)"},{"date":"2024-08-20","v":"103","unit":"mmol/L","ref":"98 - 107","flag":"normal","lab":"Sunrise Diagnostics","printed":"Chloride"},{"date":"2025-01-14","v":"103","unit":"mmol/L","ref":"98 - 107","flag":"normal","lab":"MedPoint Labs","printed":"Chloride (Cl-)"},{"date":"2025-05-06","v":"103","unit":"mmol/L","ref":"98 - 107","flag":"normal","lab":"Sunrise Diagnostics","printed":"Chloride"},{"date":"2025-07-29","v":"103","unit":"mmol/L","ref":"98 - 107","flag":"normal","lab":"MedPoint Labs","printed":"Chloride (Cl-)"},{"date":"2025-10-07","v":"102","unit":"mmol/L","ref":"98 - 107","flag":"normal","lab":"Sunrise Diagnostics","printed":"Chloride"},{"date":"2026-01-13","v":"102","unit":"mmol/L","ref":"98 - 107","flag":"normal","lab":"MedPoint Labs","printed":"Chloride (Cl-)"},{"date":"2026-04-14","v":"103","unit":"mmol/L","ref":"98 - 107","flag":"normal","lab":"CityCare Pathology","printed":"S. Chloride"},{"date":"2026-08-18","v":"103","unit":"mmol/L","ref":"98 - 107","flag":"normal","lab":"Sunrise Diagnostics","printed":"Chloride"},{"date":"2026-11-24","v":"102","unit":"mmol/L","ref":"98 - 107","flag":"normal","lab":"MedPoint Labs","printed":"Chloride (Cl-)"}]},{"key":"potassium","name":"Potassium","panel":"Electrolytes and minerals","points":[{"date":"2023-01-09","v":"4.4","unit":"mmol/L","ref":"3.5 - 5.1","flag":"normal","lab":"MedPoint Labs","printed":"Potassium (K+)"},{"date":"2023-03-10","v":"4.4","unit":"mmol/L","ref":"3.5 - 5.1","flag":"normal","lab":"Sunrise Diagnostics","printed":"Potassium"},{"date":"2023-07-06","v":"4.4","unit":"mmol/L","ref":"3.5 - 5.1","flag":"normal","lab":"MedPoint Labs","printed":"Potassium (K+)"},{"date":"2024-01-11","v":"4.5","unit":"mmol/L","ref":"3.5 - 5.1","flag":"normal","lab":"MedPoint Labs","printed":"Potassium (K+)"},{"date":"2024-08-20","v":"4.4","unit":"mmol/L","ref":"3.5 - 5.1","flag":"normal","lab":"Sunrise Diagnostics","printed":"Potassium"},{"date":"2025-01-14","v":"4.4","unit":"mmol/L","ref":"3.5 - 5.1","flag":"normal","lab":"MedPoint Labs","printed":"Potassium (K+)"},{"date":"2025-05-06","v":"4.6","unit":"mmol/L","ref":"3.5 - 5.1","flag":"normal","lab":"Sunrise Diagnostics","printed":"Potassium"},{"date":"2025-07-29","v":"4.4","unit":"mmol/L","ref":"3.5 - 5.1","flag":"normal","lab":"MedPoint Labs","printed":"Potassium (K+)"},{"date":"2025-10-07","v":"4.9","unit":"mmol/L","ref":"3.5 - 5.1","flag":"normal","lab":"Sunrise Diagnostics","printed":"Potassium"},{"date":"2026-01-13","v":"4.4","unit":"mmol/L","ref":"3.5 - 5.1","flag":"normal","lab":"MedPoint Labs","printed":"Potassium (K+)"},{"date":"2026-04-14","v":"4.4","unit":"mmol/L","ref":"3.5 - 5.1","flag":"normal","lab":"CityCare Pathology","printed":"S. Potassium"},{"date":"2026-08-18","v":"4.4","unit":"mmol/L","ref":"3.5 - 5.1","flag":"normal","lab":"Sunrise Diagnostics","printed":"Potassium"},{"date":"2026-11-24","v":"4.4","unit":"mmol/L","ref":"3.5 - 5.1","flag":"normal","lab":"MedPoint Labs","printed":"Potassium (K+)"}]},{"key":"sodium","name":"Sodium","panel":"Electrolytes and minerals","points":[{"date":"2023-01-09","v":"140","unit":"mmol/L","ref":"135 - 145","flag":"normal","lab":"MedPoint Labs","printed":"Sodium (Na+)"},{"date":"2023-03-10","v":"140","unit":"mmol/L","ref":"135 - 145","flag":"normal","lab":"Sunrise Diagnostics","printed":"Sodium"},{"date":"2023-07-06","v":"140","unit":"mmol/L","ref":"135 - 145","flag":"normal","lab":"MedPoint Labs","printed":"Sodium (Na+)"},{"date":"2024-01-11","v":"140","unit":"mmol/L","ref":"135 - 145","flag":"normal","lab":"MedPoint Labs","printed":"Sodium (Na+)"},{"date":"2024-08-20","v":"140","unit":"mmol/L","ref":"135 - 145","flag":"normal","lab":"Sunrise Diagnostics","printed":"Sodium"},{"date":"2025-01-14","v":"140","unit":"mmol/L","ref":"135 - 145","flag":"normal","lab":"MedPoint Labs","printed":"Sodium (Na+)"},{"date":"2025-05-06","v":"140","unit":"mmol/L","ref":"135 - 145","flag":"normal","lab":"Sunrise Diagnostics","printed":"Sodium"},{"date":"2025-07-29","v":"140","unit":"mmol/L","ref":"135 - 145","flag":"normal","lab":"MedPoint Labs","printed":"Sodium (Na+)"},{"date":"2025-10-07","v":"140","unit":"mmol/L","ref":"135 - 145","flag":"normal","lab":"Sunrise Diagnostics","printed":"Sodium"},{"date":"2026-01-13","v":"140","unit":"mmol/L","ref":"135 - 145","flag":"normal","lab":"MedPoint Labs","printed":"Sodium (Na+)"},{"date":"2026-04-14","v":"140","unit":"mmol/L","ref":"135 - 145","flag":"normal","lab":"CityCare Pathology","printed":"S. Sodium"},{"date":"2026-08-18","v":"140","unit":"mmol/L","ref":"135 - 145","flag":"normal","lab":"Sunrise Diagnostics","printed":"Sodium"},{"date":"2026-11-24","v":"140","unit":"mmol/L","ref":"135 - 145","flag":"normal","lab":"MedPoint Labs","printed":"Sodium (Na+)"}]},{"key":"estimated_average_glucose","name":"Estimated average glucose","panel":"Diabetes","points":[{"date":"2023-01-09","v":"107","unit":"mg/dL","ref":"70 - 126","flag":"normal","lab":"MedPoint Labs","printed":"Mean Blood Glucose"},{"date":"2024-01-11","v":"107","unit":"mg/dL","ref":"70 - 126","flag":"normal","lab":"MedPoint Labs","printed":"Mean Blood Glucose"},{"date":"2024-03-19","v":"111","unit":"mg/dL","ref":"70 - 126","flag":"normal","lab":"CityCare Pathology","printed":"eAG"},{"date":"2025-01-14","v":"108","unit":"mg/dL","ref":"70 - 126","flag":"normal","lab":"MedPoint Labs","printed":"Mean Blood Glucose"},{"date":"2026-01-13","v":"114","unit":"mg/dL","ref":"70 - 126","flag":"normal","lab":"MedPoint Labs","printed":"Mean Blood Glucose"}]},{"key":"glucose_fasting","name":"Glucose, fasting","panel":"Diabetes","points":[{"date":"2023-01-09","v":"90","unit":"mg/dL","ref":"70 - 100","flag":"normal","lab":"MedPoint Labs","printed":"Glucose, Fasting"},{"date":"2024-01-11","v":"88","unit":"mg/dL","ref":"70 - 100","flag":"normal","lab":"MedPoint Labs","printed":"Glucose, Fasting"},{"date":"2024-03-19","v":"94","unit":"mg/dL","ref":"70 - 100","flag":"normal","lab":"CityCare Pathology","printed":"Fasting Plasma Glucose"},{"date":"2025-01-14","v":"91","unit":"mg/dL","ref":"70 - 100","flag":"normal","lab":"MedPoint Labs","printed":"Glucose, Fasting"},{"date":"2026-01-13","v":"95","unit":"mg/dL","ref":"70 - 100","flag":"normal","lab":"MedPoint Labs","printed":"Glucose, Fasting"}]},{"key":"glucose_post_prandial","name":"Glucose, post-prandial","panel":"Diabetes","points":[{"date":"2023-01-09","v":"121","unit":"mg/dL","ref":"70 - 140","flag":"normal","lab":"MedPoint Labs","printed":"Glucose, Post Prandial"},{"date":"2024-01-11","v":"125","unit":"mg/dL","ref":"70 - 140","flag":"normal","lab":"MedPoint Labs","printed":"Glucose, Post Prandial"},{"date":"2024-03-19","v":"127","unit":"mg/dL","ref":"70 - 140","flag":"normal","lab":"CityCare Pathology","printed":"PP Plasma Glucose"},{"date":"2025-01-14","v":"125","unit":"mg/dL","ref":"70 - 140","flag":"normal","lab":"MedPoint Labs","printed":"Glucose, Post Prandial"},{"date":"2026-01-13","v":"129","unit":"mg/dL","ref":"70 - 140","flag":"normal","lab":"MedPoint Labs","printed":"Glucose, Post Prandial"}]},{"key":"hba1c","name":"HbA1c","panel":"Diabetes","points":[{"date":"2023-01-09","v":"5.4","unit":"%","ref":"4.0 - 5.6","flag":"normal","lab":"MedPoint Labs","printed":"Glycated Haemoglobin (HbA1c)"},{"date":"2024-01-11","v":"5.4","unit":"%","ref":"4.0 - 5.6","flag":"normal","lab":"MedPoint Labs","printed":"Glycated Haemoglobin (HbA1c)"},{"date":"2024-03-19","v":"5.5","unit":"%","ref":"4.0 - 5.6","flag":"normal","lab":"CityCare Pathology","printed":"Glycosylated Hemoglobin"},{"date":"2025-01-14","v":"5.4","unit":"%","ref":"4.0 - 5.6","flag":"normal","lab":"MedPoint Labs","printed":"Glycated Haemoglobin (HbA1c)"},{"date":"2026-01-13","v":"5.6","unit":"%","ref":"4.0 - 5.6","flag":"normal","lab":"MedPoint Labs","printed":"Glycated Haemoglobin (HbA1c)"}]},{"key":"vitamin_b12","name":"Vitamin B12","panel":"Vitamins","points":[{"date":"2023-01-09","v":"290","unit":"pg/mL","ref":"211 - 911","flag":"normal","lab":"MedPoint Labs","printed":"Vitamin B12 (Cyanocobalamin)"},{"date":"2023-10-12","v":"148","unit":"pg/mL","ref":"211 - 911","flag":"low","lab":"CityCare Pathology","printed":"Vit B12"},{"date":"2024-01-11","v":"482","unit":"pg/mL","ref":"211 - 911","flag":"normal","lab":"MedPoint Labs","printed":"Vitamin B12 (Cyanocobalamin)"},{"date":"2024-04-22","v":"512","unit":"pg/mL","ref":"211 - 911","flag":"normal","lab":"MedPoint Labs","printed":"Vitamin B12 (Cyanocobalamin)"},{"date":"2025-01-14","v":"455","unit":"pg/mL","ref":"211 - 911","flag":"normal","lab":"MedPoint Labs","printed":"Vitamin B12 (Cyanocobalamin)"},{"date":"2026-01-13","v":"398","unit":"pg/mL","ref":"211 - 911","flag":"normal","lab":"MedPoint Labs","printed":"Vitamin B12 (Cyanocobalamin)"}]},{"key":"vitamin_d_25oh","name":"Vitamin D (25-OH)","panel":"Vitamins","points":[{"date":"2023-01-09","v":"34.5","unit":"ng/mL","ref":"30.0 - 100.0","flag":"normal","lab":"MedPoint Labs","printed":"Vitamin D, 25-Hydroxy"},{"date":"2024-01-11","v":"31.9","unit":"ng/mL","ref":"30.0 - 100.0","flag":"normal","lab":"MedPoint Labs","printed":"Vitamin D, 25-Hydroxy"},{"date":"2025-01-14","v":"36.4","unit":"ng/mL","ref":"30.0 - 100.0","flag":"normal","lab":"MedPoint Labs","printed":"Vitamin D, 25-Hydroxy"},{"date":"2026-01-13","v":"31.8","unit":"ng/mL","ref":"30.0 - 100.0","flag":"normal","lab":"MedPoint Labs","printed":"Vitamin D, 25-Hydroxy"},{"date":"2026-02-24","v":"22.4","unit":"ng/mL","ref":"30.0 - 100.0","flag":"low","lab":"Sunrise Diagnostics","printed":"25-OH Vitamin D (Total)"},{"date":"2026-10-27","v":"36.8","unit":"ng/mL","ref":"30.0 - 100.0","flag":"normal","lab":"Sunrise Diagnostics","printed":"25-OH Vitamin D (Total)"}]},{"key":"ferritin","name":"Ferritin","panel":"Iron studies","points":[{"date":"2023-01-09","v":"61","unit":"ng/mL","ref":"13 - 150","flag":"normal","lab":"MedPoint Labs","printed":"Serum Ferritin"},{"date":"2024-01-11","v":"64","unit":"ng/mL","ref":"13 - 150","flag":"normal","lab":"MedPoint Labs","printed":"Serum Ferritin"},{"date":"2025-01-14","v":"58","unit":"ng/mL","ref":"13 - 150","flag":"normal","lab":"MedPoint Labs","printed":"Serum Ferritin"},{"date":"2026-01-13","v":"61","unit":"ng/mL","ref":"13 - 150","flag":"normal","lab":"MedPoint Labs","printed":"Serum Ferritin"}]},{"key":"serum_iron","name":"Iron (serum)","panel":"Iron studies","points":[{"date":"2023-01-09","v":"94","unit":"\u00b5g/dL","ref":"50 - 170","flag":"normal","lab":"MedPoint Labs","printed":"Iron"},{"date":"2024-01-11","v":"88","unit":"\u00b5g/dL","ref":"50 - 170","flag":"normal","lab":"MedPoint Labs","printed":"Iron"},{"date":"2025-01-14","v":"93","unit":"\u00b5g/dL","ref":"50 - 170","flag":"normal","lab":"MedPoint Labs","printed":"Iron"},{"date":"2026-01-13","v":"89","unit":"\u00b5g/dL","ref":"50 - 170","flag":"normal","lab":"MedPoint Labs","printed":"Iron"}]},{"key":"tibc","name":"TIBC","panel":"Iron studies","points":[{"date":"2023-01-09","v":"337","unit":"\u00b5g/dL","ref":"250 - 450","flag":"normal","lab":"MedPoint Labs","printed":"Total Iron Binding Capacity"},{"date":"2024-01-11","v":"335","unit":"\u00b5g/dL","ref":"250 - 450","flag":"normal","lab":"MedPoint Labs","printed":"Total Iron Binding Capacity"},{"date":"2025-01-14","v":"346","unit":"\u00b5g/dL","ref":"250 - 450","flag":"normal","lab":"MedPoint Labs","printed":"Total Iron Binding Capacity"},{"date":"2026-01-13","v":"347","unit":"\u00b5g/dL","ref":"250 - 450","flag":"normal","lab":"MedPoint Labs","printed":"Total Iron Binding Capacity"}]},{"key":"transferrin_saturation","name":"Transferrin saturation","panel":"Iron studies","points":[{"date":"2023-01-09","v":"28","unit":"%","ref":"20 - 50","flag":"normal","lab":"MedPoint Labs","printed":"% Saturation"},{"date":"2024-01-11","v":"26","unit":"%","ref":"20 - 50","flag":"normal","lab":"MedPoint Labs","printed":"% Saturation"},{"date":"2025-01-14","v":"27","unit":"%","ref":"20 - 50","flag":"normal","lab":"MedPoint Labs","printed":"% Saturation"},{"date":"2026-01-13","v":"26","unit":"%","ref":"20 - 50","flag":"normal","lab":"MedPoint Labs","printed":"% Saturation"}]},{"key":"urine_rbc","name":"Urine RBCs","panel":"Urine","points":[{"date":"2023-01-09","v":"Nil","unit":"/hpf","ref":"Nil","flag":"normal","lab":"MedPoint Labs","printed":"Red Blood Cells"},{"date":"2023-12-05","v":"Nil","unit":"/hpf","ref":"Nil","flag":"normal","lab":"Sunrise Diagnostics","printed":"RBCs"},{"date":"2024-01-11","v":"Nil","unit":"/hpf","ref":"Nil","flag":"normal","lab":"MedPoint Labs","printed":"Red Blood Cells"},{"date":"2025-01-14","v":"Nil","unit":"/hpf","ref":"Nil","flag":"normal","lab":"MedPoint Labs","printed":"Red Blood Cells"},{"date":"2025-03-20","v":"Nil","unit":"/hpf","ref":"Nil","flag":"normal","lab":"CityCare Pathology","printed":"Erythrocytes"},{"date":"2026-01-13","v":"Nil","unit":"/hpf","ref":"Nil","flag":"normal","lab":"MedPoint Labs","printed":"Red Blood Cells"},{"date":"2026-07-21","v":"Nil","unit":"/hpf","ref":"Nil","flag":"normal","lab":"CityCare Pathology","printed":"Erythrocytes"},{"date":"2026-11-24","v":"Nil","unit":"/hpf","ref":"Nil","flag":"normal","lab":"MedPoint Labs","printed":"Red Blood Cells"}]},{"key":"urine_appearance","name":"Urine appearance","panel":"Urine","points":[{"date":"2023-01-09","v":"Clear","unit":"","ref":"Clear","flag":"normal","lab":"MedPoint Labs","printed":"Clarity"},{"date":"2023-12-05","v":"Clear","unit":"","ref":"Clear","flag":"normal","lab":"Sunrise Diagnostics","printed":"Appearance"},{"date":"2024-01-11","v":"Clear","unit":"","ref":"Clear","flag":"normal","lab":"MedPoint Labs","printed":"Clarity"},{"date":"2025-01-14","v":"Clear","unit":"","ref":"Clear","flag":"normal","lab":"MedPoint Labs","printed":"Clarity"},{"date":"2025-03-20","v":"Clear","unit":"","ref":"Clear","flag":"normal","lab":"CityCare Pathology","printed":"Appearance"},{"date":"2026-01-13","v":"Clear","unit":"","ref":"Clear","flag":"normal","lab":"MedPoint Labs","printed":"Clarity"},{"date":"2026-07-21","v":"Clear","unit":"","ref":"Clear","flag":"normal","lab":"CityCare Pathology","printed":"Appearance"},{"date":"2026-11-24","v":"Clear","unit":"","ref":"Clear","flag":"normal","lab":"MedPoint Labs","printed":"Clarity"}]},{"key":"urine_bilirubin","name":"Urine bilirubin","panel":"Urine","points":[{"date":"2023-01-09","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"MedPoint Labs","printed":"Bile Pigments"},{"date":"2023-12-05","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"Sunrise Diagnostics","printed":"Bilirubin"},{"date":"2024-01-11","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"MedPoint Labs","printed":"Bile Pigments"},{"date":"2025-01-14","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"MedPoint Labs","printed":"Bile Pigments"},{"date":"2025-03-20","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"CityCare Pathology","printed":"Bilirubin"},{"date":"2026-01-13","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"MedPoint Labs","printed":"Bile Pigments"},{"date":"2026-07-21","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"CityCare Pathology","printed":"Bilirubin"},{"date":"2026-11-24","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"MedPoint Labs","printed":"Bile Pigments"}]},{"key":"urine_colour","name":"Urine colour","panel":"Urine","points":[{"date":"2023-01-09","v":"Pale Yellow","unit":"","ref":"Pale Yellow","flag":"normal","lab":"MedPoint Labs","printed":"Color"},{"date":"2023-12-05","v":"Pale Yellow","unit":"","ref":"Pale Yellow","flag":"normal","lab":"Sunrise Diagnostics","printed":"Colour"},{"date":"2024-01-11","v":"Pale Yellow","unit":"","ref":"Pale Yellow","flag":"normal","lab":"MedPoint Labs","printed":"Color"},{"date":"2025-01-14","v":"Pale Yellow","unit":"","ref":"Pale Yellow","flag":"normal","lab":"MedPoint Labs","printed":"Color"},{"date":"2025-03-20","v":"Pale Yellow","unit":"","ref":"Pale Yellow","flag":"normal","lab":"CityCare Pathology","printed":"Colour"},{"date":"2026-01-13","v":"Pale Yellow","unit":"","ref":"Pale Yellow","flag":"normal","lab":"MedPoint Labs","printed":"Color"},{"date":"2026-07-21","v":"Pale Yellow","unit":"","ref":"Pale Yellow","flag":"normal","lab":"CityCare Pathology","printed":"Colour"},{"date":"2026-11-24","v":"Pale Yellow","unit":"","ref":"Pale Yellow","flag":"normal","lab":"MedPoint Labs","printed":"Color"}]},{"key":"urine_epithelial_cells","name":"Urine epithelial cells","panel":"Urine","points":[{"date":"2023-01-09","v":"1-2","unit":"/hpf","ref":"0-5","flag":"normal","lab":"MedPoint Labs","printed":"Epithelial cells"},{"date":"2023-12-05","v":"1-2","unit":"/hpf","ref":"0-5","flag":"normal","lab":"Sunrise Diagnostics","printed":"Epithelial Cells"},{"date":"2024-01-11","v":"1-2","unit":"/hpf","ref":"0-5","flag":"normal","lab":"MedPoint Labs","printed":"Epithelial cells"},{"date":"2025-01-14","v":"1-2","unit":"/hpf","ref":"0-5","flag":"normal","lab":"MedPoint Labs","printed":"Epithelial cells"},{"date":"2025-03-20","v":"1-2","unit":"/hpf","ref":"0-5","flag":"normal","lab":"CityCare Pathology","printed":"Squamous Epithelial Cells"},{"date":"2026-01-13","v":"1-2","unit":"/hpf","ref":"0-5","flag":"normal","lab":"MedPoint Labs","printed":"Epithelial cells"},{"date":"2026-07-21","v":"1-2","unit":"/hpf","ref":"0-5","flag":"normal","lab":"CityCare Pathology","printed":"Squamous Epithelial Cells"},{"date":"2026-11-24","v":"1-2","unit":"/hpf","ref":"0-5","flag":"normal","lab":"MedPoint Labs","printed":"Epithelial cells"}]},{"key":"urine_glucose","name":"Urine glucose / sugar","panel":"Urine","points":[{"date":"2023-01-09","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"MedPoint Labs","printed":"Urine Sugar"},{"date":"2023-12-05","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"Sunrise Diagnostics","printed":"Glucose"},{"date":"2024-01-11","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"MedPoint Labs","printed":"Urine Sugar"},{"date":"2025-01-14","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"MedPoint Labs","printed":"Urine Sugar"},{"date":"2025-03-20","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"CityCare Pathology","printed":"Sugar"},{"date":"2026-01-13","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"MedPoint Labs","printed":"Urine Sugar"},{"date":"2026-07-21","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"CityCare Pathology","printed":"Sugar"},{"date":"2026-11-24","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"MedPoint Labs","printed":"Urine Sugar"}]},{"key":"urine_ketones","name":"Urine ketones","panel":"Urine","points":[{"date":"2023-01-09","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"MedPoint Labs","printed":"Ketones"},{"date":"2023-12-05","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"Sunrise Diagnostics","printed":"Ketone Bodies"},{"date":"2024-01-11","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"MedPoint Labs","printed":"Ketones"},{"date":"2025-01-14","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"MedPoint Labs","printed":"Ketones"},{"date":"2025-03-20","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"CityCare Pathology","printed":"Ketones"},{"date":"2026-01-13","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"MedPoint Labs","printed":"Ketones"},{"date":"2026-07-21","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"CityCare Pathology","printed":"Ketones"},{"date":"2026-11-24","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"MedPoint Labs","printed":"Ketones"}]},{"key":"urine_ph","name":"Urine pH","panel":"Urine","points":[{"date":"2023-01-09","v":"6.4","unit":"","ref":"4.6 - 8.0","flag":"normal","lab":"MedPoint Labs","printed":"Reaction (pH)"},{"date":"2023-12-05","v":"6.3","unit":"","ref":"4.6 - 8.0","flag":"normal","lab":"Sunrise Diagnostics","printed":"pH"},{"date":"2024-01-11","v":"6.3","unit":"","ref":"4.6 - 8.0","flag":"normal","lab":"MedPoint Labs","printed":"Reaction (pH)"},{"date":"2025-01-14","v":"6.3","unit":"","ref":"4.6 - 8.0","flag":"normal","lab":"MedPoint Labs","printed":"Reaction (pH)"},{"date":"2025-03-20","v":"6.3","unit":"","ref":"4.6 - 8.0","flag":"normal","lab":"CityCare Pathology","printed":"pH"},{"date":"2026-01-13","v":"6.2","unit":"","ref":"4.6 - 8.0","flag":"normal","lab":"MedPoint Labs","printed":"Reaction (pH)"},{"date":"2026-07-21","v":"6.3","unit":"","ref":"4.6 - 8.0","flag":"normal","lab":"CityCare Pathology","printed":"pH"},{"date":"2026-11-24","v":"6.4","unit":"","ref":"4.6 - 8.0","flag":"normal","lab":"MedPoint Labs","printed":"Reaction (pH)"}]},{"key":"urine_protein","name":"Urine protein / albumin","panel":"Urine","points":[{"date":"2023-01-09","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"MedPoint Labs","printed":"Urine Protein"},{"date":"2023-12-05","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"Sunrise Diagnostics","printed":"Protein"},{"date":"2024-01-11","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"MedPoint Labs","printed":"Urine Protein"},{"date":"2025-01-14","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"MedPoint Labs","printed":"Urine Protein"},{"date":"2025-03-20","v":"1+","unit":"","ref":"Negative","flag":"abnormal","lab":"CityCare Pathology","printed":"Albumin"},{"date":"2026-01-13","v":"1+","unit":"","ref":"Negative","flag":"abnormal","lab":"MedPoint Labs","printed":"Urine Protein"},{"date":"2026-07-21","v":"1+","unit":"","ref":"Negative","flag":"abnormal","lab":"CityCare Pathology","printed":"Albumin"},{"date":"2026-11-24","v":"1+","unit":"","ref":"Negative","flag":"abnormal","lab":"MedPoint Labs","printed":"Urine Protein"}]},{"key":"urine_pus_cells","name":"Urine pus cells","panel":"Urine","points":[{"date":"2023-01-09","v":"2-3","unit":"/hpf","ref":"0-5","flag":"normal","lab":"MedPoint Labs","printed":"Pus Cells (WBC)"},{"date":"2023-12-05","v":"2-3","unit":"/hpf","ref":"0-5","flag":"normal","lab":"Sunrise Diagnostics","printed":"Pus Cells"},{"date":"2024-01-11","v":"2-3","unit":"/hpf","ref":"0-5","flag":"normal","lab":"MedPoint Labs","printed":"Pus Cells (WBC)"},{"date":"2025-01-14","v":"2-3","unit":"/hpf","ref":"0-5","flag":"normal","lab":"MedPoint Labs","printed":"Pus Cells (WBC)"},{"date":"2025-03-20","v":"2-3","unit":"/hpf","ref":"0-5","flag":"normal","lab":"CityCare Pathology","printed":"Leukocytes"},{"date":"2026-01-13","v":"2-3","unit":"/hpf","ref":"0-5","flag":"normal","lab":"MedPoint Labs","printed":"Pus Cells (WBC)"},{"date":"2026-07-21","v":"2-3","unit":"/hpf","ref":"0-5","flag":"normal","lab":"CityCare Pathology","printed":"Leukocytes"},{"date":"2026-11-24","v":"2-3","unit":"/hpf","ref":"0-5","flag":"normal","lab":"MedPoint Labs","printed":"Pus Cells (WBC)"}]},{"key":"urine_specific_gravity","name":"Urine specific gravity","panel":"Urine","points":[{"date":"2023-01-09","v":"1.017","unit":"","ref":"1.005 - 1.030","flag":"normal","lab":"MedPoint Labs","printed":"Sp. Gravity"},{"date":"2023-12-05","v":"1.017","unit":"","ref":"1.005 - 1.030","flag":"normal","lab":"Sunrise Diagnostics","printed":"Specific Gravity"},{"date":"2024-01-11","v":"1.018","unit":"","ref":"1.005 - 1.030","flag":"normal","lab":"MedPoint Labs","printed":"Sp. Gravity"},{"date":"2025-01-14","v":"1.018","unit":"","ref":"1.005 - 1.030","flag":"normal","lab":"MedPoint Labs","printed":"Sp. Gravity"},{"date":"2025-03-20","v":"1.018","unit":"","ref":"1.005 - 1.030","flag":"normal","lab":"CityCare Pathology","printed":"Specific Gravity"},{"date":"2026-01-13","v":"1.017","unit":"","ref":"1.005 - 1.030","flag":"normal","lab":"MedPoint Labs","printed":"Sp. Gravity"},{"date":"2026-07-21","v":"1.018","unit":"","ref":"1.005 - 1.030","flag":"normal","lab":"CityCare Pathology","printed":"Specific Gravity"},{"date":"2026-11-24","v":"1.017","unit":"","ref":"1.005 - 1.030","flag":"normal","lab":"MedPoint Labs","printed":"Sp. Gravity"}]},{"key":"crp","name":"CRP","panel":"Infection and inflammation","points":[{"date":"2024-07-08","v":"32.5","unit":"mg/L","ref":"< 5.0","flag":"high","lab":"CityCare Pathology","printed":"CRP (Quantitative)"}]},{"key":"malaria_antigen","name":"Malaria antigen","panel":"Infection and inflammation","points":[{"date":"2024-07-08","v":"Negative","unit":"","ref":"Negative","flag":"normal","lab":"CityCare Pathology","printed":"MP Antigen"}]},{"key":"widal_o","name":"Widal S. typhi O (TO)","panel":"Infection and inflammation","points":[{"date":"2024-07-08","v":"1:160","unit":"","ref":"< 1:80","flag":"abnormal","lab":"CityCare Pathology","printed":"Widal Slide Agglutination (TO)"}]}],"latest":{"date":"2026-11-24","title":"Kidney function test and urine routine","lab":"MedPoint Labs","file":"Lab-report-Kidney-function-test-and-Urine-routine--2026-11-24.pdf","summary":"This kidney function test and urine routine has 3 results outside the reference range: Creatinine is high, Estimated GFR is low, Urine Protein is 1+. The other 17 results are within range.","tests":[{"section":"Renal Function Test (RFT)","name":"Urea","v":"28","unit":"mg/dL","ref":"15 - 40","flag":"normal","key":"urea","prev":{"date":"2026-08-18","v":"28"}},{"section":"Renal Function Test (RFT)","name":"BUN","v":"13.3","unit":"mg/dL","ref":"7.0 - 20.0","flag":"normal","key":"blood_urea_nitrogen","prev":{"date":"2026-08-18","v":"12.9"}},{"section":"Renal Function Test (RFT)","name":"Creatinine","v":"1.41","unit":"mg/dL","ref":"0.50 - 1.10","flag":"high","key":"creatinine","prev":{"date":"2026-08-18","v":"1.38"}},{"section":"Renal Function Test (RFT)","name":"Serum Uric Acid","v":"5.2","unit":"mg/dL","ref":"2.6 - 6.0","flag":"normal","key":"uric_acid","prev":{"date":"2026-08-18","v":"5.3"}},{"section":"Renal Function Test (RFT)","name":"Sodium (Na+)","v":"140","unit":"mmol/L","ref":"135 - 145","flag":"normal","key":"sodium","prev":{"date":"2026-08-18","v":"140"}},{"section":"Renal Function Test (RFT)","name":"Potassium (K+)","v":"4.4","unit":"mmol/L","ref":"3.5 - 5.1","flag":"normal","key":"potassium","prev":{"date":"2026-08-18","v":"4.4"}},{"section":"Renal Function Test (RFT)","name":"Chloride (Cl-)","v":"102","unit":"mmol/L","ref":"98 - 107","flag":"normal","key":"chloride","prev":{"date":"2026-08-18","v":"103"}},{"section":"Renal Function Test (RFT)","name":"Estimated GFR","v":"45","unit":"mL/min/1.73m\u00b2","ref":"> 90","flag":"low","key":"egfr","prev":{"date":"2026-08-18","v":"46"}},{"section":"Renal Function Test (RFT)","name":"Serum Calcium","v":"9.3","unit":"mg/dL","ref":"8.6 - 10.2","flag":"normal","key":"calcium","prev":{"date":"2026-08-18","v":"9.4"}},{"section":"Urine Analysis","name":"Color","v":"Pale Yellow","unit":"","ref":"Pale Yellow","flag":"normal","key":"urine_colour","prev":{"date":"2026-07-21","v":"Pale Yellow"}},{"section":"Urine Analysis","name":"Clarity","v":"Clear","unit":"","ref":"Clear","flag":"normal","key":"urine_appearance","prev":{"date":"2026-07-21","v":"Clear"}},{"section":"Urine Analysis","name":"Reaction (pH)","v":"6.4","unit":"","ref":"4.6 - 8.0","flag":"normal","key":"urine_ph","prev":{"date":"2026-07-21","v":"6.3"}},{"section":"Urine Analysis","name":"Sp. Gravity","v":"1.017","unit":"","ref":"1.005 - 1.030","flag":"normal","key":"urine_specific_gravity","prev":{"date":"2026-07-21","v":"1.018"}},{"section":"Urine Analysis","name":"Urine Protein","v":"1+","unit":"","ref":"Negative","flag":"abnormal","key":"urine_protein","prev":{"date":"2026-07-21","v":"1+"}},{"section":"Urine Analysis","name":"Urine Sugar","v":"Negative","unit":"","ref":"Negative","flag":"normal","key":"urine_glucose","prev":{"date":"2026-07-21","v":"Negative"}},{"section":"Urine Analysis","name":"Ketones","v":"Negative","unit":"","ref":"Negative","flag":"normal","key":"urine_ketones","prev":{"date":"2026-07-21","v":"Negative"}},{"section":"Urine Analysis","name":"Bile Pigments","v":"Negative","unit":"","ref":"Negative","flag":"normal","key":"urine_bilirubin","prev":{"date":"2026-07-21","v":"Negative"}},{"section":"Urine Analysis","name":"Pus Cells (WBC)","v":"2-3","unit":"/hpf","ref":"0-5","flag":"normal","key":"urine_pus_cells","prev":{"date":"2026-07-21","v":"2-3"}},{"section":"Urine Analysis","name":"Red Blood Cells","v":"Nil","unit":"/hpf","ref":"Nil","flag":"normal","key":"urine_rbc","prev":{"date":"2026-07-21","v":"Nil"}},{"section":"Urine Analysis","name":"Epithelial cells","v":"1-2","unit":"/hpf","ref":"0-5","flag":"normal","key":"urine_epithelial_cells","prev":{"date":"2026-07-21","v":"1-2"}}]},"medSegments":[{"name":"Febuxostat","dose":"40 mg","freq":"Once daily","start":"2023-04-02","by":"Dr. Kavitha Reddy, Sunshine Family Clinic","end":"2026-12-14","ongoing":true,"dur":"Ongoing"},{"name":"Methylcobalamin injection","dose":"1500 mcg","freq":"Once weekly","start":"2023-10-16","by":"Dr. Kavitha Reddy, Sunshine Family Clinic","end":"2023-11-27","ongoing":false,"dur":"6 weeks"},{"name":"Azithromycin","dose":"500 mg","freq":"Once daily","start":"2024-07-13","by":"St. Anne's Hospital","end":"2024-07-20","ongoing":false,"dur":"7 days"},{"name":"Paracetamol","dose":"500 mg","freq":"When needed for fever","start":"2024-07-13","by":"St. Anne's Hospital","end":"2024-07-18","ongoing":false,"dur":"5 days"},{"name":"Fenofibrate","dose":"145 mg","freq":"Once daily","start":"2025-02-03","by":"Dr. Kavitha Reddy, Sunshine Family Clinic","end":"2026-12-14","ongoing":true,"dur":"Ongoing"},{"name":"Losartan","dose":"25 mg","freq":"Once daily","start":"2025-03-25","by":"Dr. Sanjay Kulkarni, City Kidney Centre","end":"2025-08-05","ongoing":true,"dur":"Ongoing"},{"name":"Losartan","dose":"50 mg","freq":"Once daily","start":"2025-08-05","by":"Dr. Sanjay Kulkarni, City Kidney Centre","end":"2026-12-14","ongoing":true,"dur":"Ongoing"},{"name":"Cholecalciferol (Vitamin D3)","dose":"60000 IU","freq":"Once weekly","start":"2026-03-02","by":"Dr. Kavitha Reddy, Sunshine Family Clinic","end":"2026-04-27","ongoing":false,"dur":"8 weeks"}],"currentMeds":{"date":"2026-03-02","by":"Dr. Kavitha Reddy, Sunshine Family Clinic","meds":[{"name":"Cholecalciferol (Vitamin D3)","dose":"60000 IU","freq":"Once weekly","dur":"8 weeks","end":"2026-04-27"},{"name":"Losartan","dose":"50 mg","freq":"Once daily","dur":"Ongoing","end":null},{"name":"Febuxostat","dose":"40 mg","freq":"Once daily","dur":"Ongoing","end":null},{"name":"Fenofibrate","dose":"145 mg","freq":"Once daily","dur":"Ongoing","end":null}]}};
+const NOTES = {
+  overview: [
+    "Replaces the dashboard's health score, colour button grid and red Clear Data button. Nothing on this page is made up: every row is a stored result, report or prescription.",
+    "The top list is every test whose latest value is outside its range. Results last measured more than a year ago are listed separately, so an old fever test doesn't look current.",
+    "Medicines come from the latest prescription you uploaded. Reminders and appointments are empty for this account, so the empty state is shown.",
+  ],
+  report: [
+    "Every result the upload model stored for this report, grouped by the panel headings the lab printed, against the lab's own range, with the value from the previous report.",
+    "The summary is the one stored with this report.",
+    "Clicking a test opens its history on the Results page.",
+  ],
+  results: [
+    "Every test across all 40 reports, matched by its standard name, so S. Creatinine and Creatinine are one history.",
+    "The chart shades the lab's range. Hover or use the arrow keys to read each value. The medicine lane below shares the same time axis, from your prescriptions only. It shows what you were prescribed, not whether a medicine caused a change.",
+    "Platelet counts in this account were printed in two units (266 ×10³/µL and 257,896 /µL). Sparklines here only join values with the same unit. Phase 4 will convert units properly.",
+  ],
+  ask: [
+    "The same chat as today, over all records or one report (the button at the top). On phones the microphone opens Voice.",
+    "This answer was written from the stored values. It is not a saved model reply.",
+  ],
+  landing: [
+    "The hero is the product itself: a real chart and results table, labelled as sample records.",
+    "Removed: the claims that aren't true ('RAG-driven', '10+ languages', 'predictive insights'), the wave and laptop animations, the moving cards and the emoji.",
+    "Every claim on the page has been checked against the code: sharing links expire, single reports can be deleted, and voice supports ten languages.",
+  ],
+};
+
+/* ---------- helpers ---------- */
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmt = (d) => `${+d.slice(8,10)} ${MON[+d.slice(5,7)-1]} ${d.slice(0,4)}`;
+const fmtShort = (d) => `${+d.slice(8,10)} ${MON[+d.slice(5,7)-1]} ${d.slice(2,4)}`;
+const isOut = (f) => f !== "normal" && f !== "unknown";
+const flagWord = (f) => ({high:"High", low:"Low", abnormal:"Abnormal"})[f] || "";
+const isNum = (v) => /^-?\d+(\.\d+)?$/.test(String(v).trim());
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null) continue;
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v);
+  }
+  for (const c of kids) if (c != null) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return e;
+}
+const SVGNS = "http://www.w3.org/2000/svg";
+function sv(tag, attrs = {}, text) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+}
+function parseRange(r) {
+  const s = String(r || "").replace(/\s+/g, "");
+  let m;
+  if ((m = s.match(/^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/))) return { lo: +m[1], hi: +m[2] };
+  if ((m = s.match(/^<=?(\d+(?:\.\d+)?)$/))) return { lo: null, hi: +m[1] };
+  if ((m = s.match(/^>=?(\d+(?:\.\d+)?)$/))) return { lo: +m[1], hi: null };
+  return null;
+}
+const rangeText = (r) => String(r || "").replace(/\s*-\s*/, " to ").replace(/^<\s*/, "below ").replace(/^>\s*/, "above ");
+const flagEl = (f) => isOut(f) ? el("span", { class: "flag", text: flagWord(f) }) : null;
+function niceTicks(min, max, count = 4) {
+  const span = max - min, raw = span / count, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => span / s <= count + 0.5);
+  const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step, out = [];
+  for (let v = lo; v <= hi + step / 2; v += step) out.push(+v.toFixed(6));
+  return out;
+}
+const dnum = (d) => Date.parse(d + "T00:00:00Z");
+const css = (name) => getComputedStyle(document.getElementById("frame")).getPropertyValue(name).trim();
+
+/* Range ruler: the value's place on a scale with the lab's range shaded. */
+function ruler(v, ref, flag, w = 104) {
+  const r = parseRange(ref); if (!r || !isNum(v)) return null;
+  v = +v;
+  let lo, hi;
+  if (r.lo != null && r.hi != null) { const s = r.hi - r.lo; lo = Math.min(r.lo - s * .6, v); hi = Math.max(r.hi + s * .6, v); }
+  else if (r.hi != null) { lo = 0; hi = Math.max(r.hi * 1.6, v * 1.15); }
+  else { lo = 0; hi = Math.max(r.lo * 1.6, v * 1.15); }
+  lo = Math.max(0, lo - (hi - lo) * .04); hi += (hi - lo) * .04;
+  const x = (t) => 4 + (t - lo) / (hi - lo) * (w - 8);
+  const g = sv("svg", { width: w, height: 16, viewBox: `0 0 ${w} 16`, "aria-hidden": "true" });
+  g.append(sv("line", { x1: 2, x2: w - 2, y1: 8, y2: 8, stroke: "var(--line-strong)", "stroke-width": 1.5, "stroke-linecap": "round" }));
+  const bx0 = x(r.lo ?? lo), bx1 = r.hi != null ? x(r.hi) : w - 2;
+  g.append(sv("rect", { x: bx0, y: 3, width: Math.max(2, bx1 - bx0), height: 10, rx: 2, fill: "var(--band)" }));
+  g.append(sv("circle", { cx: x(v), cy: 8, r: 4, fill: isOut(flag) ? "var(--flag)" : "var(--ink)", stroke: "var(--surface)", "stroke-width": 2 }));
+  return g;
+}
+
+/* Sparkline: only joins values printed in the latest unit. */
+function spark(points, w = 96, h = 28) {
+  const unit = points[points.length - 1].unit;
+  const ps = points.filter((p) => p.unit === unit && isNum(p.v)).slice(-10);
+  if (ps.length < 2) return null;
+  const r = parseRange(ps[ps.length - 1].ref);
+  const vals = ps.map((p) => +p.v);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (r) { if (r.lo != null) lo = Math.min(lo, r.lo); if (r.hi != null) hi = Math.max(hi, r.hi); }
+  const pad = (hi - lo) * .12 || 1; lo -= pad; hi += pad;
+  const t0 = dnum(ps[0].date), t1 = dnum(ps[ps.length - 1].date);
+  const X = (d) => 3 + (dnum(d) - t0) / (t1 - t0 || 1) * (w - 8), Y = (v) => h - 3 - (v - lo) / (hi - lo) * (h - 6);
+  const g = sv("svg", { width: w, height: h, viewBox: `0 0 ${w} ${h}`, "aria-hidden": "true", class: "spk" });
+  if (r) { const y0 = r.hi != null ? Y(r.hi) : 0, y1 = r.lo != null ? Y(r.lo) : h; g.append(sv("rect", { x: 0, y: Math.max(0, y0), width: w, height: Math.max(1, Math.min(h, y1) - Math.max(0, y0)), fill: "var(--band)", rx: 2 })); }
+  g.append(sv("polyline", { points: ps.map((p) => `${X(p.date)},${Y(+p.v)}`).join(" "), fill: "none", stroke: "var(--series)", "stroke-width": 1.5, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  const L = ps[ps.length - 1];
+  g.append(sv("circle", { cx: X(L.date), cy: Y(+L.v), r: 3, fill: isOut(L.flag) ? "var(--flag)" : "var(--ink)", stroke: "var(--surface)", "stroke-width": 1.5 }));
+  return g;
+}
+
+/* ---------- shell ---------- */
+function buildShell() {
+  document.querySelectorAll(".app").forEach((app) => {
+    const k = app.dataset.nav;
+    const top = document.getElementById("tpl-top").content.cloneNode(true);
+    const tabs = document.getElementById("tpl-tabs").content.cloneNode(true);
+    top.querySelectorAll("[data-k]").forEach((a) => a.dataset.k === k && a.setAttribute("aria-current", "page"));
+    tabs.querySelectorAll("[data-k]").forEach((a) => a.dataset.k === k && a.setAttribute("aria-current", "page"));
+    app.querySelector('[data-slot="shell-top"]').replaceWith(top);
+    app.querySelector('[data-slot="shell-tabs"]').replaceWith(tabs);
+    app.querySelectorAll("[data-acct]").forEach((b) => {
+      const m = document.getElementById("tpl-menu").content.firstElementChild.cloneNode(true);
+      m.hidden = true; b.parentElement.append(m);
+      b.setAttribute("aria-haspopup", "menu"); b.setAttribute("aria-expanded", "false");
+      b.addEventListener("click", (e) => { e.stopPropagation(); m.hidden = !m.hidden; b.setAttribute("aria-expanded", String(!m.hidden)); });
+    });
+  });
+  document.addEventListener("click", () => document.querySelectorAll(".menu").forEach((m) => (m.hidden = true)));
+}
+
+/* ---------- overview ---------- */
+function buildOverview() {
+  const R = DATA.reports, last = R[R.length - 1];
+  document.getElementById("ov-sub").textContent = `${R.length} reports from ${fmt(R[0].date)} to ${fmt(last.date)}`;
+  const yearAgo = new Date(dnum(DATA.today) - 365 * 864e5).toISOString().slice(0, 10);
+  const out = DATA.results.map((c) => ({ c, p: c.points[c.points.length - 1] })).filter(({ p }) => isOut(p.flag)).sort((a, b) => b.p.date.localeCompare(a.p.date));
+  const recent = out.filter(({ p }) => p.date >= yearAgo), stale = out.filter(({ p }) => p.date < yearAgo);
+  const box = document.getElementById("ov-att");
+  for (const { c, p } of recent) {
+    const a = el("a", { class: "row", href: "#results" },
+      el("span", { class: "name", text: c.name }),
+      el("span", { class: "val" }, el("b", { class: "num", text: `${p.v}${p.unit ? " " + p.unit : ""}` }), flagEl(p.flag)),
+      el("span", { class: "meta" }, p.ref ? `Range ${rangeText(p.ref)}` : "", el("br"), fmt(p.date)));
+    const s = spark(c.points); a.append(s || el("span", { class: "spk meta", text: `${c.points.length} result${c.points.length > 1 ? "s" : ""}` }));
+    box.append(a);
+  }
+  if (stale.length) box.append(el("div", { class: "stale" }, "Outside the range when last tested, over a year ago: ",
+    ...stale.flatMap(({ c, p }, i) => [i ? "; " : "", el("b", { text: c.name }), ` ${p.v}${p.unit ? " " + p.unit : ""} on ${fmt(p.date)}`]), "."));
+  const all = document.getElementById("ov-all"); all.textContent = `All ${R.length} reports`;
+  const list = document.getElementById("ov-reports");
+  for (const r of R.slice(-5).reverse()) list.append(reportRow(r));
+  const cm = DATA.currentMeds, ul = document.getElementById("ov-meds");
+  for (const m of [...cm.meds].sort((a, b) => !!a.end - !!b.end)) ul.append(el("li", {}, el("div", { class: "mn", text: `${m.name} ${m.dose}` }),
+    el("div", { class: "md", text: m.end ? `${m.freq}, ${m.dur.toLowerCase()} course, ended ${fmt(m.end)}` : m.freq })));
+  document.getElementById("ov-meds-src").textContent = `From the prescription of ${fmt(cm.date)}, ${cm.by}.`;
+}
+function reportRow(r) {
+  const st = r.kind === "lab" ? (r.flagged ? el("span", { class: "flag", text: `${r.flagged} outside range` }) : el("span", { class: "ok", text: `${r.n} results, all in range` }))
+    : r.meds ? el("span", { class: "ok", text: `${r.meds} medicine${r.meds > 1 ? "s" : ""}` }) : el("span", { class: "ok", text: "Findings" });
+  return el("a", { href: "#report" }, el("span", { class: "d num", text: fmt(r.date) }),
+    el("span", { class: "rt" }, r.title, el("span", { class: "lab", text: ` ${r.lab}` })), el("span", { class: "st" }, st));
+}
+
+/* ---------- report detail ---------- */
+function buildReport() {
+  const L = DATA.latest, nOut = L.tests.filter((t) => isOut(t.flag)).length;
+  document.getElementById("rp-title").textContent = L.title;
+  document.getElementById("rp-sub").textContent = `${L.lab}, sample date ${fmt(L.date)}. ${L.tests.length} results, ${nOut} outside the range.`;
+  document.getElementById("rp-summary").textContent = L.summary;
+  document.getElementById("rp-file").textContent = `Read from ${L.file}`;
+  const wrap = document.getElementById("rp-tables");
+  const sections = [...new Set(L.tests.map((t) => t.section))];
+  for (const s of sections) {
+    const tb = el("tbody");
+    for (const t of L.tests.filter((x) => x.section === s)) {
+      const res = el("td", { class: "res num" }, isOut(t.flag) ? el("b", { text: t.v }) : t.v, t.unit ? el("span", { class: "u", text: t.unit }) : null, isOut(t.flag) ? " " : null, flagEl(t.flag));
+      tb.append(el("tr", { class: isOut(t.flag) ? "out" : null },
+        el("td", { class: "tn" }, el("a", { href: "#results", text: t.name })),
+        res,
+        el("td", { class: "rg num" }, el("span", { class: "rgt", text: t.ref || "" }), ruler(t.v, t.ref, t.flag)),
+        el("td", { class: "pv num" }, t.prev ? el("span", { class: "pvl", text: "Previous " }) : null, t.prev ? `${t.prev.v} on ${fmtShort(t.prev.date)}` : "")));
+    }
+    const tbl = el("table", { class: "rt" }, el("caption", { text: s }),
+      el("thead", {}, el("tr", {}, el("th", { text: "Test" }), el("th", { text: "Result" }), el("th", { text: "Range" }), el("th", { text: "Previous" }))), tb);
+    wrap.append(el("div", { class: "tblock" }, tbl));
+  }
+}
+
+/* ---------- results ---------- */
+let TEST;
+function buildResults() {
+  // Panels with a result outside the range come first, most recent first; the rest keep the standard order.
+  const lastOut = {};
+  for (const c of DATA.results) { const p = c.points[c.points.length - 1]; if (isOut(p.flag) && p.date > (lastOut[c.panel] || "")) lastOut[c.panel] = p.date; }
+  const C = [...DATA.results].sort((a, b) => (lastOut[b.panel] || "").localeCompare(lastOut[a.panel] || ""));
+  document.getElementById("rs-count").textContent = `${C.length} tests from ${DATA.reports.length} reports`;
+  const list = document.getElementById("rs-list");
+  let panel = "";
+  for (const c of C) {
+    if (c.panel !== panel) { panel = c.panel; list.append(el("h3", { text: panel })); }
+    const p = c.points[c.points.length - 1];
+    const a = el("a", { href: "#results", "aria-current": c.key === "creatinine" ? "true" : null },
+      el("span", {}, el("div", { class: "n", text: c.name }),
+        el("div", { class: "v num" }, `${p.v}${p.unit ? " " + p.unit : ""}`, isOut(p.flag) ? el("span", { class: "fw", text: ` ${flagWord(p.flag)}` }) : null)),
+      spark(c.points, 72, 24) || el("span"));
+    list.append(a);
+  }
+  TEST = C.find((c) => c.key === "creatinine");
+  const P = TEST.points, last = P[P.length - 1];
+  document.getElementById("td-name").textContent = TEST.name;
+  document.getElementById("td-sub").textContent = `${TEST.panel}. ${P.length} results from ${fmt(P[0].date)} to ${fmt(last.date)}.`;
+  document.getElementById("td-val").textContent = last.v;
+  document.getElementById("td-unit").textContent = `${last.unit} on ${fmt(last.date)}`;
+  document.getElementById("td-flag").append(flagEl(last.flag) || "");
+  let run = 0; for (let i = P.length - 1; i >= 0 && isOut(P[i].flag); i--) run++;
+  const labs = [...new Set(P.map((p) => p.lab))], refs = [...new Set(P.map((p) => p.ref))];
+  document.getElementById("td-fact").textContent =
+    `Above the range in the last ${run} tests, since ${fmt(P[P.length - run].date)}. ` +
+    (refs.length === 1 ? `All ${labs.length} labs printed the same range, ${rangeText(refs[0])} ${last.unit}.` : `The labs printed different ranges; the band shows the latest one.`);
+  document.getElementById("td-tbl-h").textContent = `All ${P.length} results`;
+  const tb = document.querySelector("#td-table tbody");
+  for (const p of [...P].reverse()) tb.append(el("tr", {},
+    el("td", { class: "tn num", text: fmt(p.date) }), el("td", { class: "res num" }, isOut(p.flag) ? el("b", { text: p.v }) : p.v, el("span", { class: "u", text: p.unit }), isOut(p.flag) ? " " : null, flagEl(p.flag)),
+    el("td", { class: "rg num" }, el("span", { class: "rgt", text: p.ref })), el("td", { class: "pv", text: p.lab })));
+  const lg = document.getElementById("td-legend");
+  lg.append(el("span", {}, el("i"), `Lab range, ${rangeText(last.ref)}`), el("span", {}, el("i", { class: "dot" }), "Outside the range"));
+}
+
+/* Trend chart + medicine lane, sharing one time axis. */
+function drawTrend(host, test, opts = {}) {
+  host.textContent = "";
+  const W = Math.max(280, host.clientWidth), compact = W < 520 || opts.mini;
+  const H = opts.mini ? 150 : compact ? 220 : 260;
+  const M = { l: 40, r: opts.mini ? 40 : compact ? 46 : 64, t: 14, b: 26 };
+  const P = test.points.filter((p) => isNum(p.v)), last = P[P.length - 1], r = parseRange(last.ref);
+  const t0 = Date.UTC(+P[0].date.slice(0, 4), 0, 1), t1 = Date.UTC(+last.date.slice(0, 4) + 1, 0, 1);
+  const X = (d) => M.l + (dnum(d) - t0) / (t1 - t0) * (W - M.l - M.r);
+  let lo = Math.min(...P.map((p) => +p.v)), hi = Math.max(...P.map((p) => +p.v));
+  if (r) { if (r.lo != null) lo = Math.min(lo, r.lo); if (r.hi != null) hi = Math.max(hi, r.hi); }
+  const ticks = niceTicks(lo - (hi - lo) * .08, hi + (hi - lo) * .08, opts.mini ? 3 : 4), y0 = ticks[0], y1 = ticks[ticks.length - 1];
+  const Y = (v) => M.t + (1 - (v - y0) / (y1 - y0)) * (H - M.t - M.b);
+  const g = sv("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}` });
+  if (r) {
+    const top = r.hi != null ? Y(r.hi) : M.t, bot = r.lo != null ? Y(r.lo) : H - M.b;
+    g.append(sv("rect", { x: M.l, y: top, width: W - M.l - M.r, height: bot - top, fill: "var(--band)" }));
+  }
+  for (const v of ticks) {
+    g.append(sv("line", { x1: M.l, x2: W - M.r, y1: Y(v), y2: Y(v), stroke: "var(--line)", "stroke-width": 1 }));
+    g.append(sv("text", { x: M.l - 8, y: Y(v) + 4, "text-anchor": "end", class: "num" }, v.toFixed(Math.max(0, ...ticks.map((x) => (String(x).split(".")[1] || "").length)))));
+  }
+  for (let y = +P[0].date.slice(0, 4); y <= +last.date.slice(0, 4); y++) {
+    const x = X(`${y}-01-01`);
+    g.append(sv("line", { x1: x, x2: x, y1: H - M.b, y2: H - M.b + 5, stroke: "var(--line-strong)" }));
+    g.append(sv("text", { x: x + 4, y: H - 6 }, String(y)));
+  }
+  if (r && !opts.mini) for (const [v, name] of [[r.hi, "upper"], [r.lo, "lower"]]) {
+    if (v == null) continue;
+    g.append(sv("line", { x1: M.l, x2: W - M.r, y1: Y(v), y2: Y(v), stroke: "var(--ink-2)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }));
+    if (!compact) g.append(sv("text", { x: W - M.r + 8, y: Y(v) + 4 }, `${name} ${v.toFixed(2)}`));
+  }
+  g.append(sv("polyline", { points: P.map((p) => `${X(p.date)},${Y(+p.v)}`).join(" "), fill: "none", stroke: "var(--series)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  for (const p of P) g.append(sv("circle", { cx: X(p.date), cy: Y(+p.v), r: opts.mini ? 3.5 : 4.5, fill: isOut(p.flag) ? "var(--flag)" : "var(--ink)", stroke: "var(--surface)", "stroke-width": 2 }));
+  const lx = X(last.date), ly = Y(+last.v);
+  g.append(sv("text", { x: lx + 9, y: ly + 4, style: "fill:var(--ink);font-weight:600", class: "num" }, last.v));
+  host.append(g);
+  if (opts.mini) return { X, M, W };
+  /* hover + keyboard */
+  const cross = sv("line", { y1: M.t, y2: H - M.b, stroke: "var(--ink-2)", "stroke-width": 1, visibility: "hidden" });
+  const ring = sv("circle", { r: 7, fill: "none", stroke: "var(--ink)", "stroke-width": 1.5, visibility: "hidden" });
+  g.append(cross, ring);
+  const tip = el("div", { class: "tip", hidden: "" }); host.append(tip);
+  host.setAttribute("aria-label", `${test.name} from ${fmt(P[0].date)} to ${fmt(last.date)}. Latest ${last.v} ${last.unit}. Use the arrow keys to read each result.`);
+  let idx = P.length - 1;
+  const show = (i) => {
+    idx = i; const p = P[i], x = X(p.date), y = Y(+p.v);
+    cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.setAttribute("visibility", "visible");
+    ring.setAttribute("cx", x); ring.setAttribute("cy", y); ring.setAttribute("visibility", "visible");
+    tip.textContent = "";
+    const on = DATA.medSegments.filter((s) => s.start <= p.date && p.date < s.end).map((s) => `${s.name} ${s.dose}`);
+    tip.append(el("div", { class: "tv num" }, `${p.v} ${p.unit} `, flagEl(p.flag)), el("div", { class: "tm", text: `${fmt(p.date)}, ${p.lab}` }),
+      el("div", { class: "tk", text: on.length ? `Prescribed then: ${on.join(", ")}` : "No medicines prescribed then" }));
+    tip.hidden = false;
+    const tw = tip.offsetWidth; tip.style.left = `${Math.min(Math.max(0, x + 14), W - tw)}px`; tip.style.top = `${Math.max(0, y - 30)}px`;
+    if (x + 14 + tw > W) tip.style.left = `${Math.max(0, x - tw - 14)}px`;
+  };
+  const hide = () => { cross.setAttribute("visibility", "hidden"); ring.setAttribute("visibility", "hidden"); tip.hidden = true; };
+  const hit = sv("rect", { x: M.l, y: 0, width: W - M.l - M.r + 20, height: H, class: "hit" });
+  g.append(hit);
+  hit.addEventListener("pointermove", (e) => {
+    const bx = e.clientX - g.getBoundingClientRect().left;
+    let best = 0; P.forEach((p, i) => { if (Math.abs(X(p.date) - bx) < Math.abs(X(P[best].date) - bx)) best = i; }); show(best);
+  });
+  hit.addEventListener("pointerleave", hide);
+  host.onfocus = () => show(idx); host.onblur = hide;
+  host.onkeydown = (e) => { if (e.key === "ArrowLeft") { show(Math.max(0, idx - 1)); e.preventDefault(); } if (e.key === "ArrowRight") { show(Math.min(P.length - 1, idx + 1)); e.preventDefault(); } };
+  return { X, M, W };
+}
+function drawLane(host, axis) {
+  host.textContent = "";
+  const { X, M, W } = axis;
+  const names = [...new Set(DATA.medSegments.map((s) => s.name))];
+  const rowH = 30, H = names.length * rowH + 4;
+  const g = sv("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Medicines from your prescriptions over the same years" });
+  for (let y = 2023; y <= 2027; y++) { const x = X(`${y}-01-01`); if (x <= W - M.r + 1) g.append(sv("line", { x1: x, x2: x, y1: 0, y2: H, stroke: "var(--line)" })); }
+  names.forEach((n, i) => {
+    const segs = DATA.medSegments.filter((s) => s.name === n), y = i * rowH;
+    const sx = X(segs[0].start), narrow = W < 520, right = !narrow && sx > W - M.r - 170;
+    const label = segs.map((s, k) => k ? `${s.dose} from ${MON[+s.start.slice(5, 7) - 1]} ${s.start.slice(0, 4)}` : `${n} ${s.dose}`).join(", then ");
+    g.append(sv("text", { x: narrow ? 0 : right ? X(segs[segs.length - 1].end) : sx, y: y + 12, "text-anchor": right ? "end" : "start", style: "font-size:12px" }, label));
+    segs.forEach((s) => {
+      const a = X(s.start), b = Math.max(a + 4, X(s.end) - 1);
+      const rc = sv("rect", { x: a, y: y + 17, width: b - a, height: 7, rx: 2, fill: "var(--med)" });
+      rc.append(sv("title", {}, `${s.name} ${s.dose}, ${s.freq.toLowerCase()}, from ${fmt(s.start)}${s.ongoing ? ", ongoing on the latest prescription" : ` to ${fmt(s.end)}`}. ${s.by}.`));
+      g.append(rc);
+    });
+  });
+  host.append(g);
+}
+
+/* ---------- landing ---------- */
+function buildLanding() {
+  const tb = document.querySelector("#hero-rows tbody");
+  for (const t of DATA.latest.tests.filter((t) => ["creatinine", "egfr", "uric_acid"].includes(t.key))) {
+    tb.append(el("tr", { class: isOut(t.flag) ? "out" : null }, el("td", { class: "tn", text: t.name }),
+      el("td", { class: "res num" }, isOut(t.flag) ? el("b", { text: t.v }) : t.v, el("span", { class: "u", text: t.unit }), isOut(t.flag) ? " " : null, flagEl(t.flag)),
+      el("td", { class: "rg" }, ruler(t.v, t.ref, t.flag, 84))));
+  }
+}
+
+/* ---------- state ---------- */
+const state = { screen: "overview", size: "desktop", theme: "light" };
+function apply() {
+  const f = document.getElementById("frame");
+  f.dataset.theme = state.theme; f.classList.toggle("phone", state.size === "phone");
+  document.querySelectorAll(".screen").forEach((s) => (s.hidden = s.dataset.screen !== state.screen));
+  document.querySelectorAll(".mockbar [data-ctl]").forEach((g) => g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(state[g.dataset.ctl] === b.dataset.v))));
+  const n = document.getElementById("notes"); n.textContent = "";
+  n.append(el("ul", {}, ...NOTES[state.screen].map((t) => el("li", { text: t }))));
+  history.replaceState(null, "", `#${state.screen}-${state.size}-${state.theme}`);
+  requestAnimationFrame(redraw);
+}
+function redraw() {
+  if (state.screen === "results") { const ax = drawTrend(document.getElementById("td-chart"), TEST); drawLane(document.getElementById("td-lane"), ax); }
+  if (state.screen === "landing") drawTrend(document.getElementById("hero-chart"), TEST, { mini: true });
+}
+function fromHash() {
+  const [s, z, t] = location.hash.slice(1).split("-");
+  if (NOTES[s]) state.screen = s; if (z === "phone" || z === "desktop") state.size = z; if (t === "dark" || t === "light") state.theme = t;
+}
+document.querySelectorAll(".mockbar [data-ctl]").forEach((g) => g.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return; state[g.dataset.ctl] = b.dataset.v; apply();
+}));
+document.getElementById("notesBtn").addEventListener("click", (e) => {
+  const n = document.getElementById("notes"); n.hidden = !n.hidden; e.currentTarget.setAttribute("aria-pressed", String(!n.hidden));
+});
+document.getElementById("frame").addEventListener("click", (e) => {
+  const a = e.target.closest("a[href^='#']"); if (!a) return;
+  e.preventDefault(); const s = a.getAttribute("href").slice(1); if (NOTES[s]) { state.screen = s; apply(); }
+});
+new ResizeObserver(() => requestAnimationFrame(redraw)).observe(document.getElementById("frame"));
+
+buildShell(); buildOverview(); buildReport(); buildResults(); buildLanding();
+document.querySelectorAll("#ask-scope").forEach((b) => { b.textContent = ""; b.append(`All records, ${DATA.reports.length} reports`, el("span", { class: "muted", text: "Change" })); });
+fromHash(); apply();
+window.addEventListener("hashchange", () => { fromHash(); apply(); });
+</script>
+</body>
+</html>

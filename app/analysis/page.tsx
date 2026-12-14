@@ -213,7 +213,7 @@ const AnalysisPage = () => {
   };
 
   return (
-    <div className="fixed inset-0 top-4 md:top-16 bg-white dark:bg-gray-950 flex overflow-hidden">
+    <div className="fixed inset-x-0 top-14 bottom-16 lg:inset-y-0 lg:left-56 bg-white dark:bg-gray-950 flex overflow-hidden">
       {/* Loading overlay - no close button to prevent interruption */}
       <Loader 
         loadingStates={[

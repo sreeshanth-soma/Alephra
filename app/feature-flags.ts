@@ -5,7 +5,6 @@
 
 export const FEATURE_FLAGS = {
   // UI/UX Enhancements
-  MOBILE_BOTTOM_NAV: true,        // Show bottom navigation on mobile
   OFFLINE_INDICATOR: true,        // Show offline/online status
   ONBOARDING_TOUR: true,          // Show welcome tour for new users
   SWIPEABLE_CARDS: false,         // Enable swipe gestures (experimental)

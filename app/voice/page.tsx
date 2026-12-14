@@ -951,7 +951,7 @@ export default function VoiceAgentPage() {
 
   return (
     <>
-    <div className="fixed inset-0 bg-white dark:bg-gray-950 pt-14 pb-20 md:pb-4">
+    <div className="fixed inset-x-0 top-14 bottom-16 lg:inset-y-0 lg:left-56 bg-white dark:bg-gray-950">
       <div className="w-full h-full flex flex-col px-4 md:px-6 py-3 md:py-6 gap-2 md:gap-4 overflow-hidden">
         {/* Premium Header Section - Nivaran Style */}
         <div className="flex-shrink-0 text-center mb-1 md:mb-2">

@@ -207,32 +207,6 @@
     border-bottom: 2px solid #22c55e;
   }
 
-  /* Report card animations */
-  @keyframes subtle-pulse {
-    0%, 100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.6;
-    }
-  }
-
-  @keyframes gentle-bounce {
-    0%, 100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-4px);
-    }
-  }
-
-  .animate-subtle-pulse {
-    animation: subtle-pulse 2s ease-in-out infinite;
-  }
-
-  .animate-gentle-bounce {
-    animation: gentle-bounce 2s ease-in-out infinite;
-  }
 
   /* Professional shimmer animation for highlighting */
   @keyframes shimmer {
@@ -249,14 +223,6 @@
   }
 
   /* Hide scrollbar while maintaining scroll functionality */
-  .scrollbar-hide {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
-  }
-
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;  /* Chrome, Safari and Opera */
-  }
   
   /* Professional Medical Shadows */
   .medical-shadow-sm {
@@ -279,138 +245,65 @@
     box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
   }
   
-  /* Professional Medical Cards */
-  .medical-card {
-    @apply bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg medical-shadow;
-  }
-  
-  .medical-card-hover {
-    @apply medical-card transition-shadow duration-200 hover:medical-shadow-md;
-  }
-  
-  /* Medical Status Badges */
-  .medical-badge-normal {
-    @apply bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-800;
-  }
-  
-  .medical-badge-warning {
-    @apply bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800;
-  }
-  
-  .medical-badge-critical {
-    @apply bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800;
-  }
-  
-  /* Professional Medical Buttons */
-  .medical-btn-primary {
-    @apply bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg px-4 py-2 transition-colors duration-200 medical-shadow-sm;
-  }
-  
-  .medical-btn-secondary {
-    @apply bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-900 dark:text-gray-100 font-medium rounded-lg px-4 py-2 transition-colors duration-200;
-  }
 }
 
-@layer base {
-  :root {
-    --font-inter: 'Inter', sans-serif;
-    --font-poppins: 'Poppins', sans-serif;
-    --font-playfair: 'Playfair Display', serif;
-    
-    /* Professional Medical Color Palette */
-    --medical-primary: 0 102 204; /* #0066CC - Medical trust blue */
-    --medical-primary-light: 230 242 255; /* #E6F2FF - Light medical blue */
-    --medical-success: 0 168 107; /* #00A86B - Medical green */
-    --medical-warning: 255 149 0; /* #FF9500 - Medical alert */
-    --medical-critical: 220 53 69; /* #DC3545 - Medical emergency */
-    --medical-text: 33 37 41; /* #212529 - Professional dark gray */
-    --medical-bg: 248 249 250; /* #F8F9FA - Clean light gray */
-    --medical-border: 233 236 239; /* #E9ECEF - Subtle border */
-    --medical-neutral: 108 117 125; /* #6C757D - Neutral gray */
-  }
-  
-  .dark {
-    /* Dark mode medical colors - adjusted for dark backgrounds */
-    --medical-primary: 51 153 255; /* Lighter blue for dark mode */
-    --medical-primary-light: 26 51 77; /* Darker blue background */
-    --medical-success: 0 200 130; /* Brighter green for dark mode */
-    --medical-warning: 255 170 51; /* Brighter amber for dark mode */
-    --medical-critical: 255 77 94; /* Brighter red for dark mode */
-    --medical-text: 248 249 250; /* Light text for dark mode */
-    --medical-bg: 18 18 18; /* Dark background */
-    --medical-border: 52 58 64; /* Dark border */
-    --medical-neutral: 173 181 189; /* Light neutral for dark mode */
-  }
-}
 
   @layer base {
+    /* Alephra tokens ("clinical paper"). HSL triplets so Tailwind's /opacity modifiers work.
+       Light is the default; dark follows the system. Contrast checked to WCAG AA. */
     :root {
-      /* Light mode - original colors (good contrast + vibrant) */
-      --background: 0 0% 100%;
-      --foreground: 0 0% 5%;
-
-      --card: 0 0% 100%;
-      --card-foreground: 0 0% 5%;
-
+      --background: 75 18.2% 95.7%;        /* #F5F6F2 paper */
+      --foreground: 147 15.8% 11.2%;       /* #18211C ink */
+      --card: 0 0% 100%;                   /* #FFFFFF surface */
+      --card-foreground: 147 15.8% 11.2%;
       --popover: 0 0% 100%;
-      --popover-foreground: 0 0% 5%;
-
-      --primary: 0 0% 0%;
+      --popover-foreground: 147 15.8% 11.2%;
+      --primary: 158 49.6% 24.1%;          /* #1F5C46 deep green: actions, links, focus */
       --primary-foreground: 0 0% 100%;
-
-      --secondary: 0 0% 96%;
-      --secondary-foreground: 0 0% 10%;
-
-      --muted: 0 0% 96%;
-      --muted-foreground: 0 0% 46%;
-
-      --accent: 0 0% 96%;
-      --accent-foreground: 0 0% 10%;
-
-      --destructive: 0 84.2% 60.2%;
-      --destructive-foreground: 210 40% 98%;
-
-      --border: 0 0% 91%;
-      --input: 0 0% 91%;
-      --ring: 0 0% 0%;
-
+      --secondary: 84 12.8% 92.4%;         /* #ECEEE9 */
+      --secondary-foreground: 147 15.8% 11.2%;
+      --muted: 84 12.8% 92.4%;
+      --muted-foreground: 138 5.6% 35.3%;  /* #555F58 secondary text, 6.1:1 on paper */
+      --accent: 144 22.7% 91.4%;           /* #E4EEE8 hover and selected backgrounds */
+      --accent-foreground: 147 15.8% 11.2%;
+      --destructive: 4 76.5% 40%;          /* #B42318 */
+      --destructive-foreground: 0 0% 100%;
+      --border: 100 9.4% 87.5%;            /* #DEE2DC hairlines */
+      --line-strong: 120 6.7% 79.4%;       /* #C7CEC7 table heads, button borders */
+      --input: 133 3.7% 52.7%;             /* #828B84 field borders, 3.2:1 on paper */
+      --ring: 158 49.6% 24.1%;
+      --flag: 4 76.5% 40%;                 /* #B42318 results outside the range, always with a word */
+      --flag-tint: 6 70.4% 94.7%;          /* #FBEAE8 */
+      --band: 143 24.2% 87.1%;             /* #D6E6DC reference range in charts */
+      --series: 138 5.6% 35.3%;            /* #555F58 chart lines */
       --radius: 0.5rem;
     }
 
     .dark {
-      /* Dark mode - original colors (pure blacks, high contrast) */
-      --background: 0 0% 0%;
-      --foreground: 0 0% 98%;
-
-      --card: 0 0% 0%;
-      --card-foreground: 0 0% 98%;
-
-      --popover: 0 0% 0%;
-      --popover-foreground: 0 0% 98%;
-
-      --primary: 0 0% 100%;
-      --primary-foreground: 0 0% 0%;
-
-      --secondary: 0 0% 18%;
-      --secondary-foreground: 0 0% 98%;
-
-      --muted: 0 0% 18%;
-      --muted-foreground: 0 0% 65%;
-
-      --accent: 0 0% 18%;
-      --accent-foreground: 0 0% 98%;
-
-      --destructive: 0 62.8% 30.6%;
-      --destructive-foreground: 210 40% 98%;
-
-      --border: 0 0% 18%;
-      --input: 0 0% 18%;
-      --ring: 0 0% 100%;
-    }
-    
-    /* Instant theme switching - remove transitions for better performance */
-    * {
-      transition: none !important;
+      --background: 135 9.5% 8.2%;         /* #131714 */
+      --foreground: 108 10.6% 90.8%;       /* #E6EAE5 */
+      --card: 144 8.8% 11.2%;              /* #1A1F1C */
+      --card-foreground: 108 10.6% 90.8%;
+      --popover: 144 8.8% 11.2%;
+      --popover-foreground: 108 10.6% 90.8%;
+      --primary: 150 37.9% 62.7%;          /* #7CC4A0 */
+      --primary-foreground: 147 26.8% 8%;  /* #0F1A14 */
+      --secondary: 130 8.1% 14.5%;         /* #222823 */
+      --secondary-foreground: 108 10.6% 90.8%;
+      --muted: 130 8.1% 14.5%;
+      --muted-foreground: 133 5.3% 66.9%;  /* #A6AFA8 */
+      --accent: 152 19.5% 15.1%;           /* #1F2E27 */
+      --accent-foreground: 108 10.6% 90.8%;
+      --destructive: 5 81.7% 72.2%;        /* #F2877E */
+      --destructive-foreground: 5 30% 7.8%;
+      --border: 137 7.7% 17.8%;            /* #2A312C */
+      --line-strong: 140 7.2% 24.5%;       /* #3A433D */
+      --input: 132 4.3% 45.5%;             /* #6F7971 */
+      --ring: 150 37.9% 62.7%;
+      --flag: 5 81.7% 72.2%;               /* #F2877E */
+      --flag-tint: 6 34.9% 16.9%;          /* #3A1F1C */
+      --band: 150 23.4% 18.4%;             /* #243A2F */
+      --series: 133 5.3% 66.9%;
     }
   }
 

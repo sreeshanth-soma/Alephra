@@ -19,8 +19,9 @@ const config = {
     },
     extend: {
       fontFamily: {
-        'poppins': ['var(--font-poppins)', 'sans-serif'],
-        'playfair': ['var(--font-playfair)', 'serif'],
+        // Self-hosted in app/fonts (app/layout.tsx): Inter for the interface, Newsreader for page titles.
+        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-serif)', 'Georgia', 'serif'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -56,6 +57,14 @@ const config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        "line-strong": "hsl(var(--line-strong))",
+        // Results outside the reference range. Always shown with a word (High, Low), never colour alone.
+        flag: {
+          DEFAULT: "hsl(var(--flag))",
+          tint: "hsl(var(--flag-tint))",
+        },
+        band: "hsl(var(--band))",
+        series: "hsl(var(--series))",
       },
       borderRadius: {
         lg: "var(--radius)",
