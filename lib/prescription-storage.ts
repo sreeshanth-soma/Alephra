@@ -362,6 +362,11 @@ export class PrescriptionStorage {
     }
 
     // Always delete from IDB too
+    await this.forgetReport(id);
+  }
+
+  // Drop a report from this browser's copy of the list (IDB and memory), e.g. after the server deleted it.
+  async forgetReport(id: string): Promise<void> {
     if (typeof window !== 'undefined') {
         const stored = await idbStorage.get<any[]>(this.STORAGE_KEY) || [];
         const filtered = stored.filter((p: any) => p.id !== id);

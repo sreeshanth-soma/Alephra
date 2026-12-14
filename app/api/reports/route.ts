@@ -25,7 +25,8 @@ export async function GET(req: NextRequest) {
         user: { email: session.user.email }
       },
       orderBy: { uploadDate: 'desc' },
-      take: 20, // Max 20 reports
+      // Every report's details; with full=true (each file inline) only the 20 latest uploads, to keep the response small.
+      take: fetchFullData ? 20 : undefined,
       select: {
         id: true,
         fileName: true,

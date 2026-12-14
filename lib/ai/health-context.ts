@@ -12,7 +12,7 @@ import { cosineSimilarity, embedMany, type ModelMessage } from "ai";
 import { embeddingModel, embeddingProviderOptions } from "./models";
 import { reportToContext } from "./report-context";
 import type { ReportExtraction } from "./report-schema";
-import { STANDARD_TESTS, type StandardTestKey } from "./standard-tests";
+import { STANDARD_TESTS, testKey, type StandardTestKey } from "./standard-tests";
 
 /** What a report was read into at upload; summary comes from its own column. */
 export type ReportData = Omit<ReportExtraction, "isMedicalReport" | "rejectReason">;
@@ -127,8 +127,8 @@ function testGroups(reports: HealthReport[]): TestGroup[] {
   const groups = new Map<string, TestGroup>();
   for (const r of reports) {
     for (const t of r.data?.tests ?? []) {
-      const std = t.standardName && t.standardName !== "other" ? STANDARD_TESTS[t.standardName] : undefined;
-      const key = std ? t.standardName : `other:${t.name.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+      const key = testKey(t);
+      const std = key.startsWith("other:") ? undefined : STANDARD_TESTS[key as StandardTestKey];
       const label = std ? `${std.name} (${std.panel})` : t.section ? `${t.name} (${t.section})` : t.name;
       const g = groups.get(key) ?? { key, label, lines: [], points: [] };
       const asPrinted = std && t.name !== std.name ? `, printed as "${t.name}"` : "";

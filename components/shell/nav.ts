@@ -10,11 +10,11 @@ export type NavItem = {
   phone: boolean;
 };
 
-// Each item points at the page that exists today. Later step 6 phases move them to /reports, /results, /ask and /care,
+// Each item points at the page that exists today. Later step 6 phases move them to /results, /ask and /care,
 // and add Results once that page exists.
 export const NAV: NavItem[] = [
   { label: "Overview", href: "/dashboard", icon: LayoutGrid, match: ["/dashboard"], phone: true },
-  { label: "Reports", href: "/history", icon: FileText, match: ["/history", "/dashboard/timeline"], phone: true },
+  { label: "Reports", href: "/reports", icon: FileText, match: ["/reports"], phone: true },
   { label: "Ask", href: "/analysis", icon: MessageSquare, match: ["/analysis"], phone: true },
   { label: "Voice", href: "/voice", icon: Mic, match: ["/voice"], phone: true },
   { label: "Care", href: "/care-plan", icon: Pill, match: ["/care-plan"], phone: true },

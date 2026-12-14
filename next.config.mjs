@@ -8,6 +8,13 @@ const nextConfig = {
     experimental: {
         serverComponentsExternalPackages: ['sharp'],
     },
+    // Pages replaced in the step 6 redesign.
+    async redirects() {
+        return [
+            { source: '/history', destination: '/reports', permanent: true },
+            { source: '/dashboard/timeline', destination: '/reports', permanent: true },
+        ];
+    },
     images: {
         remotePatterns: [
             {

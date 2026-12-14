@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState, useEffect, useMemo, useCallback, Suspense } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useToast } from "@/components/ui/use-toast"
 import ReportComponent from "@/components/ReportComponent";
@@ -94,14 +94,25 @@ const AnalysisPage = () => {
     loadPrescriptions();
   }, []);
 
+  const openedReportId = useRef<string | null>(null);
   // Handle URL params for shared report
   useEffect(() => {
     const reportId = searchParams.get('reportId');
-    if (reportId && prescriptions.length > 0) {
+    // Applied once per report id, so the user can still clear the selection.
+    if (reportId && prescriptions.length > 0 && openedReportId.current !== reportId) {
+      openedReportId.current = reportId;
       const report = prescriptions.find(p => p.id === reportId);
       if (report) {
         setreportData(report.reportData);
         setSelectedPrescriptionId(report.id);
+      } else {
+        // The list holds the 20 latest uploads; an older report opened from Reports is fetched on its own.
+        prescriptionStorage.getPrescriptionById(reportId).then((found) => {
+          if (!found) return;
+          setPrescriptions((prev) => (prev.some((p) => p.id === found.id) ? prev : [...prev, found]));
+          setreportData(found.reportData);
+          setSelectedPrescriptionId(found.id);
+        });
       }
     }
   }, [searchParams, prescriptions]);
@@ -388,7 +399,7 @@ const AnalysisPage = () => {
 
           {/* Analytics Button */}
           <button
-            onClick={() => window.location.href = '/history'}
+            onClick={() => window.location.href = '/reports'}
             className="w-full group relative overflow-hidden"
           >
             <div className="relative px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg sm:rounded-xl border-2 border-black dark:border-white bg-white dark:bg-gray-950 hover:border-emerald-500 dark:hover:border-emerald-500 transition-all duration-300 shadow-sm hover:shadow-md">
@@ -398,8 +409,8 @@ const AnalysisPage = () => {
                   <BarChart3 className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-gray-600 dark:text-gray-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-500 transition-colors" strokeWidth={2} />
                 </div>
                 <div className="flex-1 text-left min-w-0">
-                  <p className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white tracking-tight truncate">Analytics</p>
-                  <p className="text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-500 mt-0 sm:mt-0.5 font-semibold tracking-wide uppercase truncate">Insights & Trends</p>
+                  <p className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white tracking-tight truncate">Reports</p>
+                  <p className="text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-500 mt-0 sm:mt-0.5 font-semibold tracking-wide uppercase truncate">All your reports</p>
                 </div>
                 <svg className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-gray-400 dark:text-gray-600 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
@@ -408,29 +419,6 @@ const AnalysisPage = () => {
             </div>
           </button>
 
-          {/* Timeline Button */}
-          <button
-            onClick={() => window.location.href = '/dashboard/timeline'}
-            className="w-full group relative overflow-hidden"
-          >
-            <div className="relative px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg sm:rounded-xl border-2 border-black dark:border-white bg-white dark:bg-gray-950 hover:border-emerald-500 dark:hover:border-emerald-500 transition-all duration-300 shadow-sm hover:shadow-md">
-              <div className="absolute inset-0 bg-gradient-to-r from-emerald-50/30 to-transparent dark:from-emerald-950/20 dark:to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-              <div className="relative flex items-center gap-2 sm:gap-2.5">
-                <div className="p-1.5 sm:p-2 rounded-md sm:rounded-lg bg-gray-100 dark:bg-gray-900 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/30 group-hover:scale-110 transition-all duration-300">
-                  <svg className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-gray-600 dark:text-gray-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <div className="flex-1 text-left min-w-0">
-                  <p className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white tracking-tight truncate">Timeline</p>
-                  <p className="text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-500 mt-0 sm:mt-0.5 font-semibold tracking-wide uppercase truncate">Report History</p>
-                </div>
-                <svg className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-gray-400 dark:text-gray-600 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
-              </div>
-            </div>
-          </button>
         </div>
 
         {/* Sidebar Footer */}

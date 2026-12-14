@@ -6,7 +6,7 @@ import { bytesToVector } from "./report-descriptor";
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
 /** extractedData as upload stores it (step 2 on), or null for older reports (no data, or medicines only). */
-function readData(extractedData: string | null, summary: string | null): ReportData | null {
+export function readReportData(extractedData: string | null, summary: string | null): ReportData | null {
   let parsed: any;
   try {
     parsed = extractedData ? JSON.parse(extractedData) : null;
@@ -63,7 +63,7 @@ export async function loadHealthRecords(email: string, selectedReportId?: string
   ]);
 
   const sorted = rows
-    .map((r) => ({ row: r, date: day(r.reportDate ?? r.uploadDate), data: readData(r.extractedData, r.summary) }))
+    .map((r) => ({ row: r, date: day(r.reportDate ?? r.uploadDate), data: readReportData(r.extractedData, r.summary) }))
     .sort((a, b) => a.date.localeCompare(b.date));
   const reports: HealthReport[] = sorted.map(({ row, date, data }, i) => ({
     id: `r${String(i + 1).padStart(2, "0")}`,

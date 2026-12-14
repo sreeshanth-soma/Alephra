@@ -176,3 +176,13 @@ export const STANDARD_TEST_KEYS = LIST.map(([key]) => key) as unknown as readonl
 export const STANDARD_TESTS: Record<StandardTestKey, { name: string; panel: string }> = Object.fromEntries(
   LIST.map(([key, name, panel]) => [key, { name, panel }]),
 ) as Record<StandardTestKey, { name: string; panel: string }>;
+
+/**
+ * The key a test's results are grouped by across reports: its standard name, or "other:" plus its printed name
+ * (lowercase, letters and digits only) when it has none. Chat and the report pages both group by this.
+ */
+export function testKey(t: { standardName?: string | null; name: string }): string {
+  return t.standardName && t.standardName !== "other" && Object.prototype.hasOwnProperty.call(STANDARD_TESTS, t.standardName)
+    ? t.standardName
+    : `other:${t.name.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+}

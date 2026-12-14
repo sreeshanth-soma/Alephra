@@ -12,6 +12,7 @@ import { FileUpload } from '@/components/ui/file-upload'
 import { useSession } from 'next-auth/react'
 import { SignInPromptModal } from '@/components/ui/signin-prompt-modal'
 import type { AnalyzeEvent } from '@/app/api/reports/analyze/route'
+import { analyzeReport, compressImage } from '@/lib/reports/analyze-client'
 import type { ReportExtraction } from '@/lib/ai/report-schema'
 
 type Props = {
@@ -58,7 +59,7 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
             }
 
             if (isValidImage) {
-                compressImage(file, setSelectedFile);
+                compressImage(file).then(setSelectedFile);
             }
 
             if (isValidDoc) {
@@ -70,66 +71,6 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
     function handleReportSelection(event: ChangeEvent<HTMLInputElement>): void {
         if (!event.target.files) return;
         handleSelectedFiles(Array.from(event.target.files));
-    }
-
-    function compressImage(file: File, callback: (compressedFile: File) => void) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            const img = new Image();
-            let objectUrl: string | null = null;
-            img.onload = () => {
-                try {
-                    const maxDimension = 1280; // Reduced from 2000 to save space
-                    const { width: origW, height: origH } = img;
-                    let targetW = origW;
-                    let targetH = origH;
-                    if (origW > maxDimension || origH > maxDimension) {
-                        const scale = Math.min(maxDimension / origW, maxDimension / origH);
-                        targetW = Math.round(origW * scale);
-                        targetH = Math.round(origH * scale);
-                    }
-
-                    const canvas = document.createElement('canvas');
-                    const ctx = canvas.getContext('2d');
-                    canvas.width = targetW;
-                    canvas.height = targetH;
-                    ctx!.drawImage(img, 0, 0, targetW, targetH);
-
-                    // Aggressive compression for database storage optimization
-                    const sizeMB = file.size / (1024 * 1024);
-                    // > 3MB: 0.3 quality | > 1MB: 0.4 quality | Default: 0.6
-                    const quality = sizeMB > 3 ? 0.3 : sizeMB > 1 ? 0.4 : 0.6;
-
-                    canvas.toBlob((blob) => {
-                        try {
-                            if (!blob) {
-                                // Fallback: if toBlob failed, use original file
-                                callback(file);
-                                return;
-                            }
-                            const compressedFile = new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
-                            callback(compressedFile);
-                        } finally {
-                            // Cleanup canvas resources
-                            canvas.width = 0;
-                            canvas.height = 0;
-                        }
-                    }, 'image/jpeg', quality);
-                } finally {
-                    // Cleanup image and revoke object URL if used
-                    img.onload = null as any;
-                    if (objectUrl) URL.revokeObjectURL(objectUrl);
-                }
-            };
-            // Prefer object URL to reduce base64 memory footprint when possible
-            if (file && 'createObjectURL' in URL) {
-                objectUrl = URL.createObjectURL(file);
-                img.src = objectUrl;
-            } else {
-                img.src = e.target!.result as string;
-            }
-        };
-        reader.readAsArrayBuffer(file);
     }
 
     // One request: the server reads the report, saves it, and streams test rows as they're read
@@ -166,36 +107,13 @@ const ReportComponent = ({ onReportConfirmation, onLoadingChange }: Props) => {
         onLoadingChange?.(true);
 
         try {
-            const body = new FormData();
-            body.append('file', selectedFile);
-            const response = await fetch('/api/reports/analyze', { method: 'POST', body });
-
-            if (!response.ok || !response.body) {
-                if (response.status === 401) {
+            const refused = await analyzeReport(selectedFile, handleEvent);
+            if (refused) {
+                if (refused.status === 401) {
                     setShowSignInPrompt(true);
                     return;
                 }
-                const errorData = await response.json().catch(() => null);
-                toast({
-                    variant: 'destructive',
-                    description: errorData?.error?.message ?? "Couldn't analyze this report. Please try again.",
-                    duration: 6000,
-                });
-                return;
-            }
-
-            const reader = response.body.getReader();
-            const decoder = new TextDecoder();
-            let buffered = '';
-            while (true) {
-                const { value, done } = await reader.read();
-                if (done) break;
-                buffered += decoder.decode(value, { stream: true });
-                const lines = buffered.split('\n');
-                buffered = lines.pop() ?? '';
-                for (const line of lines) {
-                    if (line.trim()) await handleEvent(JSON.parse(line) as AnalyzeEvent);
-                }
+                toast({ variant: 'destructive', description: refused.message, duration: 6000 });
             }
         } catch (error) {
             console.error("Error extracting details:", error);

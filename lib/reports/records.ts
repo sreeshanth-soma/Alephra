@@ -1,0 +1,130 @@
+// Reads one user's reports for the Reports pages, on the server. Read-only.
+import "server-only";
+import prisma from "@/lib/prisma";
+import { readReportData } from "@/lib/ai/health-records";
+import type { ReportData } from "@/lib/ai/health-context";
+import { testKey } from "@/lib/ai/standard-tests";
+import { isOutOfRange, reportTitle } from "./format";
+
+const day = (d: Date) => d.toISOString().slice(0, 10);
+
+/** The report's own date when one was printed; otherwise the day it was saved. */
+function dateOf(row: { reportDate: Date | null; uploadDate: Date }, data: ReportData | null) {
+  return { date: day(row.reportDate ?? row.uploadDate), dateIsPrinted: !!data?.reportDate };
+}
+
+export type ReportListItem = {
+  id: string;
+  date: string;
+  dateIsPrinted: boolean;
+  title: string;
+  facility: string;
+  fileName: string;
+  /** False for reports saved before reports were read into results: only their old text exists. */
+  read: boolean;
+  testCount: number;
+  outOfRange: number;
+  medicines: number;
+  hasFindings: boolean;
+};
+
+function listItem(row: { id: string; fileName: string; reportDate: Date | null; uploadDate: Date; extractedData: string | null; summary: string | null }): ReportListItem {
+  const data = readReportData(row.extractedData, row.summary);
+  return {
+    id: row.id,
+    ...dateOf(row, data),
+    title: data ? reportTitle(data.reportType, data.tests.map((t) => t.section)) : row.fileName,
+    facility: data?.facility ?? "",
+    fileName: row.fileName,
+    read: !!data,
+    testCount: data?.tests.length ?? 0,
+    outOfRange: data?.tests.filter((t) => isOutOfRange(t.flag)).length ?? 0,
+    medicines: data?.medicines.length ?? 0,
+    hasFindings: !!data?.notes,
+  };
+}
+
+/** Every report, newest first. */
+export async function listReports(email: string): Promise<ReportListItem[]> {
+  const rows = await prisma.medicalReport.findMany({
+    where: { user: { email } },
+    select: { id: true, fileName: true, reportDate: true, uploadDate: true, extractedData: true, summary: true },
+    orderBy: { uploadDate: "desc" },
+  });
+  return rows.map(listItem).sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export type ReportTest = ReportData["tests"][number] & {
+  /** The same test in the most recent earlier report, if any. */
+  previous?: { value: string; unit: string; date: string };
+};
+
+export type ReportDetail = ReportListItem & {
+  type: string;
+  summary: string;
+  notes: string;
+  tests: ReportTest[];
+  medicineList: ReportData["medicines"];
+  /** Old reports only: the text read when the report was saved. */
+  oldText: string;
+  /** What a share link shows (the API stores its own copy). */
+  shareText: string;
+  fileType: string;
+  fileSize: number | null;
+  uploadDate: string;
+  /** The original file is stored with the report and can be opened. */
+  hasFile: boolean;
+};
+
+export async function getReport(email: string, id: string): Promise<ReportDetail | null> {
+  const owner = { user: { email } };
+  const row = await prisma.medicalReport.findFirst({
+    where: { id, ...owner },
+    select: {
+      id: true, fileName: true, reportDate: true, uploadDate: true, extractedData: true, summary: true,
+      reportText: true, fileType: true, fileSize: true,
+    },
+  });
+  if (!row) return null;
+  const data = readReportData(row.extractedData, row.summary);
+  const item = listItem(row);
+
+  const [hasFile, others] = await Promise.all([
+    // fileUrl holds the whole file, so only ask whether it is there.
+    prisma.medicalReport.count({ where: { id, ...owner, fileUrl: { startsWith: "data:" } } }),
+    data?.tests.length
+      ? prisma.medicalReport.findMany({
+          where: { ...owner, id: { not: id } },
+          select: { reportDate: true, uploadDate: true, extractedData: true, summary: true },
+        })
+      : Promise.resolve([]),
+  ]);
+
+  // The latest earlier result of each test, grouped the way chat groups them.
+  const earlier = new Map<string, { value: string; unit: string; date: string }>();
+  for (const other of others) {
+    const otherData = readReportData(other.extractedData, other.summary);
+    const { date } = dateOf(other, otherData);
+    if (!otherData || date >= item.date) continue;
+    for (const t of otherData.tests) {
+      const key = testKey(t);
+      const seen = earlier.get(key);
+      if (!seen || seen.date < date) earlier.set(key, { value: t.value, unit: t.unit, date });
+    }
+  }
+
+  return {
+    ...item,
+    type: data?.reportType ?? "",
+    summary: row.summary ?? "",
+    notes: data?.notes ?? "",
+    tests: (data?.tests ?? []).map((t) => ({ ...t, previous: earlier.get(testKey(t)) })),
+    medicineList: data?.medicines ?? [],
+    oldText: data ? "" : row.reportText,
+    shareText: row.reportText,
+    fileType: row.fileType ?? "",
+    fileSize: row.fileSize,
+    uploadDate: day(row.uploadDate),
+    hasFile: hasFile > 0,
+  };
+}
