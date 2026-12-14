@@ -366,8 +366,8 @@ this Mac (questions 2-4 of a warm run; the first also embeds the standard test n
 | model to first word | 1.1-2.4 s |
 
 The benchmark measured only the last two. The database is in us-east-1 and every round trip from India costs 0.3-0.8 s;
-the app on Vercel in the same region should spend milliseconds there. The app's real time to first word needs a
-preview deployment and has not been measured yet.
+the app on Vercel in the same region should spend milliseconds there. Measured on a Vercel preview the next day: see
+"On Vercel" below.
 
 ### Accounts can't see each other's records
 Each account was asked directly about the other patient's distinctive records: A about dengue, metformin,
@@ -451,7 +451,37 @@ fully answers with no old-report line 6 of 6. Account A with its 2022 old report
 mentioned the old report.
 The raw answers from the real account are not kept in the repo: they are real health data.
 
+### On Vercel (preview deployment), 2026-12-14
+The branch as a Vercel preview, with settings for previews of this branch only: the Azure keys, and a `DATABASE_URL`
+pointing at the Neon branch (production keeps the live database). Checked before any test: signed in as account A,
+the preview lists A's seeded reports, which exist only on the branch. Requests were sent from this Mac in India with
+the same signed-in test accounts, through Vercel's deployment protection with an automation bypass secret. They enter
+Vercel in Mumbai (`bom1`) and run in `iad1`, the same AWS region as the database.
+
+The question set, account A (`chat-2026-12-14-phase4-preview.json`):
+
+| | accuracy | worst kind | other patient's data | errors | 1st word p50 | p90 |
+|---|---|---|---|---|---|---|
+| Phase 3, the module on its own (patient 2, 3 runs) | 99.3% (144) | trend 93.3% | 0 | 0 | 1.48 s | 1.94 s |
+| App on this Mac (patient 2, 3 runs) | 99.3% (144) | value 94.4% | 0 | 1 | 6.76 s | 13.24 s |
+| App on the Vercel preview (patient 2, 3 runs) | 100% (144) | 100% | 0 | 0 | 1.28 s | 1.71 s |
+
+Follow-up turns: first word 1.20 s p50; whole answer 2.08 s p50. This includes the trip from India to Vercel, and it
+meets the Phase 1 rule's speed bar (p90 within 3 s) in the deployed app.
+
+Upload, account D, 2 runs per file (on this Mac, from the list above, for comparison):
+
+| | first test rows | last test row | saved |
+|---|---|---|---|
+| `lab-report.pdf` on this Mac | 9.4 s | 15.0 s | 24.1 s |
+| `lab-report.pdf` on the preview | 3.9-5.6 s | 9.6-11.0 s | 11.7-13.8 s |
+| `lab-photo.jpg` on this Mac | 7.1 s | 12.7 s | 21.3 s |
+| `lab-photo.jpg` on the preview | 4.4-4.9 s | 9.6-10.7 s | 11.9-13.5 s |
+
+All 4 uploads were stored with 23 tests, 3 medicines and the report vector. Saving takes about 2-3 s after the last
+row, down from about 9 s from this Mac.
+
 ### Limits
-- All times are from this Mac in India, against a database in us-east-1. The app's real time to first word and upload
-  time need a Vercel preview.
+- Times on this Mac are from India against a database in us-east-1; the Vercel numbers above are the ones users see.
+  Both are from one connection in India.
 - The real-account check is 16 questions on one account with two old reports.
