@@ -65,6 +65,7 @@ const config = {
         },
         band: "hsl(var(--band))",
         series: "hsl(var(--series))",
+        med: "hsl(var(--med))",
       },
       borderRadius: {
         lg: "var(--radius)",

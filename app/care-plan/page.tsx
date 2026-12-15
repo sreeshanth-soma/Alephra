@@ -394,12 +394,11 @@ export default function CarePlanPage() {
         </div>
 
         {/* Stats Bar */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-gray-200 dark:bg-gray-800 mb-12 rounded-xl overflow-hidden">
+        <div className="grid grid-cols-3 gap-px bg-gray-200 dark:bg-gray-800 mb-12 rounded-xl overflow-hidden">
           {[
             { label: 'Medications', value: medications.length },
             { label: 'Health Goals', value: healthGoals.length },
-            { label: 'Appointments', value: appointments.length },
-            { label: 'Adherence', value: '92%' }
+            { label: 'Appointments', value: appointments.length }
           ].map((stat, index) => (
             <div
               key={index}

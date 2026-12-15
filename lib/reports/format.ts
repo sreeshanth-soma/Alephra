@@ -73,3 +73,6 @@ export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n ==
 export function formatBytes(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+/** A test's address on the Results pages, from its grouping key: "creatinine", "other-vitamind3", "entered-hdl". */
+export const resultSlug = (key: string) => key.replace(/^(other|entered):/, "$1-");

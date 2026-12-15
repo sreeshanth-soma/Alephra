@@ -59,28 +59,35 @@ export function ReportList({ reports }: { reports: ReportListItem[] }) {
             <h2 id={`y-${year}`} className="mb-2 text-[15px] font-semibold">
               {year}
             </h2>
-            <ul className="border-b border-border">
-              {inYear.map((r) => (
-                <li key={r.id}>
-                  <Link
-                    href={`/reports/${r.id}`}
-                    className="group grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 border-t border-border px-0.5 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:grid-cols-[108px_minmax(0,1fr)_auto] sm:items-baseline sm:gap-x-4"
-                  >
-                    <span className="row-start-2 text-[13px] tabular-nums text-muted-foreground sm:row-start-1">{formatDate(r.date)}</span>
-                    <span className="col-start-1 row-start-1 min-w-0 text-sm font-medium sm:col-start-2">
-                      <span className="group-hover:underline">{r.title}</span>
-                      {r.facility && <span className="block font-normal text-muted-foreground sm:ml-1.5 sm:inline">{r.facility}</span>}
-                    </span>
-                    <span className="col-start-2 row-span-2 row-start-1 self-start whitespace-nowrap text-right text-[13px] sm:col-start-3 sm:row-span-1 sm:self-auto">
-                      {status(r)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <ReportRows reports={inYear} />
           </section>
         ))}
       </div>
     </>
+  );
+}
+
+/** Report rows: date, name and lab, and what the report holds. */
+export function ReportRows({ reports }: { reports: ReportListItem[] }) {
+  return (
+    <ul className="border-b border-border">
+      {reports.map((r) => (
+        <li key={r.id}>
+          <Link
+            href={`/reports/${r.id}`}
+            className="group grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 border-t border-border px-0.5 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:grid-cols-[108px_minmax(0,1fr)_auto] sm:items-baseline sm:gap-x-4"
+          >
+            <span className="row-start-2 text-[13px] tabular-nums text-muted-foreground sm:row-start-1">{formatDate(r.date)}</span>
+            <span className="col-start-1 row-start-1 min-w-0 text-sm font-medium sm:col-start-2">
+              <span className="group-hover:underline">{r.title}</span>
+              {r.facility && <span className="block font-normal text-muted-foreground sm:ml-1.5 sm:inline">{r.facility}</span>}
+            </span>
+            <span className="col-start-2 row-span-2 row-start-1 self-start whitespace-nowrap text-right text-[13px] sm:col-start-3 sm:row-span-1 sm:self-auto">
+              {status(r)}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

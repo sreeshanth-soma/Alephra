@@ -13,6 +13,7 @@ const nextConfig = {
         return [
             { source: '/history', destination: '/reports', permanent: true },
             { source: '/dashboard/timeline', destination: '/reports', permanent: true },
+            { source: '/dashboard/labs', destination: '/results', permanent: true },
         ];
     },
     images: {

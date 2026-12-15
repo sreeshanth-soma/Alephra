@@ -1,5 +1,7 @@
+import Link from "next/link";
 import type { ReportExtraction } from "@/lib/ai/report-schema";
-import { formatDate, isNumeric, isOutOfRange, sectionHeading } from "@/lib/reports/format";
+import { testKey } from "@/lib/ai/standard-tests";
+import { formatDate, isNumeric, isOutOfRange, resultSlug, sectionHeading } from "@/lib/reports/format";
 import { FlagBadge } from "@/components/ui/flag-badge";
 import { cn } from "@/lib/utils";
 import { RangeRuler } from "./range-ruler";
@@ -9,8 +11,9 @@ type Test = ReportExtraction["tests"][number] & { previous?: { value: string; un
 /**
  * A report's results, one table per panel as printed: value, unit, the lab's range, and the flag in words.
  * On phones each row becomes a two-line block. `showPrevious` adds the same test from the latest earlier report.
+ * `linkTests` links each test name to its history on the Results pages.
  */
-export function ResultsTable({ tests, showPrevious = false }: { tests: Test[]; showPrevious?: boolean }) {
+export function ResultsTable({ tests, showPrevious = false, linkTests = false }: { tests: Test[]; showPrevious?: boolean; linkTests?: boolean }) {
   const sections: { name: string; tests: Test[] }[] = [];
   for (const t of tests) {
     const name = sectionHeading(t.section);
@@ -44,7 +47,16 @@ export function ResultsTable({ tests, showPrevious = false }: { tests: Test[]; s
                   )}
                 >
                   <th scope="row" className="border-b border-border px-3 py-[11px] text-left font-medium max-sm:block max-sm:border-0 max-sm:p-0">
-                    {t.name}
+                    {linkTests ? (
+                      <Link
+                        href={`/results/${resultSlug(testKey(t))}`}
+                        className="rounded hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {t.name}
+                      </Link>
+                    ) : (
+                      t.name
+                    )}
                   </th>
                   <td
                     className={cn(

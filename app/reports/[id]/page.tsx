@@ -84,7 +84,7 @@ export default async function ReportPage({ params }: { params: { id: string } })
         </section>
       )}
 
-      {r.tests.length > 0 && <ResultsTable tests={r.tests} showPrevious />}
+      {r.tests.length > 0 && <ResultsTable tests={r.tests} showPrevious linkTests />}
 
       {r.medicineList.length > 0 && (
         <Section title="Medicines">
