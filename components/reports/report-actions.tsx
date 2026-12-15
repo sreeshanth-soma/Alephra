@@ -112,8 +112,7 @@ export function ShareReport({ report }: { report: { id: string; fileName: string
         <DialogHeader>
           <DialogTitle>Share this report</DialogTitle>
           <DialogDescription>
-            Anyone with the link can read the report&apos;s summary and text until it expires. They can&apos;t see your other
-            reports.
+            Anyone with the link can read a copy of this report until the link expires. They can&apos;t see your other reports.
           </DialogDescription>
         </DialogHeader>
 

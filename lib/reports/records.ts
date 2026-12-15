@@ -5,6 +5,7 @@ import { readReportData } from "@/lib/ai/health-records";
 import type { ReportData } from "@/lib/ai/health-context";
 import { testKey } from "@/lib/ai/standard-tests";
 import { isOutOfRange, reportTitle } from "./format";
+import { SHARED_FORMAT, type SharedReport } from "./shared";
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -67,7 +68,7 @@ export type ReportDetail = ReportListItem & {
   medicineList: ReportData["medicines"];
   /** Old reports only: the text read when the report was saved. */
   oldText: string;
-  /** What a share link shows (the API stores its own copy). */
+  /** What a share link copies (the API stores its own copy): the snapshot as JSON, or an old report's text. */
   shareText: string;
   fileType: string;
   fileSize: number | null;
@@ -121,7 +122,18 @@ export async function getReport(email: string, id: string): Promise<ReportDetail
     tests: (data?.tests ?? []).map((t) => ({ ...t, previous: earlier.get(testKey(t)) })),
     medicineList: data?.medicines ?? [],
     oldText: data ? "" : row.reportText,
-    shareText: row.reportText,
+    shareText: data
+      ? JSON.stringify({
+          format: SHARED_FORMAT,
+          title: item.title,
+          date: item.date,
+          dateIsPrinted: item.dateIsPrinted,
+          facility: item.facility,
+          tests: data.tests,
+          medicines: data.medicines,
+          notes: data.notes ?? "",
+        } satisfies SharedReport)
+      : row.reportText,
     fileType: row.fileType ?? "",
     fileSize: row.fileSize,
     uploadDate: day(row.uploadDate),

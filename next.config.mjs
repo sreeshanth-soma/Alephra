@@ -19,6 +19,8 @@ const nextConfig = {
             { source: '/voice', destination: '/ask?voice=1', permanent: true },
             { source: '/care-plan', destination: '/care', permanent: true },
             { source: '/dashboard/vitals', destination: '/care#vitals', permanent: true },
+            // The story page made claims nobody had checked; the landing page says what Alephra does.
+            { source: '/impact', destination: '/', permanent: true },
         ];
     },
     images: {

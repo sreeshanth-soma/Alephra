@@ -19,7 +19,8 @@ const serif = localFont({ src: "./fonts/newsreader-latin-opsz.woff2", variable: 
 
 export const metadata: Metadata = {
   title: "Alephra",
-  description: "AI-powered medical report analysis and insights",
+  description:
+    "Upload a PDF or a photo of a lab report. See every result against the lab's own range, follow each test over time, and ask about your own records.",
   manifest: "/manifest.json",
   icons: {
     icon: [
