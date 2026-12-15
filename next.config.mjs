@@ -17,6 +17,8 @@ const nextConfig = {
             // Query strings carry over, so /analysis?reportId=… opens that report in Ask.
             { source: '/analysis', destination: '/ask', permanent: true },
             { source: '/voice', destination: '/ask?voice=1', permanent: true },
+            { source: '/care-plan', destination: '/care', permanent: true },
+            { source: '/dashboard/vitals', destination: '/care#vitals', permanent: true },
         ];
     },
     images: {

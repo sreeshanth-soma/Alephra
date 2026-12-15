@@ -6,7 +6,7 @@ import { listReports } from "@/lib/reports/records";
 import { loadCarePlanMedicines, loadUpcoming, type Upcoming } from "@/lib/reports/overview";
 import { requireEmail } from "@/lib/reports/session";
 import { formatDate, isOutOfRange, plural } from "@/lib/reports/format";
-import { addDuration, isOngoing, type PrescribedMedicine } from "@/lib/reports/medicines";
+import { medicineDetail } from "@/lib/reports/medicines";
 import { rangeWords, seriesOf } from "@/lib/reports/series";
 import { Page, PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
@@ -100,14 +100,6 @@ function OutOfRange({ tests, today }: { tests: TestHistory[]; today: string }) {
       )}
     </div>
   );
-}
-
-function medicineDetail(m: PrescribedMedicine, prescribed: string, today: string) {
-  const end = isOngoing(m.duration) ? null : addDuration(prescribed, m.duration);
-  const how = m.frequency || "";
-  if (!end) return { text: [how, isOngoing(m.duration) ? "ongoing" : ""].filter(Boolean).join(", "), ended: false };
-  if (end < today) return { text: [how, `${m.duration.toLowerCase()} course, ended ${formatDate(end)}`].filter(Boolean).join(", "), ended: true };
-  return { text: [how, `until ${formatDate(end)}`].filter(Boolean).join(", "), ended: false };
 }
 
 function UpcomingRow({ u }: { u: Upcoming }) {
@@ -206,7 +198,7 @@ export default async function Overview() {
                 )}
                 {carePlanMeds.length > 0 && (
                   <>
-                    <h3 className="mb-1.5 mt-5 text-[13px] font-semibold text-muted-foreground">Added in your care plan</h3>
+                    <h3 className="mb-1.5 mt-5 text-[13px] font-semibold text-muted-foreground">Added by you</h3>
                     <ul>
                       {carePlanMeds.map((m) => (
                         <li key={m.id} className="border-t border-border py-[11px] last:border-b">
@@ -238,7 +230,7 @@ export default async function Overview() {
               <Empty title="Nothing scheduled">
                 <p>Add a reminder for a medicine or a test, or an upcoming appointment.</p>
                 <Button asChild variant="outline" className="mt-3.5">
-                  <Link href="/care">Add a reminder</Link>
+                  <Link href="/care#reminders">Add a reminder</Link>
                 </Button>
               </Empty>
             )}

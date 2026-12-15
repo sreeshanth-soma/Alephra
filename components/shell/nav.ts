@@ -10,14 +10,13 @@ export type NavItem = {
   phone: boolean;
 };
 
-// Until phase 6 merges them, Care is two pages: /care (the old dashboard's reminders, appointments, vitals and
-// prescriptions) and /care-plan. Voice is Ask's microphone.
+// Care holds medicines, reminders, appointments and vitals. Voice is Ask's microphone.
 export const NAV: NavItem[] = [
   { label: "Overview", href: "/dashboard", icon: LayoutGrid, match: ["/dashboard"], phone: true },
   { label: "Reports", href: "/reports", icon: FileText, match: ["/reports"], phone: true },
   { label: "Results", href: "/results", icon: Activity, match: ["/results"], phone: true },
   { label: "Ask", href: "/ask", icon: MessageSquare, match: ["/ask"], phone: true },
-  { label: "Care", href: "/care", icon: Pill, match: ["/care", "/care-plan", "/dashboard/vitals"], phone: true },
+  { label: "Care", href: "/care", icon: Pill, match: ["/care"], phone: true },
 ];
 
 const under = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(prefix + "/");

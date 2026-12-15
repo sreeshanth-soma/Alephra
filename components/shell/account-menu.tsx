@@ -25,8 +25,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { clearAllAlephraData } from "@/lib/localStorage";
-import { CONVERSATION_KEYS, signOutAndForget } from "@/lib/sign-out";
+import { prescriptionStorage } from "@/lib/prescription-storage";
+import { BROWSER_COPY_KEYS, signOutAndForget } from "@/lib/sign-out";
 import { cn } from "@/lib/utils";
 
 /** Account menu: theme, clearing this device's saved entries, and sign-out. `compact` shows only the avatar. */
@@ -89,8 +89,9 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
           <DialogHeader>
             <DialogTitle>Clear data saved on this device?</DialogTitle>
             <DialogDescription>
-              This removes the vitals, lab entries, reminders and appointments you added in this browser, and your Ask
-              conversation. Your uploaded reports stay in your account. This can&apos;t be undone.
+              This removes what Alephra keeps in this browser: your Ask conversation, copies of your records, and any
+              reminders and appointments that were saved only here. Everything in your account stays, including your
+              reports, vitals and what you added on Care. This can&apos;t be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -99,9 +100,9 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
             </DialogClose>
             <Button
               variant="destructive"
-              onClick={() => {
-                clearAllAlephraData();
-                for (const key of CONVERSATION_KEYS) localStorage.removeItem(key);
+              onClick={async () => {
+                for (const key of [...BROWSER_COPY_KEYS, "alephra.reminders", "alephra.appointments"]) localStorage.removeItem(key);
+                await prescriptionStorage.clearAllPrescriptions().catch(() => {});
                 // Pages read these entries once on load, so reload to show the cleared state.
                 window.location.reload();
               }}

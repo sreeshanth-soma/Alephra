@@ -1,156 +1,42 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
-import { PrismaClient } from "@prisma/client";
-import { google } from "googleapis";
+// Reminders the user adds on Care. Alephra lists them; notifications come from the user's own calendar.
+import { NextRequest } from "next/server";
+import prisma from "@/lib/prisma";
+import { fail, sessionUserId, text } from "@/lib/api";
 
-const prisma = new PrismaClient();
+export const dynamic = "force-dynamic";
 
-export async function GET(req: NextRequest) {
-  try {
-    const session = await getServerSession(authOptions);
-    
-    if (!session?.user?.email) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
-    }
+const instant = (v: unknown) => (typeof v === "string" && !Number.isNaN(Date.parse(v)) ? new Date(v) : null);
 
-    // Optimized: Single query, active reminders only
-    const reminders = await prisma.reminder.findMany({
-      where: { 
-        user: { email: session.user.email },
-        isCompleted: false // Only show active reminders
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 30, // Max 30 reminders
-    });
-
-    return NextResponse.json({ reminders });
-  } catch (error) {
-    console.error("Error fetching reminders:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch reminders" },
-      { status: 500 }
-    );
-  }
+export async function POST(req: NextRequest) {
+  const userId = await sessionUserId();
+  if (!userId) return fail(401, "unauthorized", "Sign in to add reminders.");
+  const body = await req.json().catch(() => null);
+  const title = text(body?.title, 200),
+    note = text(body?.note ?? "", 500),
+    at = instant(body?.at);
+  if (!title || note === null || !at) return fail(400, "invalid", "Add what to be reminded of, and a date and time.");
+  const reminder = await prisma.reminder.create({
+    data: { userId, title, description: note || null, reminderTime: at },
+    select: { id: true },
+  });
+  return Response.json({ id: reminder.id });
 }
 
-export async function POST(request: NextRequest) {
-  try {
-    const session = await getServerSession(authOptions);
-    
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const { title, description, reminderTime } = await request.json();
-
-    // Create reminder in database
-    const reminder = await prisma.reminder.create({
-      data: {
-        title,
-        description,
-        reminderTime: new Date(reminderTime),
-        userId: session.user.id,
-      },
-    });
-
-    let googleEventId = null;
-
-    // Try to create Google Calendar event
-    try {
-      // Get user's access token from database (if using database sessions)
-      // For JWT sessions, we'll get it from the token
-      const oauth2Client = new google.auth.OAuth2(
-        process.env.GOOGLE_CLIENT_ID,
-        process.env.GOOGLE_CLIENT_SECRET
-      );
-
-      // For now, we'll skip Google Calendar creation and just create local reminders
-      // This can be enhanced later with proper token management
-      console.log("Reminder created locally:", reminder.id);
-
-      /* TODO: Implement Google Calendar integration
-      oauth2Client.setCredentials({
-        access_token: userAccessToken,
-        refresh_token: userRefreshToken,
-      });
-
-      const calendar = google.calendar({ version: "v3", auth: oauth2Client });
-
-      const reminderDate = new Date(reminderTime);
-      const endTime = new Date(reminderDate.getTime() + 15 * 60000); // 15 minutes duration
-
-      const event = {
-        summary: `💊 ${title}`,
-        description: `Medical Reminder: ${description || title}`,
-        start: {
-          dateTime: reminderDate.toISOString(),
-          timeZone: "America/New_York",
-        },
-        end: {
-          dateTime: endTime.toISOString(),
-          timeZone: "America/New_York",
-        },
-        reminders: {
-          useDefault: false,
-          overrides: [
-            { method: "popup", minutes: 0 }, // Immediate notification
-            { method: "email", minutes: 10 }, // 10 minutes before
-          ],
-        },
-        colorId: "11", // Red color for medical reminders
-      };
-
-      const response = await calendar.events.insert({
-        calendarId: "primary",
-        requestBody: event,
-      });
-
-      googleEventId = response.data.id;
-      */
-
-    } catch (calendarError) {
-      console.error("Google Calendar error:", calendarError);
-      // Continue without calendar integration for now
-    }
-
-    return NextResponse.json({ 
-      reminder,
-      googleEventId,
-      message: "Reminder created successfully. Google Calendar integration coming soon!"
-    });
-  } catch (error) {
-    console.error("Reminder creation error:", error);
-    return NextResponse.json({ error: "Failed to create reminder" }, { status: 500 });
-  }
+/** Mark a reminder done, or not done. */
+export async function PATCH(req: NextRequest) {
+  const userId = await sessionUserId();
+  if (!userId) return fail(401, "unauthorized", "Sign in to change reminders.");
+  const body = await req.json().catch(() => null);
+  if (typeof body?.id !== "string" || typeof body?.done !== "boolean") return fail(400, "invalid", "Missing the reminder.");
+  const { count } = await prisma.reminder.updateMany({ where: { id: body.id, userId }, data: { isCompleted: body.done } });
+  return count ? Response.json({ ok: true }) : fail(404, "not_found", "That reminder no longer exists.");
 }
 
-export async function PATCH(request: NextRequest) {
-  try {
-    const session = await getServerSession(authOptions);
-    
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const { id, isCompleted } = await request.json();
-
-    const reminder = await prisma.reminder.update({
-      where: {
-        id,
-        userId: session.user.id, // Ensure user can only update their own reminders
-      },
-      data: {
-        isCompleted,
-      },
-    });
-
-    return NextResponse.json({ reminder });
-  } catch (error) {
-    console.error("Reminder update error:", error);
-    return NextResponse.json({ error: "Failed to update reminder" }, { status: 500 });
-  }
+export async function DELETE(req: NextRequest) {
+  const userId = await sessionUserId();
+  if (!userId) return fail(401, "unauthorized", "Sign in to change reminders.");
+  const id = req.nextUrl.searchParams.get("id");
+  if (!id) return fail(400, "invalid", "Missing the reminder.");
+  const { count } = await prisma.reminder.deleteMany({ where: { id, userId } });
+  return count ? Response.json({ ok: true }) : fail(404, "not_found", "That reminder no longer exists.");
 }

@@ -13,6 +13,29 @@ export async function sessionUser(): Promise<{ email: string; name: string | nul
 }
 
 /**
+ * The signed-in user's database id, by email. The session's own user.id is the Google account id, not this one.
+ * Creates the row on first use, as the report, lab and vitals routes do.
+ */
+export async function sessionUserId(): Promise<string | null> {
+  const user = await sessionUser();
+  if (!user) return null;
+  const row = await prisma.user.upsert({
+    where: { email: user.email },
+    update: {},
+    create: { email: user.email, name: user.name, image: user.image },
+    select: { id: true },
+  });
+  return row.id;
+}
+
+/** A trimmed string of at most max characters, or null when it isn't one. */
+export function text(value: unknown, max: number): string | null {
+  if (typeof value !== "string") return null;
+  const t = value.trim();
+  return t.length <= max ? t : null;
+}
+
+/**
  * Uses allowed per user per day (India time), so one account can't run up the Azure and Sarvam bills.
  * chat: chat and voice answers. report: report uploads and reading medicines. speech: speech-to-text and text-to-speech.
  */

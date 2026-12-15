@@ -1,6 +1,8 @@
 // When each medicine was prescribed, from the medicines read off uploaded prescriptions. Shared by server and
 // client components. It says what was prescribed and for how long, never whether it was taken.
 
+import { formatDate } from "./format";
+
 export type PrescribedMedicine = { name: string; dosage: string; frequency: string; duration: string };
 
 export type MedicineSpan = {
@@ -35,6 +37,15 @@ export function addDuration(start: string, duration: string): string | null {
   if (unit === "month") d.setUTCMonth(d.getUTCMonth() + n);
   if (unit === "year") d.setUTCFullYear(d.getUTCFullYear() + n);
   return d.toISOString().slice(0, 10);
+}
+
+/** "Twice daily, until 10 Apr 2026" for a medicine on a prescription dated `prescribed`; ended is true once the course is over. */
+export function medicineDetail(m: PrescribedMedicine, prescribed: string, today: string) {
+  const end = isOngoing(m.duration) ? null : addDuration(prescribed, m.duration);
+  const how = m.frequency || "";
+  if (!end) return { text: [how, isOngoing(m.duration) ? "ongoing" : ""].filter(Boolean).join(", "), ended: false };
+  if (end < today) return { text: [how, `${m.duration.toLowerCase()} course, ended ${formatDate(end)}`].filter(Boolean).join(", "), ended: true };
+  return { text: [how, `until ${formatDate(end)}`].filter(Boolean).join(", "), ended: false };
 }
 
 /**

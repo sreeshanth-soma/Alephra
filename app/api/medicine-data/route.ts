@@ -1,94 +1,36 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+// Whether the user has a medicine at home. Kept per medicine name, beside the old cabinet's other saved fields.
+import { NextRequest } from "next/server";
 import prisma from "@/lib/prisma";
+import { fail, sessionUser, text } from "@/lib/api";
 
-// GET /api/medicine-data - Fetch user's medicine data
-export async function GET(req: NextRequest) {
+export const dynamic = "force-dynamic";
+
+const STATUSES = ["In Stock", "Low Stock", "Out of Stock"];
+
+function parseObject(json: string | undefined): Record<string, unknown> {
   try {
-    const session = await getServerSession(authOptions);
-    
-    if (!session?.user?.email) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
-    }
-
-    const medicineData = await prisma.medicineData.findUnique({
-      where: { userEmail: session.user.email }
-    });
-
-    if (!medicineData) {
-      return NextResponse.json({
-        medicineData: {
-          stock: {},
-          frequency: {},
-          favorites: []
-        }
-      });
-    }
-
-    return NextResponse.json({
-      medicineData: {
-        stock: JSON.parse(medicineData.stock),
-        frequency: JSON.parse(medicineData.frequency),
-        favorites: JSON.parse(medicineData.favorites)
-      }
-    });
-  } catch (error) {
-    console.error("Error fetching medicine data:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch medicine data" },
-      { status: 500 }
-    );
+    const v = json ? JSON.parse(json) : {};
+    return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  } catch {
+    return {};
   }
 }
 
-// POST /api/medicine-data - Update medicine data
-export async function POST(req: NextRequest) {
-  try {
-    const session = await getServerSession(authOptions);
-    
-    if (!session?.user?.email) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
-    }
+/** Set one medicine's stock status. Other medicines, and the saved frequency and favourites, are left as they are. */
+export async function PATCH(req: NextRequest) {
+  const user = await sessionUser();
+  if (!user) return fail(401, "unauthorized", "Sign in to change medicines.");
+  const body = await req.json().catch(() => null);
+  const name = text(body?.name, 200);
+  if (!name || !STATUSES.includes(body?.status)) return fail(400, "invalid", "Missing the medicine or its status.");
 
-    const body = await req.json();
-    const { stock, frequency, favorites } = body;
-
-    // Upsert medicine data
-    const medicineData = await prisma.medicineData.upsert({
-      where: { userEmail: session.user.email },
-      update: {
-        stock: JSON.stringify(stock || {}),
-        frequency: JSON.stringify(frequency || {}),
-        favorites: JSON.stringify(favorites || [])
-      },
-      create: {
-        userEmail: session.user.email,
-        stock: JSON.stringify(stock || {}),
-        frequency: JSON.stringify(frequency || {}),
-        favorites: JSON.stringify(favorites || [])
-      }
-    });
-
-    return NextResponse.json({
-      medicineData: {
-        stock: JSON.parse(medicineData.stock),
-        frequency: JSON.parse(medicineData.frequency),
-        favorites: JSON.parse(medicineData.favorites)
-      }
-    });
-  } catch (error) {
-    console.error("Error saving medicine data:", error);
-    return NextResponse.json(
-      { error: "Failed to save medicine data" },
-      { status: 500 }
-    );
-  }
+  const row = await prisma.medicineData.findUnique({ where: { userEmail: user.email }, select: { stock: true } });
+  const stock = parseObject(row?.stock);
+  stock[name] = { status: body.status, quantity: body.status === "Out of Stock" ? 0 : body.status === "Low Stock" ? 5 : 30 };
+  await prisma.medicineData.upsert({
+    where: { userEmail: user.email },
+    update: { stock: JSON.stringify(stock) },
+    create: { userEmail: user.email, stock: JSON.stringify(stock), frequency: "{}", favorites: "[]" },
+  });
+  return Response.json({ ok: true });
 }
-

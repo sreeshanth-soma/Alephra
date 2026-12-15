@@ -1,175 +1,61 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+// Vitals the user records on Care. Heart rate and SpO2 are required by the table; the rest are optional.
+import { NextRequest } from "next/server";
 import prisma from "@/lib/prisma";
+import { fail, sessionUserId } from "@/lib/api";
 
-// GET /api/vitals - Fetch user's vitals
-export async function GET(req: NextRequest) {
-  try {
-    const session = await getServerSession(authOptions);
-    
-    if (!session?.user?.email) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
-    }
+export const dynamic = "force-dynamic";
 
-    // Optimized: Single query with relation, limited to last 90 days
-    const ninetyDaysAgo = new Date();
-    ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
-
-    const vitals = await prisma.vital.findMany({
-      where: { 
-        user: { email: session.user.email },
-        date: { gte: ninetyDaysAgo } // Only last 90 days
-      },
-      orderBy: { date: 'desc' },
-      take: 100, // Max 100 records
-    });
-
-    // Transform to match frontend format
-    const formattedVitals = vitals.map(v => ({
-      time: v.date.toISOString().split('T')[0],
-      date: v.date.toISOString().split('T')[0],
-      hr: v.heartRate,
-      spo2: v.spo2,
-      ...(v.bpSystolic && v.bpDiastolic && {
-        bp: { systolic: v.bpSystolic, diastolic: v.bpDiastolic }
-      }),
-      ...(v.weight && { weight: v.weight }),
-      ...(v.temperature && { temperature: v.temperature }),
-    }));
-
-    return NextResponse.json({ vitals: formattedVitals });
-  } catch (error) {
-    console.error("Error fetching vitals:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch vitals" },
-      { status: 500 }
-    );
-  }
+/** A number within [min, max], undefined when left empty, or NaN when it's out of range or not a number. */
+function measure(v: unknown, min: number, max: number, whole: boolean): number | undefined {
+  if (v === undefined || v === null || v === "") return undefined;
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < min || n > max || (whole && !Number.isInteger(n))) return NaN;
+  return n;
 }
 
-// POST /api/vitals - Create new vital
 export async function POST(req: NextRequest) {
-  try {
-    const session = await getServerSession(authOptions);
-    
-    if (!session?.user?.email) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
-    }
+  const userId = await sessionUserId();
+  if (!userId) return fail(401, "unauthorized", "Sign in to record vitals.");
+  const body = await req.json().catch(() => null);
 
-    const body = await req.json();
-    const { date, hr, spo2, bp, weight, temperature } = body;
+  const date = typeof body?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.date) ? body.date : null;
+  // A day ahead of the server's date allows for time zones east of UTC.
+  const latest = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  if (!date || Number.isNaN(Date.parse(date)) || date > latest) return fail(400, "invalid", "Choose a date that isn't in the future.");
 
-    if (!date || !hr || !spo2) {
-      return NextResponse.json(
-        { error: "Missing required fields: date, hr, spo2" },
-        { status: 400 }
-      );
-    }
+  const heartRate = measure(body.heartRate, 20, 250, true);
+  const spo2 = measure(body.spo2, 50, 100, true);
+  const systolic = measure(body.systolic, 50, 260, true);
+  const diastolic = measure(body.diastolic, 30, 160, true);
+  const weight = measure(body.weight, 1, 400, false);
+  const temperature = measure(body.temperature, 30, 45, false);
+  if (heartRate === undefined || spo2 === undefined) return fail(400, "invalid", "Heart rate and SpO2 are needed.");
+  if ([heartRate, spo2, systolic, diastolic, weight, temperature].some((n) => Number.isNaN(n)))
+    return fail(400, "invalid", "One of the values is outside the range that can be recorded.");
+  if ((systolic === undefined) !== (diastolic === undefined)) return fail(400, "invalid", "Enter both blood pressure numbers, or neither.");
 
-    // Upsert user
-    const user = await prisma.user.upsert({
-      where: { email: session.user.email },
-      update: {},
-      create: {
-        email: session.user.email,
-        name: session.user.name,
-        image: session.user.image,
-      },
-    });
-
-    // Create vital
-    const vital = await prisma.vital.create({
-      data: {
-        userId: user.id,
-        date: new Date(date),
-        heartRate: hr,
-        spo2: spo2,
-        ...(bp?.systolic && bp?.diastolic && {
-          bpSystolic: bp.systolic,
-          bpDiastolic: bp.diastolic,
-        }),
-        ...(weight && { weight: parseFloat(weight) }),
-        ...(temperature && { temperature: parseFloat(temperature) }),
-      },
-    });
-
-    // Return in frontend format
-    const formattedVital = {
-      time: vital.date.toISOString().split('T')[0],
-      date: vital.date.toISOString().split('T')[0],
-      hr: vital.heartRate,
-      spo2: vital.spo2,
-      ...(vital.bpSystolic && vital.bpDiastolic && {
-        bp: { systolic: vital.bpSystolic, diastolic: vital.bpDiastolic }
-      }),
-      ...(vital.weight && { weight: vital.weight }),
-      ...(vital.temperature && { temperature: vital.temperature }),
-    };
-
-    return NextResponse.json({ vital: formattedVital });
-  } catch (error) {
-    console.error("Error creating vital:", error);
-    return NextResponse.json(
-      { error: "Failed to create vital" },
-      { status: 500 }
-    );
-  }
+  const vital = await prisma.vital.create({
+    data: {
+      userId,
+      date: new Date(`${date}T00:00:00Z`),
+      heartRate,
+      spo2,
+      bpSystolic: systolic ?? null,
+      bpDiastolic: diastolic ?? null,
+      weight: weight ?? null,
+      temperature: temperature ?? null,
+    },
+    select: { id: true },
+  });
+  return Response.json({ id: vital.id });
 }
 
-// DELETE /api/vitals?date=YYYY-MM-DD - Delete vital by date
+/** Delete one entry by id. */
 export async function DELETE(req: NextRequest) {
-  try {
-    const session = await getServerSession(authOptions);
-    
-    if (!session?.user?.email) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
-    }
-
-    const { searchParams } = new URL(req.url);
-    const date = searchParams.get('date');
-
-    if (!date) {
-      return NextResponse.json(
-        { error: "Missing date parameter" },
-        { status: 400 }
-      );
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { email: session.user.email },
-    });
-
-    if (!user) {
-      return NextResponse.json(
-        { error: "User not found" },
-        { status: 404 }
-      );
-    }
-
-    // Delete vital
-    await prisma.vital.deleteMany({
-      where: {
-        userId: user.id,
-        date: new Date(date),
-      },
-    });
-
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("Error deleting vital:", error);
-    return NextResponse.json(
-      { error: "Failed to delete vital" },
-      { status: 500 }
-    );
-  }
+  const userId = await sessionUserId();
+  if (!userId) return fail(401, "unauthorized", "Sign in to change vitals.");
+  const id = req.nextUrl.searchParams.get("id");
+  if (!id) return fail(400, "invalid", "Missing the entry.");
+  const { count } = await prisma.vital.deleteMany({ where: { id, userId } });
+  return count ? Response.json({ ok: true }) : fail(404, "not_found", "That entry no longer exists.");
 }
