@@ -140,7 +140,7 @@ export default function Home() {
               className="mt-8 sm:mt-12"
             >
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 px-4">
-                <Link href="/analysis">
+                <Link href="/ask">
                   <HoverButton className="px-6 py-3 sm:px-8 sm:py-3.5 md:px-10 md:py-4 text-base sm:text-lg w-full sm:w-auto group">
                     Get Started
                     <ArrowRight className="w-4 h-4 ml-2 inline-block group-hover:translate-x-1 transition-transform" />
@@ -319,13 +319,13 @@ export default function Home() {
               get insights from your reports, and receive personalized guidance in your preferred language.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 px-4">
-              <Link href="/voice">
+              <Link href="/ask?voice=1">
                 <Button className="h-12 sm:h-14 rounded-xl bg-black text-white dark:bg-white dark:text-black px-6 sm:px-10 text-base sm:text-lg font-semibold hover:scale-105 transition-transform duration-200 w-full sm:w-auto">
                   <Mic className="w-5 h-5 mr-2" />
                   Try Voice Assistant
                 </Button>
               </Link>
-              <Link href="/analysis">
+              <Link href="/ask">
                 <Button variant="outline" className="h-12 sm:h-14 rounded-xl px-6 sm:px-10 text-base sm:text-lg font-semibold hover:scale-105 transition-transform duration-200 w-full sm:w-auto">
                   Upload Medical Report
                 </Button>

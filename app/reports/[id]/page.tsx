@@ -53,7 +53,7 @@ export default async function ReportPage({ params }: { params: { id: string } })
           <>
             <ShareReport report={{ id: r.id, fileName: r.fileName, uploadDate: r.uploadDate, summary: r.summary, shareText: r.shareText }} />
             <Button asChild className="gap-2">
-              <Link href={`/analysis?reportId=${r.id}`}>
+              <Link href={`/ask?reportId=${r.id}`}>
                 <MessageSquare className="h-4 w-4" aria-hidden />
                 Ask about this report
               </Link>

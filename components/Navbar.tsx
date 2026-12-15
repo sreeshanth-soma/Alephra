@@ -4,7 +4,8 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { useSession, signOut } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
+import { signOutAndForget } from '@/lib/sign-out';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Home, BarChart3, LayoutDashboard, Mic, User, LogOut, LogIn } from 'lucide-react';
 import { ThemeToggle } from './theme-toggle';
@@ -27,8 +28,8 @@ const Navbar = () => {
   };
 
   const handleSignOut = async () => {
-    await signOut({ callbackUrl: '/' });
     closeMenu();
+    await signOutAndForget();
   };
 
   const navItems = [
@@ -40,7 +41,7 @@ const Navbar = () => {
     },
     {
       name: 'Analysis',
-      href: '/analysis',
+      href: '/ask',
       description: 'AI report analysis',
       gradient: 'from-gray-800 to-black'
     },
@@ -52,7 +53,7 @@ const Navbar = () => {
     },
     {
       name: 'Voice Agent',
-      href: '/voice',
+      href: '/ask?voice=1',
       description: 'AI voice assistant',
       gradient: 'from-gray-800 to-black'
     }

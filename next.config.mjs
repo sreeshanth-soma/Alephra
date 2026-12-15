@@ -14,6 +14,9 @@ const nextConfig = {
             { source: '/history', destination: '/reports', permanent: true },
             { source: '/dashboard/timeline', destination: '/reports', permanent: true },
             { source: '/dashboard/labs', destination: '/results', permanent: true },
+            // Query strings carry over, so /analysis?reportId=… opens that report in Ask.
+            { source: '/analysis', destination: '/ask', permanent: true },
+            { source: '/voice', destination: '/ask?voice=1', permanent: true },
         ];
     },
     images: {

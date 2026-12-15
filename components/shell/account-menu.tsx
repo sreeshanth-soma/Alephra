@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import { useTheme } from "next-themes";
 
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { clearAllAlephraData } from "@/lib/localStorage";
+import { CONVERSATION_KEYS, signOutAndForget } from "@/lib/sign-out";
 import { cn } from "@/lib/utils";
 
 /** Account menu: theme, clearing this device's saved entries, and sign-out. `compact` shows only the avatar. */
@@ -79,7 +80,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
           <DropdownMenuItem className="text-flag focus:text-flag" onSelect={() => setConfirmClear(true)}>
             Clear data saved on this device
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => signOut({ callbackUrl: "/" })}>Sign out</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => signOutAndForget()}>Sign out</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -88,8 +89,8 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
           <DialogHeader>
             <DialogTitle>Clear data saved on this device?</DialogTitle>
             <DialogDescription>
-              This removes the vitals, lab entries, reminders and appointments you added in this browser. Your uploaded
-              reports stay in your account. This can&apos;t be undone.
+              This removes the vitals, lab entries, reminders and appointments you added in this browser, and your Ask
+              conversation. Your uploaded reports stay in your account. This can&apos;t be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -100,6 +101,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
               variant="destructive"
               onClick={() => {
                 clearAllAlephraData();
+                for (const key of CONVERSATION_KEYS) localStorage.removeItem(key);
                 // Pages read these entries once on load, so reload to show the cleared state.
                 window.location.reload();
               }}

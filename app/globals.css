@@ -121,6 +121,62 @@
     background: #f3f4f6;
   }
   
+  /* Answers on the Ask page: prose in the interface font, values as written. */
+  .answer {
+    font-size: 15.5px;
+    line-height: 1.65;
+  }
+  .answer > * + * {
+    margin-top: 0.75em;
+  }
+  .answer ul,
+  .answer ol {
+    padding-left: 1.25em;
+  }
+  .answer ul {
+    list-style: disc;
+  }
+  .answer ol {
+    list-style: decimal;
+  }
+  .answer li + li {
+    margin-top: 0.25em;
+  }
+  .answer strong {
+    font-weight: 600;
+  }
+  .answer h1,
+  .answer h2,
+  .answer h3,
+  .answer h4 {
+    font-size: 1em;
+    font-weight: 600;
+  }
+  .answer a {
+    color: hsl(var(--primary));
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .answer table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .answer th,
+  .answer td {
+    border-bottom: 1px solid hsl(var(--border));
+    padding: 6px 12px 6px 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  .answer th {
+    font-weight: 500;
+    color: hsl(var(--muted-foreground));
+  }
+
   /* Mathematical expression styling */
   .markdown-content .katex {
     font-size: 1.1em;

@@ -7,6 +7,7 @@ import { formatDate, plural } from "@/lib/reports/format";
 import { Page, PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { ReportList } from "@/components/reports/report-list";
+import { DeleteAllReports } from "@/components/reports/delete-all-reports";
 
 export const metadata: Metadata = { title: "Reports | Alephra" };
 export const dynamic = "force-dynamic";
@@ -34,7 +35,12 @@ export default async function ReportsPage() {
         actions={upload}
       />
       {reports.length ? (
-        <ReportList reports={reports} />
+        <>
+          <ReportList reports={reports} />
+          <div className="mt-10 border-t pt-4">
+            <DeleteAllReports ids={reports.map((r) => r.id)} />
+          </div>
+        </>
       ) : (
         <div className="max-w-xl rounded-[10px] border border-dashed border-line-strong p-5 text-sm">
           <p className="font-medium">No reports yet</p>

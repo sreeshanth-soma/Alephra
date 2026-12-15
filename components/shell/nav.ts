@@ -1,4 +1,4 @@
-import { Activity, FileText, LayoutGrid, MessageSquare, Mic, Pill, type LucideIcon } from "lucide-react";
+import { Activity, FileText, LayoutGrid, MessageSquare, Pill, type LucideIcon } from "lucide-react";
 
 export type NavItem = {
   label: string;
@@ -10,15 +10,13 @@ export type NavItem = {
   phone: boolean;
 };
 
-// Each item points at the page that exists today. Until phase 6 merges them, Care is two pages: /care (the old
-// dashboard's reminders, appointments, vitals and prescriptions) and /care-plan. Phase 5 moves Ask to /ask and Voice
-// into Ask's microphone, which brings the phone tabs back to five.
+// Until phase 6 merges them, Care is two pages: /care (the old dashboard's reminders, appointments, vitals and
+// prescriptions) and /care-plan. Voice is Ask's microphone.
 export const NAV: NavItem[] = [
   { label: "Overview", href: "/dashboard", icon: LayoutGrid, match: ["/dashboard"], phone: true },
   { label: "Reports", href: "/reports", icon: FileText, match: ["/reports"], phone: true },
   { label: "Results", href: "/results", icon: Activity, match: ["/results"], phone: true },
-  { label: "Ask", href: "/analysis", icon: MessageSquare, match: ["/analysis"], phone: true },
-  { label: "Voice", href: "/voice", icon: Mic, match: ["/voice"], phone: true },
+  { label: "Ask", href: "/ask", icon: MessageSquare, match: ["/ask"], phone: true },
   { label: "Care", href: "/care", icon: Pill, match: ["/care", "/care-plan", "/dashboard/vitals"], phone: true },
 ];
 

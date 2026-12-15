@@ -936,7 +936,7 @@ export default function CarePlanPage() {
                   <Button
                     variant="outline"
                     className="w-full justify-start"
-                    onClick={() => window.location.href = '/voice'}
+                    onClick={() => window.location.href = '/ask?voice=1'}
                   >
                     <Bell className="w-4 h-4 mr-2" />
                     Ask AI Assistant
