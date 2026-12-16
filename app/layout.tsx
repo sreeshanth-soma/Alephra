@@ -1,17 +1,11 @@
-/* eslint-disable react/no-unescaped-entities */
-
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
-// import { Toaster } from "@/components/ui/sonner";
-import { Toaster } from "@/components/ui/toaster";
 import { Analytics } from "@vercel/analytics/next";
 import SessionWrapper from "@/components/SessionWrapper";
 import { AppFrame } from "@/components/shell/app-frame";
 import { OfflineIndicator } from "@/components/ui/offline-indicator";
-import { FEATURE_FLAGS } from "./feature-flags";
 
 // Self-hosted (latin subset, variable weight) so builds never fetch from Google Fonts. Licences in app/fonts.
 const sans = localFont({ src: "./fonts/inter-latin-wght.woff2", variable: "--font-sans", weight: "100 900", display: "swap" });
@@ -50,11 +44,8 @@ export default function RootLayout({
             enableSystem={true}
             disableTransitionOnChange
           >
-            <TooltipProvider>
-              <AppFrame>{children}</AppFrame>
-            </TooltipProvider>
-            {FEATURE_FLAGS.OFFLINE_INDICATOR && <OfflineIndicator />}
-            <Toaster />
+            <AppFrame>{children}</AppFrame>
+            <OfflineIndicator />
             <Analytics />
           </ThemeProvider>
         </SessionWrapper>

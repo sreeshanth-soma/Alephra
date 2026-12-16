@@ -10,7 +10,7 @@ import { NAV, currentItem } from "./nav";
 const Wordmark = ({ className }: { className?: string }) => (
   <Link
     href="/dashboard"
-    className={cn("font-serif text-[25px] font-medium leading-none tracking-[-0.015em] text-foreground", className)}
+    className={cn("inline-flex min-h-11 items-center font-serif text-[25px] font-medium leading-none tracking-[-0.015em] text-foreground", className)}
   >
     Alephra
   </Link>

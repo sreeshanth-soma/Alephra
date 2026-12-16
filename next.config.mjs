@@ -21,19 +21,10 @@ const nextConfig = {
             { source: '/dashboard/vitals', destination: '/care#vitals', permanent: true },
             // The story page made claims nobody had checked; the landing page says what Alephra does.
             { source: '/impact', destination: '/', permanent: true },
+            // Placeholder pages with sample content, removed in phase 8.
+            { source: '/dashboard/devices', destination: '/dashboard', permanent: true },
+            { source: '/dashboard/questions', destination: '/dashboard', permanent: true },
         ];
-    },
-    images: {
-        remotePatterns: [
-            {
-                protocol: 'https',
-                hostname: 'ui.aceternity.com',
-            },
-            {
-                protocol: 'https',
-                hostname: 'images.unsplash.com',
-            },
-        ],
     },
 };
 

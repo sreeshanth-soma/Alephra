@@ -1,83 +1,41 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import { WifiOff, Wifi } from "lucide-react"
-import { motion, AnimatePresence } from "framer-motion"
+import { useEffect, useState } from "react";
+import { WifiOff } from "lucide-react";
 
+/** Says when the connection drops, and briefly when it comes back. Sits above the phone tab bar. */
 export function OfflineIndicator() {
-  const [isOnline, setIsOnline] = useState(true)
-  const [showNotification, setShowNotification] = useState(false)
+  const [state, setState] = useState<"online" | "offline" | "back">("online");
 
   useEffect(() => {
-    // Set initial state
-    setIsOnline(navigator.onLine)
-
-    const handleOnline = () => {
-      setIsOnline(true)
-      setShowNotification(true)
-      setTimeout(() => setShowNotification(false), 3000)
-    }
-
-    const handleOffline = () => {
-      setIsOnline(false)
-      setShowNotification(true)
-    }
-
-    window.addEventListener("online", handleOnline)
-    window.addEventListener("offline", handleOffline)
-
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const offline = () => {
+      clearTimeout(timer);
+      setState("offline");
+    };
+    const online = () => {
+      clearTimeout(timer);
+      setState("back");
+      timer = setTimeout(() => setState("online"), 3000);
+    };
+    if (!navigator.onLine) setState("offline");
+    window.addEventListener("offline", offline);
+    window.addEventListener("online", online);
     return () => {
-      window.removeEventListener("online", handleOnline)
-      window.removeEventListener("offline", handleOffline)
-    }
-  }, [])
+      clearTimeout(timer);
+      window.removeEventListener("offline", offline);
+      window.removeEventListener("online", online);
+    };
+  }, []);
 
   return (
-    <AnimatePresence>
-      {showNotification && (
-        <motion.div
-          initial={{ y: -100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -100, opacity: 0 }}
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-[200] pointer-events-none"
-        >
-          <div
-            className={`
-              flex items-center gap-3 px-6 py-3 rounded-full shadow-lg backdrop-blur-lg
-              ${isOnline 
-                ? "bg-green-500/90 text-white" 
-                : "bg-red-500/90 text-white"
-              }
-            `}
-          >
-            {isOnline ? (
-              <>
-                <Wifi className="h-5 w-5" />
-                <span className="font-medium">Back online!</span>
-              </>
-            ) : (
-              <>
-                <WifiOff className="h-5 w-5" />
-                <span className="font-medium">No internet connection</span>
-              </>
-            )}
-          </div>
-        </motion.div>
+    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[84px] z-50 flex justify-center px-4 lg:bottom-6">
+      {state !== "online" && (
+        <p className="flex items-center gap-2 rounded-lg border bg-card px-3.5 py-2 text-[13px] text-foreground shadow-md">
+          {state === "offline" && <WifiOff className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
+          {state === "offline" ? "You're offline. Reconnect to load or save anything." : "Back online."}
+        </p>
       )}
-
-      {/* Persistent indicator when offline */}
-      {!isOnline && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="fixed bottom-20 md:bottom-4 right-4 z-50"
-        >
-          <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/90 text-white shadow-lg backdrop-blur-lg">
-            <WifiOff className="h-4 w-4" />
-            <span className="text-sm font-medium">Offline</span>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
+    </div>
+  );
 }

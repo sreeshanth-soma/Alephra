@@ -19,7 +19,7 @@ function PublicHeader({ minimal }: { minimal: boolean }) {
       <div className={cn(publicColumn, "flex h-16 items-center justify-between gap-6 sm:h-[72px]")}>
         <Link
           href="/"
-          className="rounded font-serif text-[25px] font-medium leading-none tracking-[-0.015em] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex min-h-11 items-center rounded font-serif text-[25px] font-medium leading-none tracking-[-0.015em] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Alephra
         </Link>
