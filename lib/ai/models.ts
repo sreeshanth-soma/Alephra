@@ -54,6 +54,9 @@ export const voiceProviderOptions = () => ({ azure: { reasoningEffort: effort("A
 export const embeddingModel = () =>
   azureFor("EMBED").embedding(process.env.AZURE_DEPLOY_EMBED || "text-embedding-3-large");
 
-/** The Pinecone index is 1024-dimensional; text-embedding-3-large is shortened to match (no zero-padding). */
+/**
+ * text-embedding-3-large shortened to 1024 dimensions (no zero-padding). Reports store their embedding at this size
+ * (MedicalReport.descriptorEmbedding), so changing it means re-embedding every stored report.
+ */
 export const EMBEDDING_DIMENSIONS = 1024;
 export const embeddingProviderOptions = { openai: { dimensions: EMBEDDING_DIMENSIONS } };
