@@ -1,4 +1,5 @@
 // Display helpers for reports and results, shared by server and client components.
+import type { TestHistory } from "./results";
 
 export type Flag = "low" | "normal" | "high" | "abnormal" | "unknown";
 
@@ -76,3 +77,24 @@ export function formatBytes(bytes: number) {
 
 /** A test's address on the Results pages, from its grouping key: "creatinine", "other-vitamind3", "entered-hdl". */
 export const resultSlug = (key: string) => key.replace(/^(other|entered):/, "$1-");
+
+/**
+ * Values typed in are kept apart from report results, so one test can appear twice, once from each. Here only the
+ * newer of the two counts: a typed-in test and a report test are the same when they share a name (the add form
+ * suggests the names already in the user's results). Two report tests are never matched by name, because different
+ * tests can print the same one (urine and serum albumin); standard names keep those apart.
+ */
+export function newerOfSameName(tests: TestHistory[]) {
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const names = (t: TestHistory) => new Set([t.name, ...t.points.map((p) => p.printedName)].map(norm));
+  const latest = (t: TestHistory) => t.points.at(-1)!.date;
+  const newest = { entered: new Map<string, string>(), report: new Map<string, string>() };
+  for (const t of tests) {
+    const m = t.entered ? newest.entered : newest.report;
+    for (const n of names(t)) if ((m.get(n) ?? "") < latest(t)) m.set(n, latest(t));
+  }
+  return tests.filter((t) => {
+    const other = t.entered ? newest.report : newest.entered;
+    return [...names(t)].every((n) => (other.get(n) ?? "") <= latest(t));
+  });
+}

@@ -5,7 +5,7 @@ import { loadResults, type TestHistory } from "@/lib/reports/results";
 import { listReports } from "@/lib/reports/records";
 import { loadCarePlanMedicines, loadUpcoming, type Upcoming } from "@/lib/reports/overview";
 import { requireEmail } from "@/lib/reports/session";
-import { formatDate, isOutOfRange, plural } from "@/lib/reports/format";
+import { formatDate, isOutOfRange, newerOfSameName, plural } from "@/lib/reports/format";
 import { medicineDetail } from "@/lib/reports/medicines";
 import { rangeWords, seriesOf } from "@/lib/reports/series";
 import { Page, PageHeader } from "@/components/ui/page-header";
@@ -46,7 +46,7 @@ function Empty({ title, children }: { title: string; children: React.ReactNode }
 /** Tests whose latest result is outside the range, latest first; those last tested over a year ago apart. */
 function OutOfRange({ tests, today }: { tests: TestHistory[]; today: string }) {
   const yearAgo = new Date(Date.parse(`${today}T00:00:00Z`) - 365 * 864e5).toISOString().slice(0, 10);
-  const out = tests
+  const out = newerOfSameName(tests)
     .map((t) => ({ t, p: t.points.at(-1)! }))
     .filter(({ p }) => isOutOfRange(p.flag))
     .sort((a, b) => b.p.date.localeCompare(a.p.date));
