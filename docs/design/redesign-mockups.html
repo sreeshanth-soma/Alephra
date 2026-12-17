@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alephra redesign draft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+<style>
+/* ---------- mockup chrome (not part of the design) ---------- */
+body { margin:0; background:#dcdcd8; font:14px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; color:#222; }
+.chrome { position:sticky; top:0; z-index:50; display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; padding:10px 20px; background:#fafaf8; border-bottom:1px solid #ccc; }
+.chrome h1 { font-size:14px; font-weight:600; margin:0; }
+.chrome .sub { color:#666; font-size:13px; }
+.seg { display:inline-flex; border:1px solid #bbb; border-radius:8px; overflow:hidden; }
+.seg button { font:inherit; font-size:13px; padding:5px 12px; border:0; background:#fff; color:#222; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:#222; color:#fff; }
+.stage { padding:24px 20px 80px; max-width:1400px; margin:0 auto; }
+.stage h2 { font-size:13px; font-weight:600; color:#555; margin:28px 0 10px; }
+.scaler { width:100%; overflow:hidden; border-radius:12px; box-shadow:0 2px 12px rgba(0,0,0,.12); }
+.scaler > .app { width:1280px; transform-origin:top left; }
+.row2 { display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; }
+.phone { width:390px; flex:none; border-radius:40px; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,.14); border:1px solid #bbb; }
+.notes { flex:1; min-width:300px; max-width:620px; font-size:14px; }
+.notes h3 { font-size:14px; margin:0 0 6px; }
+.notes ul { margin:0 0 18px; padding-left:18px; }
+.notes li { margin:0 0 6px; }
+
+/* ---------- design tokens: Gallery (Superpower, Oura), chosen 16 Dec 2026 ---------- */
+.app {
+  --bg:#F7F6F3; --haze:#F8E6D7; --surface:#FFFFFF; --surface-2:#F2F1ED; --sunk:#EBEAE5;
+  --ink:#111111; --ink-2:#626268; --ink-3:#77777D; --dim:#A6A6AB; --line:rgba(17,17,17,.07); --line-2:rgba(17,17,17,.13);
+  --in:#1F9E66; --in-text:#14804F; --in-band:rgba(31,158,102,.10); --in-soft:rgba(31,158,102,.34); --in-chip:#E2F3E9;
+  --out:#E0473A; --out-text:#C2372B; --out-band:rgba(224,71,58,.08); --out-chip:#FCE5E1; --old:#B4B4B8;
+  --glow-in:#2FD083; --glow-out:#FF5A4A; --halo:rgba(224,71,58,.18);
+  --pill:#141414; --pill-ink:rgba(255,255,255,.62); --pill-on:#FFFFFF; --pill-on-ink:#141414;
+  --tile:#FFFFFF; --shadow:0 1px 2px rgba(17,17,17,.04), 0 14px 34px -10px rgba(17,17,17,.12); --edge:rgba(17,17,17,.035);
+  --glass:rgba(255,255,255,.74);
+  --fig-a:#FFFFFF; --fig-b:#DEDEDA; --fig-shadow:rgba(0,0,0,.10);
+  --figcard-a:#FFFFFF; --figcard-b:#F1F0EC;
+  --tag:rgba(255,255,255,.86);
+  background:radial-gradient(1100px 420px at 50% -150px, var(--haze), transparent 72%), var(--bg); color:var(--ink);
+  font-family:"Host Grotesk", ui-sans-serif, system-ui, sans-serif; font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.app[data-theme="dark"] {
+  --bg:#060708; --haze:#132030; --surface:#15181C; --surface-2:#1C2025; --sunk:#23272D;
+  --ink:#F3F1ED; --ink-2:#A3A6AD; --ink-3:#80848C; --dim:#5D6168; --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.13);
+  --in:#5BD6A1; --in-text:#6FE0AF; --in-band:rgba(91,214,161,.10); --in-soft:rgba(91,214,161,.36); --in-chip:rgba(91,214,161,.13);
+  --out:#FF7B69; --out-text:#FF8E7E; --out-band:rgba(255,123,105,.08); --out-chip:rgba(255,123,105,.14); --old:#5E6268;
+  --glow-in:#3CE08C; --glow-out:#FF6B5A; --halo:rgba(255,123,105,.22);
+  --pill:#F3F1ED; --pill-ink:rgba(11,11,12,.58); --pill-on:#0B0B0C; --pill-on-ink:#F3F1ED;
+  --tile:linear-gradient(162deg, #1D2126 0%, #121417 100%); --shadow:none; --edge:rgba(255,255,255,.07);
+  --glass:rgba(26,29,34,.72);
+  --fig-a:#55575E; --fig-b:#26272C; --fig-shadow:rgba(0,0,0,.5);
+  --figcard-a:#1B1E23; --figcard-b:#101215;
+  --tag:rgba(30,33,38,.88);
+}
+.app * { box-sizing:border-box; }
+.app a { color:inherit; }
+.num { font-variant-numeric:tabular-nums; }
+.mono { font-size:13px; color:var(--ink-3); }
+.dim { color:var(--dim); }
+.muted { color:var(--ink-2); }
+.faint { color:var(--ink-3); }
+
+/* top bar */
+.top { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; padding:18px 40px; }
+.word { font-weight:600; font-size:21px; letter-spacing:-0.035em; }
+.nav { display:flex; gap:2px; padding:4px; border-radius:999px; background:var(--pill); }
+.nav span { padding:8px 18px; border-radius:999px; color:var(--pill-ink); font-size:14px; }
+.nav span.on { background:var(--pill-on); color:var(--pill-on-ink); font-weight:500; }
+.top .right { display:flex; justify-content:flex-end; gap:10px; align-items:center; }
+.btn { display:inline-flex; align-items:center; gap:8px; height:42px; padding:0 18px; border-radius:999px; font:inherit; font-size:14px; font-weight:500; border:0; background:var(--tile); box-shadow:var(--shadow), inset 0 0 0 1px var(--edge); color:var(--ink); cursor:pointer; white-space:nowrap; }
+.btn.dark { background:var(--pill); color:var(--pill-on); box-shadow:none; }
+.btn.sm { height:34px; padding:0 14px; font-size:13px; }
+.avatar { width:40px; height:40px; border-radius:50%; background:var(--surface-2); display:grid; place-items:center; font-size:13px; font-weight:600; color:var(--ink-2); }
+
+/* cards and type */
+.card { background:var(--tile); border-radius:28px; box-shadow:var(--shadow), inset 0 0 0 1px var(--edge); padding:24px 26px; position:relative; }
+.ph .card { border-radius:26px; padding:20px; }
+.card h3 { margin:0; font-size:16px; font-weight:500; letter-spacing:-0.012em; }
+.card .head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:14px; }
+.hello { font-size:54px; line-height:1.02; font-weight:400; letter-spacing:-0.045em; margin:6px 0 14px; }
+.lead { font-size:18px; line-height:1.5; color:var(--ink-2); margin:0; max-width:620px; letter-spacing:-0.01em; }
+.lead b { color:var(--ink); font-weight:500; }
+.link { color:var(--ink); text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--line-2); }
+.big { font-size:60px; line-height:.92; font-weight:300; letter-spacing:-0.05em; }
+.status { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 11px; border-radius:999px; font-size:13px; font-weight:500; white-space:nowrap; }
+.status i { width:6px; height:6px; border-radius:50%; display:inline-block; }
+.status.out { color:var(--out-text); background:var(--out-chip); } .status.out i { background:var(--out); }
+.status.in { color:var(--in-text); background:var(--in-chip); } .status.in i { background:var(--in); }
+.status.old { color:var(--ink-2); background:var(--surface-2); } .status.old i { background:var(--old); }
+.chip { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:999px; background:var(--surface-2); font-size:13.5px; color:var(--ink); }
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+
+/* figure card */
+.figcard { position:relative; border-radius:32px; background:linear-gradient(180deg, var(--figcard-a), var(--figcard-b)); box-shadow:var(--shadow), inset 0 0 0 1px var(--edge); overflow:hidden; }
+.figbox { position:relative; width:100%; }
+.figbox canvas { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; }
+.figbox canvas:active { cursor:grabbing; }
+.ph .figbox canvas { -webkit-mask-image:linear-gradient(#000 74%, transparent 98%); mask-image:linear-gradient(#000 74%, transparent 98%); }
+.figlead { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+.figbox .tag { pointer-events:none; }
+.figload { position:absolute; inset:0; display:grid; place-items:center; font-size:13px; color:var(--ink-3); }
+.tag { position:absolute; transform:translateY(-50%); background:var(--tag); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-radius:16px; padding:10px 14px; min-width:150px; box-shadow:0 10px 30px rgba(0,0,0,.08), inset 0 0 0 1px var(--edge); }
+.tag b { display:block; font-size:14px; font-weight:600; }
+.tag span { font-size:13px; color:var(--ink-2); white-space:nowrap; }
+.askbox { display:flex; align-items:center; gap:10px; height:58px; padding:0 8px 0 22px; border-radius:999px; background:var(--glass); backdrop-filter:blur(22px) saturate(1.5); -webkit-backdrop-filter:blur(22px) saturate(1.5); box-shadow:0 10px 36px rgba(0,0,0,.10), inset 0 0 0 1px var(--edge); }
+.askbox .ph { flex:1; color:var(--ink-3); font-size:15px; }
+.iconbtn { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; color:var(--ink-2); }
+.iconbtn.send { width:42px; height:42px; background:var(--pill); color:var(--pill-on); }
+
+/* lists */
+.rows { display:flex; flex-direction:column; }
+.sysrow { display:grid; grid-template-columns:1fr auto 96px; gap:16px; align-items:center; padding:12px 12px; margin:0 -12px; border-radius:12px; cursor:pointer; }
+.sysrow + .sysrow { border-top:1px solid var(--line); }
+.sysrow.sel { background:var(--surface-2); border-top-color:transparent; }
+.sysrow.sel + .sysrow { border-top-color:transparent; }
+.sysrow .n { font-weight:500; }
+.sysrow .d { font-size:13px; color:var(--ink-3); }
+.metric { display:grid; grid-template-columns:1fr 84px 120px 132px; gap:16px; align-items:center; padding:13px 0; }
+.metric + .metric { border-top:1px solid var(--line); }
+.metric .n { font-weight:500; }
+.metric .v { text-align:right; font-size:16px; }
+.metric .v small { font-size:12px; color:var(--ink-3); margin-left:3px; }
+.metric .s { display:flex; flex-direction:column; align-items:flex-start; gap:1px; }
+.metric .s small { font-size:12px; color:var(--ink-3); }
+
+/* doctor notes, two columns */
+.doc { display:grid; grid-template-columns:220px 1fr; gap:28px; padding:26px 0 8px; border-top:1px solid var(--line-2); }
+.doc h3 { font-size:20px; font-weight:500; letter-spacing:-0.02em; margin:0 0 6px; }
+.doc p { margin:0 0 10px; font-size:16px; line-height:1.65; color:var(--ink-2); }
+
+/* result page */
+.crumb { font-size:14px; color:var(--ink-3); }
+.title { font-size:56px; line-height:1.02; font-weight:400; letter-spacing:-0.045em; margin:6px 0 10px; }
+.subnav { display:flex; flex-direction:column; gap:2px; position:relative; }
+.subnav span { padding:8px 12px; border-radius:10px; font-size:14px; color:var(--ink-2); }
+.subnav span.on { background:var(--tile); color:var(--ink); font-weight:500; box-shadow:var(--shadow), inset 0 0 0 1px var(--edge); }
+.subnav span { border-radius:999px !important; padding:9px 14px !important; }
+.prose h2 { font-size:32px; line-height:1.1; font-weight:400; letter-spacing:-0.035em; margin:0 0 14px; }
+.prose h4 { font-size:17px; font-weight:500; margin:22px 0 8px; }
+.prose p { margin:0 0 12px; font-size:16px; line-height:1.65; color:var(--ink-2); max-width:640px; }
+.prose ul { margin:0; padding:0; list-style:none; max-width:640px; }
+.prose li { padding:9px 0; border-top:1px solid var(--line); font-size:16px; line-height:1.55; color:var(--ink-2); }
+.prose li b { color:var(--ink); font-weight:500; }
+.q { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 0; border-top:1px solid var(--line); font-size:16px; }
+.answer ol { margin:8px 0 0; padding-left:20px; }
+.answer li { margin:0 0 8px; color:var(--ink-2); line-height:1.6; }
+.bubble { display:inline-block; padding:11px 16px; border-radius:22px 22px 6px 22px; background:var(--tile); box-shadow:var(--shadow), inset 0 0 0 1px var(--edge); font-size:15.5px; }
+table.all { width:100%; border-collapse:collapse; font-size:14.5px; }
+table.all th { text-align:left; font-weight:500; color:var(--ink-3); font-size:13px; padding:0 0 8px; }
+table.all td { padding:10px 0; border-top:1px solid var(--line); vertical-align:middle; }
+.chartwrap { position:relative; }
+.tip { position:absolute; pointer-events:none; background:var(--surface); box-shadow:0 12px 30px rgba(0,0,0,.14), inset 0 0 0 1px var(--edge); border-radius:14px; padding:8px 12px; font-size:13px; box-shadow:0 6px 20px rgba(0,0,0,.08); white-space:nowrap; display:none; z-index:5; }
+.tip b { font-size:15px; }
+.floatask { position:absolute; left:50%; transform:translateX(-50%); bottom:30px; width:560px; display:flex; align-items:center; gap:10px; height:58px; padding:0 8px 0 22px; border-radius:999px; background:var(--glass); backdrop-filter:blur(22px) saturate(1.5); -webkit-backdrop-filter:blur(22px) saturate(1.5); box-shadow:0 10px 36px rgba(0,0,0,.14), inset 0 0 0 1px var(--edge); font-size:15.5px; color:var(--ink-2); z-index:4; }
+.foot { padding:28px 40px 36px; font-size:13px; color:var(--ink-3); }
+
+/* phone */
+.app.ph .top { padding:16px 20px; grid-template-columns:1fr auto; }
+.tabs { position:sticky; bottom:0; display:flex; gap:10px; align-items:center; padding:18px 14px 26px; z-index:5; }
+.tabs .bar { flex:1; display:grid; grid-template-columns:repeat(5, 1fr); height:64px; padding:0 6px; border-radius:999px; background:var(--glass); backdrop-filter:blur(22px) saturate(1.5); -webkit-backdrop-filter:blur(22px) saturate(1.5); box-shadow:0 10px 30px rgba(0,0,0,.12), inset 0 0 0 1px var(--edge); }
+.tabs .bar div { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:10.5px; color:var(--ink-3); border-radius:999px; }
+.tabs .bar div.on { color:var(--ink); font-weight:500; background:color-mix(in srgb, var(--ink) 7%, transparent); margin:6px 0; }
+.tabs .plus { width:64px; height:64px; flex:none; border-radius:50%; display:grid; place-items:center; background:var(--glass); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); box-shadow:0 10px 30px rgba(0,0,0,.12), inset 0 0 0 1px var(--edge); color:var(--ink); }
+.syschips { display:flex; gap:8px; overflow-x:auto; padding:0 20px 4px; scrollbar-width:none; }
+.syschips .chip { flex:none; cursor:pointer; }
+.syschips .chip.sel { background:var(--pill); color:var(--pill-on); }
+.ph .metric { grid-template-columns:1fr auto auto; gap:12px; }
+.ph .metric > div:nth-child(2) { display:none; }
+.ph .metric .s small { display:none; }
+
+/* reports */
+.search { display:flex; align-items:center; gap:10px; height:46px; padding:0 18px; border-radius:999px; background:var(--tile); box-shadow:var(--shadow), inset 0 0 0 1px var(--edge); color:var(--ink-3); font-size:14px; min-width:300px; }
+.subnav b { font-weight:400; color:var(--ink-3); float:right; }
+.drop { display:flex; align-items:center; gap:18px; padding:22px 24px; border:1.5px dashed var(--line-2); border-radius:28px; background:color-mix(in srgb, var(--surface) 60%, transparent); }
+.dropicon { width:48px; height:48px; border-radius:16px; background:var(--tile); box-shadow:var(--shadow), inset 0 0 0 1px var(--edge); display:grid; place-items:center; color:var(--ink-2); flex:none; }
+.yearhead { display:flex; justify-content:space-between; align-items:baseline; padding:6px 0 10px; font-size:30px; font-weight:400; letter-spacing:-0.035em; }
+.rrow { display:grid; grid-template-columns:64px 1fr 250px; gap:16px; align-items:center; padding:13px 12px; margin:0 -12px; border-radius:12px; }
+.rrow + .rrow { border-top:1px solid var(--line); }
+.rrow.sel { background:var(--surface-2); border-top-color:transparent; }
+.rrow.sel + .rrow { border-top-color:transparent; }
+.rrow .n { font-weight:500; }
+.rrow .d { font-size:13.5px; color:var(--ink-3); }
+.rrow .kind { margin-left:10px; padding-left:10px; border-left:1px solid var(--line-2); }
+.rdate { font-size:12.5px; color:var(--ink-2); }
+.rstat { display:flex; align-items:center; gap:10px; font-size:13.5px; white-space:nowrap; }
+.rstat .o { color:var(--out-text); } .rstat .i { color:var(--in-text); }
+.ph .rrow { grid-template-columns:50px 1fr; align-items:start; }
+.ph .rrow .rstat { margin-top:6px; }
+.trow { position:relative; display:grid; grid-template-columns:1.3fr 1fr 1fr 190px 1fr; gap:14px; align-items:center; padding:11px 0 11px 14px; border-top:1px solid var(--line); }
+.trow.th { border-top:0; padding-top:0; font-size:12.5px; color:var(--ink-3); }
+.trow.out::before { content:""; position:absolute; left:0; top:9px; bottom:9px; width:3px; border-radius:2px; background:var(--out); }
+.trow.out .n { font-weight:600; }
+.trow.ph { grid-template-columns:1fr auto; }
+/* ask */
+.inchart { margin-top:16px; padding:14px 0 6px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+.radio { display:flex; gap:12px; align-items:flex-start; padding:10px 0; }
+.radio + .radio { border-top:1px solid var(--line); }
+.radio i { width:18px; height:18px; border-radius:50%; border:1.5px solid var(--line-2); flex:none; margin-top:2px; }
+.radio.on i { border:5px solid var(--ink); }
+.kv { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; font-size:14px; }
+.kv + .kv { border-top:1px solid var(--line); }
+.kv svg, .pick svg { vertical-align:-3px; color:var(--ink-3); }
+.toggle { width:36px; height:22px; border-radius:999px; background:var(--line-2); position:relative; display:inline-block; }
+.toggle.on { background:var(--ink); }
+.toggle i { position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:var(--surface); }
+.toggle.on i { left:17px; }
+.micbig { width:76px; height:76px; border-radius:50%; background:var(--pill); color:var(--pill-on); display:grid; place-items:center; }
+.micbig svg { width:28px; height:28px; }
+/* care */
+.app .sech { font-size:32px; font-weight:400; letter-spacing:-0.035em; margin:0 0 2px; color:var(--ink); }
+.medrow { display:grid; grid-template-columns:1fr auto auto; gap:16px; align-items:center; padding:14px 0; }
+.medrow + .medrow { border-top:1px solid var(--line); }
+.medrow.ph { grid-template-columns:1fr; gap:8px; }
+.pick { display:inline-flex; align-items:center; gap:6px; height:34px; padding:0 13px; border-radius:999px; background:var(--surface-2); font-size:13.5px; white-space:nowrap; justify-self:start; }
+.finished { margin-top:10px; padding:2px 24px; border-radius:22px; background:var(--surface-2); }
+.finished summary { cursor:pointer; padding:11px 0; font-size:14px; font-weight:500; color:var(--ink-2); }
+.ph .finished { padding:2px 18px; }
+.ph .finished .kv { flex-direction:column; align-items:flex-start; gap:2px; }
+.suggest { border:1.5px dashed var(--line-2); border-radius:24px; padding:18px 22px; }
+.tagnew { display:inline-block; font-size:12px; padding:2px 9px; border-radius:999px; background:var(--sunk); color:var(--ink-2); }
+.steps { margin-top:14px; display:flex; flex-direction:column; gap:10px; }
+.step { display:grid; grid-template-columns:22px 1fr; gap:14px; align-items:center; }
+.check { width:22px; height:22px; border-radius:7px; border:1.5px solid var(--line-2); display:grid; place-items:center; background:var(--surface); }
+.check.done { background:var(--ink); border-color:var(--ink); color:var(--bg); }
+.stepcard { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 18px; border-radius:16px; }
+.appt { display:flex; gap:22px; align-items:flex-start; }
+.appt .when { text-align:center; min-width:70px; padding:4px 20px 4px 0; border-right:1px solid var(--line); }
+.appt.ph { gap:16px; }
+.appt.ph .when { min-width:54px; padding-right:14px; }
+/* ---------- Gallery components ---------- */
+.tl { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:16px; font-weight:500; letter-spacing:-0.012em; }
+.tl .c { color:var(--ink-3); display:grid; transform:rotate(-90deg); flex:none; }
+.tl .aside { font-size:13.5px; font-weight:400; color:var(--ink-3); letter-spacing:0; }
+.sw { font-size:14.5px; margin-top:1px; } .sw.out { color:var(--out-text); } .sw.in { color:var(--in-text); } .sw.old { color:var(--ink-2); }
+.bignum { font-weight:300; letter-spacing:-0.05em; line-height:.9; font-variant-numeric:tabular-nums; }
+.unit { font-size:18px; color:var(--ink-2); letter-spacing:-0.01em; margin-left:6px; }
+.stack { display:flex; gap:3px; height:12px; } .stack span { height:100%; border-radius:999px; }
+.app .attn { box-shadow:var(--shadow), inset 0 0 0 1.5px color-mix(in srgb, var(--out) 50%, transparent); }
+.grow { display:grid; grid-template-columns:1fr 84px auto 128px; gap:16px; align-items:center; padding:13px 0; border-top:1px solid var(--line); }
+.grow:first-child { border-top:0; }
+.grow .n { font-weight:500; } .grow .d { font-size:13px; color:var(--ink-3); }
+.grow .v { text-align:right; font-size:18px; letter-spacing:-0.02em; white-space:nowrap; } .grow .v small { font-size:12px; color:var(--ink-3); margin-left:3px; letter-spacing:0; }
+.grow > .status { justify-self:end; }
+.ph .grow { grid-template-columns:1fr auto auto; gap:12px; } .ph .grow .gs { display:none; }
+.app .systile { display:flex; flex-direction:column; min-height:164px; padding:18px 18px 16px; cursor:pointer; }
+.app .systile.sel { box-shadow:var(--shadow), inset 0 0 0 2px var(--ink); }
+.peek { -webkit-mask-image:linear-gradient(180deg, #000 50%, transparent 100%); mask-image:linear-gradient(180deg, #000 50%, transparent 100%); overflow:hidden; }
+.seeall { position:absolute; left:50%; bottom:22px; transform:translateX(-50%); }
+.bub { position:absolute; transform:translateX(-50%); top:0; background:var(--pill); color:var(--pill-on); font-size:14px; font-weight:600; padding:6px 11px; border-radius:10px; line-height:1.2; }
+.bub::after { content:""; position:absolute; left:50%; bottom:-4px; width:9px; height:9px; background:var(--pill); transform:translateX(-50%) rotate(45deg); border-radius:2px; }
+.zones { position:absolute; left:0; right:0; display:flex; gap:3px; height:14px; } .zones span { height:100%; border-radius:999px; }
+.pin { position:absolute; width:20px; height:20px; border-radius:50%; transform:translate(-50%, -50%); box-shadow:0 0 0 4px var(--surface), 0 0 0 10px var(--halo); }
+.zl { position:absolute; transform:translateX(-50%); font-size:12.5px; color:var(--ink-3); white-space:nowrap; }
+.ini { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:var(--surface-2); font-weight:500; flex:none; }
+.quote { font-size:19px; line-height:1.48; letter-spacing:-0.012em; margin:14px 0 18px; }
+.lrow { display:grid; grid-template-columns:1fr 190px 120px 128px; gap:16px; align-items:center; padding:13px 0; border-top:1px solid var(--line); }
+.lrow.first { border-top:0; }
+.lrow .n { font-weight:500; } .lrow .d { font-size:13px; color:var(--ink-3); }
+.lrow .v { text-align:right; font-size:18px; letter-spacing:-0.02em; white-space:nowrap; } .lrow .v small { font-size:12px; color:var(--ink-3); margin-left:3px; letter-spacing:0; }
+.lrow > .status, .lrow > .sw { justify-self:end; }
+.ph .lrow { grid-template-columns:1fr auto; gap:12px; }
+.yrow { display:grid; grid-template-columns:64px 1fr auto; gap:14px; align-items:center; padding:13px 12px; margin:0 -12px; border-radius:16px; }
+.yrow + .yrow { box-shadow:0 -1px 0 var(--line); }
+.yrow.sel { background:var(--surface-2); box-shadow:none; } .yrow.sel + .yrow { box-shadow:none; }
+.yrow .n { font-weight:500; } .yrow .d { font-size:13px; color:var(--ink-3); }
+.ph .yrow { grid-template-columns:48px 1fr; align-items:start; }
+.answer { font-size:16.5px; line-height:1.6; letter-spacing:-0.005em; }
+.answer ol { padding-left:22px; } .answer li { color:var(--ink); margin-bottom:10px; }
+.sugg { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:13px 14px 13px 18px; border-radius:18px; background:var(--surface-2); font-size:15px; }
+.app .medrow + .medrow, .app .radio + .radio, .app .kv + .kv { border-top-color:var(--line); }
+[hidden] { display:none !important; }
+.cu { display:grid; grid-template-columns:150px 1fr; gap:16px; padding:12px 0; border-top:1px solid var(--line); }
+.card .head + .cu { border-top:0; padding-top:4px; }
+.cu.ph { grid-template-columns:96px 1fr; gap:12px; }
+.jobline { margin:8px 0 -10px; font-size:16px; display:flex; flex-wrap:wrap; gap:6px 8px; align-items:baseline; }
+.jobline b { font-weight:600; }
+.jobline a, .maphead a { color:inherit; font-size:13px; }
+.mapapp { border-radius:20px; padding:32px; margin-top:8px; }
+.maplead { font-size:18px; line-height:1.5; max-width:760px; margin:0 0 24px; color:var(--ink); }
+.mapgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:16px; }
+.mapcard { background:var(--tile); box-shadow:var(--shadow), inset 0 0 0 1px var(--edge); border-radius:28px; padding:26px 28px; font-size:14.5px; }
+.maphead { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+.maphead h3 { margin:0; font-size:22px; font-weight:500; letter-spacing:-0.025em; color:var(--ink); }
+.mapjob { font-size:24px; line-height:1.2; letter-spacing:-0.03em; margin:10px 0 16px; color:var(--dim); }
+.maplabel { font-size:12.5px; color:var(--ink-3); margin:14px 0 4px; }
+.mapcard p { margin:0; color:var(--ink-2); }
+.mapcard ul { margin:0; padding-left:18px; color:var(--ink-2); }
+.mapcard li { margin:0 0 4px; }
+.mapnot { color:var(--ink-3) !important; }
+.marknew [data-new] { outline:2px dashed #c2410c; outline-offset:4px; position:relative; }
+.marknew [data-new]::after { content:"New: " attr(data-new); position:absolute; top:-12px; left:10px; z-index:6; background:#c2410c; color:#fff; font:600 11px/1 system-ui, sans-serif; padding:4px 7px; border-radius:6px; white-space:nowrap; pointer-events:none; }
+.trow.read { grid-template-columns:1.4fr 1fr 1fr 200px; }
+.reading { padding:14px 0 2px; border-top:1px solid var(--line); font-size:13.5px; }
+.spin { width:14px; height:14px; border-radius:50%; border:2px solid currentColor; border-right-color:transparent; display:inline-block; }
+@media (prefers-reduced-motion: no-preference) { .spin { animation:spin 0.9s linear infinite; } @keyframes spin { to { transform:rotate(360deg); } } }
+.marknew .syschips[data-new] { outline-offset:-2px; }
+.marknew .syschips[data-new]::after { top:2px; left:auto; right:6px; }
+.marknew .figcard[data-new]::after { top:10px; left:50%; transform:translateX(-50%); }
+.metric.rout { position:relative; }
+.metric.rout::before { content:""; position:absolute; left:-12px; top:10px; bottom:10px; width:3px; border-radius:2px; background:var(--out); }
+.ph .metric.rout::before { left:-10px; }
+.dvsheet { width:100%; max-width:900px; background:var(--tile); box-shadow:var(--shadow), inset 0 0 0 1px var(--edge); border-radius:32px; padding:44px 52px; }
+.dvsheet.ph { padding:22px 18px; border-radius:18px; }
+.dvtitle { font-size:52px; font-weight:400; letter-spacing:-0.045em; margin:4px 0 6px; line-height:1.02; }
+.ph .dvtitle { font-size:34px; }
+.dvfacts { display:flex; flex-wrap:wrap; gap:8px 28px; margin:18px 0 4px; padding:12px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); font-size:14px; color:var(--ink-2); }
+.dvfacts b { font-weight:600; color:var(--ink); margin-right:6px; }
+.dvsec { margin-top:30px; }
+.dvhead { display:flex; justify-content:space-between; align-items:baseline; gap:4px 12px; margin-bottom:10px; flex-wrap:wrap; }
+.app .dvhead h2 { font-size:22px; font-weight:500; letter-spacing:-0.02em; margin:0; color:var(--ink); }
+.dvhead .faint { font-size:13px; }
+.dvt { display:grid; grid-template-columns:1fr 1.1fr .9fr 1.2fr 1.3fr 100px; gap:14px; align-items:start; padding:11px 0; border-top:1px solid var(--line); font-size:14px; }
+.dvt.dvth { font-size:12.5px; color:var(--ink-3); border-top:0; padding-top:0; }
+.dvt.dvm { grid-template-columns:1fr 1.2fr 1.6fr 1.2fr; }
+.dvnote { display:grid; grid-template-columns:180px 1fr; gap:16px; padding:12px 0; border-top:1px solid var(--line); }
+.ph .dvnote { grid-template-columns:1fr; gap:6px; }
+.dvnote blockquote { margin:0; font-size:15px; line-height:1.55; color:var(--ink); border-left:2px solid var(--line-2); padding-left:14px; }
+.dvq { margin:0; padding-left:20px; font-size:15px; line-height:1.55; }
+.dvq li { margin-bottom:6px; }
+.dvrow { display:grid; grid-template-columns:110px 1fr auto; gap:14px; padding:10px 0; border-top:1px solid var(--line); font-size:14px; align-items:baseline; }
+.ph .dvrow { grid-template-columns:1fr; gap:2px; }
+.ph .dvrow > span:last-child { text-align:left !important; }
+.dvcard { padding:12px 0; border-top:1px solid var(--line); font-size:14.5px; }
+.prow { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:11px 0; border-top:1px solid var(--line); font-size:14.5px; }
+.acc { display:flex; justify-content:space-between; align-items:center; padding:16px 0; border-top:1px solid var(--line); font-size:16px; font-weight:500; }
+</style>
+</head>
+<body>
+<div class="chrome">
+  <h1>Alephra redesign draft</h1>
+  <span class="sub">Sample records, not a real patient (test account A). 16 Dec 2026.</span>
+  <div class="seg" id="pageSeg" role="group" aria-label="Page"><button data-v="map" aria-pressed="true">Every page</button><button data-v="start" aria-pressed="false">First visit</button><button data-v="upload" aria-pressed="false">Upload</button><button data-v="home" aria-pressed="false">Home</button><button data-v="results" aria-pressed="false">Results</button><button data-v="result" aria-pressed="false">One test</button><button data-v="reports" aria-pressed="false">Reports</button><button data-v="report" aria-pressed="false">One report</button><button data-v="ask" aria-pressed="false">Ask</button><button data-v="care" aria-pressed="false">Care</button><button data-v="doctor" aria-pressed="false">Doctor's view</button></div>
+  <div class="seg" id="markSeg" role="group" aria-label="New parts"><button data-v="on" aria-pressed="true">Mark new parts</button><button data-v="off" aria-pressed="false">Hide marks</button></div>
+  <div class="seg" id="themeSeg" role="group" aria-label="Theme"><button data-v="light" aria-pressed="true">Light</button><button data-v="dark" aria-pressed="false">Dark</button></div>
+  <div class="seg" id="bodySeg" role="group" aria-label="Body"><button data-v="f" aria-pressed="true">Female body</button><button data-v="m" aria-pressed="false">Male body</button></div>
+</div>
+<div class="stage" id="stage"></div>
+
+<script>
+/* ---------- sample data (test account A, from docs/design/step6-mockups.html) ---------- */
+const CREAT = [["2023-01-09",0.92,"MedPoint Labs"],["2023-03-10",0.95,"Sunrise Diagnostics"],["2023-07-06",0.98,"MedPoint Labs"],["2024-01-11",1.05,"MedPoint Labs"],["2024-08-20",1.12,"Sunrise Diagnostics"],["2025-01-14",1.18,"MedPoint Labs"],["2025-05-06",1.22,"Sunrise Diagnostics"],["2025-07-29",1.26,"MedPoint Labs"],["2025-10-07",1.29,"Sunrise Diagnostics"],["2026-01-13",1.34,"MedPoint Labs"],["2026-04-14",1.36,"CityCare Pathology"],["2026-08-18",1.38,"Sunrise Diagnostics"],["2026-11-24",1.41,"MedPoint Labs"]];
+const EGFR = [75,72,69,64,59,56,53,51,50,48,47,46,45];
+const TRIG = [210,236,228,244,262,168,142,150];
+const LO = 0.5, HI = 1.1;
+const MEDS = [
+  { name:"Febuxostat 40 mg", segs:[["2023-04-02","2026-12-16"]] },
+  { name:"Fenofibrate 145 mg", segs:[["2025-02-03","2026-12-16"]] },
+  { name:"Losartan 25 mg, then 50 mg from Aug 2025", segs:[["2025-03-25","2025-08-05"],["2025-08-05","2026-12-16"]] },
+];
+const SYSTEMS = [
+  { key:"kidneys", name:"Kidneys and urine", organ:"kidneys", total:20, out:["Creatinine","eGFR","Urine protein"], old:[] },
+  { key:"heart", name:"Heart and cholesterol", organ:"heart", total:7, out:["Triglycerides"], old:[] },
+  { key:"infection", name:"Infection and inflammation", organ:"body", total:3, out:[], old:["CRP","Widal"] },
+  { key:"blood", name:"Blood count and iron", organ:"blood", total:23, out:[], old:[] },
+  { key:"liver", name:"Liver", organ:"liver", total:11, out:[], old:[] },
+  { key:"sugar", name:"Blood sugar", organ:"pancreas", total:4, out:[], old:[] },
+  { key:"thyroid", name:"Thyroid", organ:"thyroid", total:3, out:[], old:[] },
+  { key:"minerals", name:"Vitamins", organ:"body", total:2, out:[], old:[] },
+];
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fd = (iso) => { const [y,m,d] = iso.split("-"); return `${+d} ${MON[m-1]} ${y}`; };
+const state = { mark:"on", page:"map", theme:"light", sys:"kidneys", body:"f" };
+
+/* ---------- small icons (few, line only) ---------- */
+const I = {
+  mic:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`,
+  up:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>`,
+  back:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
+  plus:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+  home:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></svg>`,
+  results:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 18l5-6 4 3 7-9"/></svg>`,
+  reports:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg>`,
+  search:`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>`,
+  upload:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v5h14v-5"/></svg>`,
+  share:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>`,
+  file:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg>`,
+  chev:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`,
+  tick:`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>`,
+  watch:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="3.5"/><path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3M12 9.5V12l1.5 1.5"/></svg>`,
+  care:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="4" y="9" width="16" height="7" rx="3.5"/><path d="M12 9v7"/></svg>`,
+};
+
+/* ---------- body figure: a real 3D anatomy model, drawn by the module script at the end ---------- */
+const ORGAN_OF = { kidneys:"kidneys", heart:"heart", infection:"body", blood:"blood", liver:"liver", sugar:"pancreas", thyroid:"thyroid", minerals:"body" };
+function figure(sysKey, compact) {
+  const sys = SYSTEMS.find((s) => s.key === sysKey);
+  const tone = sys.out.length ? "out" : sys.old.length ? "old" : "in";
+  const count = sys.out.length ? `${sys.out.length} of ${sys.total} outside range` : sys.old.length ? `${sys.old.length} outside range, over a year ago` : `All ${sys.total} in range`;
+  return `<div class="figbox" data-body="${compact ? "phone" : "desk"}" data-organ="${ORGAN_OF[sysKey]}" data-tone="${tone}" style="height:${compact ? 330 : 800}px" role="img" aria-label="3D body with ${sys.name} highlighted. Drag to turn it.">
+    <div class="figload">Loading the 3D body</div>
+    <svg class="figlead" aria-hidden="true"><defs><radialGradient id="floor-${compact ? "p" : "d"}"><stop offset="0" style="stop-color:var(--fig-shadow)"/><stop offset="1" stop-opacity="0" style="stop-color:var(--fig-shadow)"/></radialGradient></defs>
+      <ellipse class="floor" rx="0" ry="0" fill="url(#floor-${compact ? "p" : "d"})"/>
+      <line x1="0" y1="0" x2="0" y2="0" style="stroke:var(--ink-3)" stroke-width=".8" stroke-dasharray="2 3"/><circle r="2.6" cx="-9" cy="-9" style="fill:var(--ink)"/></svg>
+    <div class="tag" style="right:0;top:50%;visibility:hidden"><b>${sys.name}</b><span>${count}</span></div>
+  </div>`;
+}
+
+/* ---------- charts ---------- */
+const T = (iso) => +new Date(iso + "T00:00:00Z");
+function arc(inN, outN, oldN, size) {
+  const total = inN + outN + oldN, cx = size / 2, cy = size / 2, r = size / 2 - 10, sweep = 240, gap = 2.6;
+  const segs = [[inN, "var(--in)"], [outN, "var(--out)"], [oldN, "var(--old)"]];
+  let a = 150, out = "";
+  const p = (deg) => { const t = deg * Math.PI / 180; return [cx + r * Math.cos(t), cy + r * Math.sin(t)]; };
+  segs.forEach(([n, c], i) => {
+    const span = n / total * sweep;
+    const a1 = a + (i ? gap / 2 : 0), a2 = a + span - (i < segs.length - 1 ? gap / 2 : 0);
+    const [x1, y1] = p(a1), [x2, y2] = p(a2);
+    out += `<path d="M${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" style="stroke:${c}" stroke-width="11"/>`;
+    a += span;
+  });
+  return `<svg width="${size}" height="${size * 0.82}" viewBox="0 0 ${size} ${size * 0.82}" aria-hidden="true">${out}</svg>`;
+}
+function spark(vals, w, h, lastOut) {
+  const mn = Math.min(...vals), mx = Math.max(...vals);
+  const X = (i) => 3 + i / (vals.length - 1) * (w - 6), Y = (v) => 3 + (1 - (v - mn) / (mx - mn || 1)) * (h - 6);
+  const pts = vals.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+  const l = vals.length - 1;
+  return `<svg width="${w}" height="${h}" aria-hidden="true"><polyline points="${pts}" fill="none" style="stroke:var(--ink-3)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="${X(l)}" cy="${Y(vals[l])}" r="3" style="fill:${lastOut ? "var(--out)" : "var(--in)"}"/></svg>`;
+}
+function segbar(total, out, old, w) {
+  const inN = total - out - old, g = 2;
+  const parts = [[inN, "var(--in)"], [out, "var(--out)"], [old, "var(--old)"]].filter((x) => x[0] > 0);
+  const avail = w - g * (parts.length - 1);
+  let x = 0;
+  return `<svg width="${w}" height="6" aria-hidden="true">${parts.map(([n, c]) => { const ww = n / total * avail; const r = `<rect x="${x}" y="0" width="${Math.max(ww, 3)}" height="6" rx="3" style="fill:${c}"/>`; x += ww + g; return r; }).join("")}</svg>`;
+}
+function rangeBar(v, prev, w) {
+  const mn = 0.3, mx = 1.7, X = (u) => 8 + (u - mn) / (mx - mn) * (w - 16);
+  const out = v > HI || v < LO;
+  return `<svg width="${w}" height="46" aria-label="${v} against the range ${LO.toFixed(2)} to ${HI.toFixed(2)}">
+    <rect x="8" y="14" width="${w - 16}" height="6" rx="3" style="fill:var(--sunk)"/>
+    <rect x="${X(LO)}" y="14" width="${X(HI) - X(LO)}" height="6" style="fill:var(--in-soft)"/>
+    <line x1="${X(LO)}" x2="${X(LO)}" y1="9" y2="25" style="stroke:var(--in)" stroke-width="1.4"/>
+    <line x1="${X(HI)}" x2="${X(HI)}" y1="9" y2="25" style="stroke:var(--in)" stroke-width="1.4"/>
+    <text x="${X(LO)}" y="42" text-anchor="middle" class="mono" style="fill:var(--ink-3);font-size:11px">${LO.toFixed(2)}</text>
+    <text x="${X(HI)}" y="42" text-anchor="middle" class="mono" style="fill:var(--ink-3);font-size:11px">${HI.toFixed(2)}</text>
+    ${prev != null ? `<circle cx="${X(prev)}" cy="17" r="4" fill="none" style="stroke:var(--ink-3)" stroke-width="1.5"/>` : ""}
+    <circle cx="${X(v)}" cy="17" r="7.5" style="fill:${out ? "var(--out)" : "var(--in)"};stroke:var(--surface)" stroke-width="2.5"/>
+  </svg>`;
+}
+let chartN = 0;
+function monoPath(P) {
+  const n = P.length, dx = [], m = [], t = [];
+  for (let i = 0; i < n - 1; i++) { dx[i] = P[i + 1][0] - P[i][0]; m[i] = (P[i + 1][1] - P[i][1]) / dx[i]; }
+  t[0] = m[0]; t[n - 1] = m[n - 2];
+  for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (m[i] === 0) { t[i] = t[i + 1] = 0; continue; }
+    const a = t[i] / m[i], b = t[i + 1] / m[i], q = a * a + b * b;
+    if (q > 9) { const k = 3 / Math.sqrt(q); t[i] = k * a * m[i]; t[i + 1] = k * b * m[i]; }
+  }
+  let d = `M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+  for (let i = 0; i < n - 1; i++) { const h = dx[i] / 3; d += ` C${(P[i][0] + h).toFixed(1)},${(P[i][1] + h * t[i]).toFixed(1)} ${(P[i + 1][0] - h).toFixed(1)},${(P[i + 1][1] - h * t[i + 1]).toFixed(1)} ${P[i + 1][0].toFixed(1)},${P[i + 1][1].toFixed(1)}`; }
+  return d;
+}
+/* creatinine over time: the lab's range shaded, and the medicines prescribed on the same dates */
+function trend(w, h, compact) {
+  const id = "c" + (++chartN);
+  const M = { l: 6, r: compact ? 38 : 50, t: 24, b: 30 };
+  const t0 = T("2022-12-01"), t1 = T("2026-12-31"), y0 = 0.4, y1 = 1.5;
+  const X = (t) => M.l + (t - t0) / (t1 - t0) * (w - M.l - M.r);
+  const Y = (v) => M.t + (1 - (v - y0) / (y1 - y0)) * (h - M.t - M.b);
+  const pts = CREAT.map(([d, v, lab]) => ({ d, v, lab, x: X(T(d)), y: Y(v) }));
+  const P = pts.map((p) => [p.x, p.y]), L = pts[pts.length - 1], F = pts[0], base = h - M.b;
+  const ax = `font-family:'Host Grotesk',sans-serif;font-size:12px;fill:var(--ink-3)`;
+  let s = `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ink);stop-opacity:.10"/><stop offset="1" style="stop-color:var(--ink);stop-opacity:0"/></linearGradient></defs>`;
+  s += `<rect x="${M.l}" y="${Y(HI)}" width="${w - M.l - M.r}" height="${Y(LO) - Y(HI)}" rx="10" style="fill:color-mix(in srgb, var(--in) 11%, transparent)"/>`;
+  s += `<text x="${M.l + 12}" y="${Y(LO) - 10}" style="${ax};fill:var(--in-text)">In range</text>`;
+  [[HI, "1.10"], [LO, "0.50"]].forEach(([v, t]) => { s += `<text x="${w - M.r + 8}" y="${Y(v) + 4}" style="${ax}">${t}</text>`; });
+  [2023, 2024, 2025, 2026].forEach((yr) => { s += `<text x="${X(T(yr + "-07-01"))}" y="${h - 8}" text-anchor="middle" style="${ax}">${yr}</text>`; });
+  const d = monoPath(P);
+  s += `<path d="${d} L${L.x.toFixed(1)},${base} L${F.x.toFixed(1)},${base} Z" fill="url(#${id}g)"/><path d="${d}" fill="none" style="stroke:var(--ink)" stroke-width="2"/>`;
+  pts.slice(0, -1).forEach((p) => { s += `<circle cx="${p.x}" cy="${p.y}" r="${compact ? 2.6 : 3.2}" style="fill:var(--surface);stroke:var(--ink)" stroke-width="1.5"/>`; });
+  s += `<circle cx="${L.x}" cy="${L.y}" r="11" style="fill:var(--halo)"/><circle cx="${L.x}" cy="${L.y}" r="5" style="fill:var(--out);stroke:var(--surface)" stroke-width="2.5"/>`;
+  s += `<text x="${F.x + 8}" y="${F.y + 20}" style="${ax}">0.92</text><text x="${L.x - 10}" y="${L.y - 14}" text-anchor="end" style="${ax};font-size:13px;font-weight:600;fill:var(--ink)">1.41</text>`;
+  s += `<line class="xh" x1="0" x2="0" y1="${M.t}" y2="${base}" style="stroke:var(--ink-3);display:none" stroke-width="1" stroke-dasharray="2 3"/>`;
+  s += `<rect x="${M.l}" y="0" width="${w - M.l - M.r}" height="${h}" fill="transparent" class="hit"/>`;
+  const rowH = compact ? 30 : 34, capH = compact ? 24 : 26, end = X(T("2026-12-16"));
+  let meds = "";
+  MEDS.forEach((m, i) => {
+    const y = h + 8 + i * rowH, x1 = X(T(m.segs[0][0]));
+    meds += `<rect x="${x1}" y="${y}" width="${end - x1}" height="${capH}" rx="${capH / 2}" style="fill:var(--surface-2)"/>`;
+    if (m.segs[1]) { const x2 = X(T(m.segs[1][0])); meds += `<rect x="${x2}" y="${y}" width="${end - x2}" height="${capH}" rx="${capH / 2}" style="fill:color-mix(in srgb, var(--ink) 8%, transparent)"/>`; }
+    meds += `<text x="${x1 + 12}" y="${y + capH / 2 + 4.5}" style="font-family:'Host Grotesk',sans-serif;font-size:12.5px;font-weight:500;fill:var(--ink-2)">${compact ? m.name.split(" ")[0] : m.name}</text>`;
+  });
+  const H = h + 8 + MEDS.length * rowH;
+  const data = JSON.stringify(pts.map((p) => [p.x, p.y, fd(p.d), p.v, p.lab]));
+  return `<div class="chartwrap" id="${id}" data-pts='${data}'><svg width="${w}" height="${H}" role="img" aria-label="Creatinine results from 2023 to 2026 against the range 0.50 to 1.10, with the medicines prescribed on the same dates">${s}${meds}</svg><div class="tip"></div></div>`;
+}
+function wireCharts(root) {
+  root.querySelectorAll(".chartwrap").forEach((c) => {
+    const pts = JSON.parse(c.dataset.pts), tip = c.querySelector(".tip"), xh = c.querySelector(".xh"), svg = c.querySelector("svg");
+    const show = (i) => {
+      const [x, y, d, v, lab] = pts[i]; const out = v > HI || v < LO;
+      xh.setAttribute("x1", x); xh.setAttribute("x2", x); xh.style.display = "";
+      tip.innerHTML = `<div class="mono">${d}</div><b class="num">${v.toFixed(2)}</b> mg/dL <span class="status ${out ? "out" : "in"}" style="font-size:12.5px;margin-left:6px"><i></i>${out ? "High" : "In range"}</span><div style="color:var(--ink-3);font-size:12px">${lab}</div>`;
+      tip.style.display = "block";
+      const scale = svg.getBoundingClientRect().width / svg.width.baseVal.value || 1;
+      tip.style.left = Math.min(x + 14, svg.width.baseVal.value - 190) + "px"; tip.style.top = Math.max(0, y - 70) + "px";
+    };
+    c.querySelector(".hit").addEventListener("mousemove", (e) => {
+      const r = svg.getBoundingClientRect(); const k = svg.width.baseVal.value / r.width; const mx = (e.clientX - r.left) * k;
+      let best = 0; pts.forEach((p, i) => { if (Math.abs(p[0] - mx) < Math.abs(pts[best][0] - mx)) best = i; }); show(best);
+    });
+    c.querySelector(".hit").addEventListener("mouseleave", () => { tip.style.display = "none"; xh.style.display = "none"; });
+  });
+}
+
+/* ---------- shared pieces ---------- */
+const topbar = (on) => `<div class="top"><div class="word">Alephra</div>
+  <div class="nav">${["Home","Results","Reports","Ask","Care"].map((n) => `<span class="${n === on ? "on" : ""}">${n}</span>`).join("")}</div>
+  <div class="right"><button class="btn sm">${I.plus} Upload a report</button><div class="avatar">M</div></div></div>`;
+const phoneTop = () => `<div class="top"><div class="word">Alephra</div><div class="avatar">M</div></div>`;
+const ASKICON = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>`;
+const tabs = (on) => `<div class="tabs"><div class="bar">${[["Home", I.home], ["Results", I.results], ["Ask", ASKICON], ["Reports", I.reports], ["Care", I.care]].map(([n, ic]) => `<div class="${n === on ? "on" : ""}">${ic}${n}</div>`).join("")}</div><span class="plus" aria-label="Upload a report">${I.plus}</span></div>`;
+
+const resultsCard = (size) => `<div class="card" data-new="Count">
+  <div class="head"><h3>Your results</h3><span class="mono">latest value of each test</span></div>
+  <div style="position:relative;display:grid;place-items:center">
+    ${arc(67, 4, 2, size)}
+    <div style="position:absolute;top:${size * 0.27}px;text-align:center"><div class="big num">67</div><div class="faint" style="font-size:13.5px">of 73 tests in range</div></div>
+  </div>
+  <div class="rows" style="gap:7px;margin-top:4px">
+    <div class="status in" style="color:var(--ink)"><i></i><span class="num">67</span>&nbsp;in range</div>
+    <div class="status out" style="color:var(--ink)"><i></i><span class="num">4</span>&nbsp;outside range</div>
+    <div class="status old" style="color:var(--ink)"><i></i><span class="num">2</span>&nbsp;outside range, over a year ago</div>
+  </div></div>`;
+const oldLine = `<div class="faint" style="font-size:13.5px;padding-top:12px;border-top:1px solid var(--line)">2 more were outside range when last tested, on 8 Jul 2024: CRP and Widal.</div>`;
+const sysList = (compact) => SYSTEMS.map((s) => {
+  const out = s.out.length, old = s.old.length;
+  const d = out ? s.out.join(", ") + (out === 1 ? " is" : " are") + " outside range" : old ? s.old.join(", ") + ", Jul 2024" : `All ${s.total} in range`;
+  return `<div class="sysrow ${s.key === state.sys ? "sel" : ""}" data-sys="${s.key}"><div><div class="n">${s.name}</div><div class="d">${d}</div></div>
+    <div class="mono num" style="text-align:right">${out ? `${out} of ${s.total}` : old ? `${old} of ${s.total}` : `${s.total} of ${s.total}`}</div>${segbar(s.total, out, old, 96)}</div>`;
+}).join("");
+
+const attention = () => [
+  ["Creatinine", "24 Nov 2026, MedPoint Labs", CREAT.map((c) => c[1]), "1.41", "mg/dL", "out", "High", "up from 1.38"],
+  ["eGFR", "24 Nov 2026, MedPoint Labs", EGFR, "45", "mL/min", "out", "Low", "down from 46"],
+  ["Urine protein", "24 Nov 2026, MedPoint Labs", null, "1+", "", "out", "Outside range", "4th test in a row"],
+  ["Triglycerides", "19 May 2026, Sunrise Diagnostics", TRIG, "150", "mg/dL", "out", "High", "range is under 150"],
+].map(([n, meta, vals, v, u, cls, word, note]) => `<div class="metric"><div><div class="n">${n}</div><div class="mono">${meta}</div></div>
+  <div>${vals ? spark(vals, 84, 26, true) : `<span class="mono">no trend</span>`}</div>
+  <div class="v num">${v}<small>${u}</small></div>
+  <div class="s"><span class="status ${cls}"><i></i>${word}</span><small>${note}</small></div></div>`).join("");
+
+const COMING = [["Tomorrow", "9:00 am", "Take losartan 50 mg", "Reminder"], ["Fri 18 Dec", "6:00 pm", "Buy losartan, it's running low", "Reminder"], ["Thu 7 Jan", "10:30 am", "Kidney review with Dr. Sanjay Kulkarni", "Appointment, City Kidney Centre"]];
+const comingUp = (compact) => `<div class="card"><div class="head"><h3>Coming up</h3><a class="link faint" style="font-size:13px">Open Care</a></div>
+  ${COMING.map(([d, t, what, kind]) => `<div class="cu ${compact ? "ph" : ""}"><div><div style="font-weight:500">${d}</div><div class="mono">${t}</div></div><div><div style="font-weight:500">${what}</div><div class="faint" style="font-size:13px">${kind}</div></div></div>`).join("")}</div>`;
+
+const doctorNote = (compact) => `<div class="doc" data-new="Doctor's notes" style="${compact ? "grid-template-columns:1fr;gap:10px" : ""}">
+  <div><h3>From your doctor</h3><div style="font-size:14px">Dr. Sanjay Kulkarni, City Kidney Centre</div><div class="mono" style="margin:2px 0 8px">Prescription, 5 Aug 2025</div><a class="link" style="font-size:14px">Open the prescription</a></div>
+  <div><p>Urine protein persists and creatinine is 1.26 mg/dL. Losartan increased to 50 mg once daily. Check potassium and creatinine in 2 months.</p>
+  <div class="faint" style="font-size:13px">As printed on the prescription. Alephra doesn't rewrite what your doctor wrote.</div></div></div>`;
+
+/* ---------- Home ---------- */
+const G_ATTN = [
+  ["Creatinine", "24 Nov 2026", CREAT.map((c) => c[1]), "1.41", "mg/dL", "High", "up from 1.38"],
+  ["eGFR", "24 Nov 2026", EGFR, "45", "mL/min", "Low", "down from 46"],
+  ["Urine protein", "24 Nov 2026", null, "1+", "", "Outside range", "4th test in a row"],
+  ["Triglycerides", "19 May 2026", TRIG, "150", "mg/dL", "High", "range is under 150"],
+];
+const gRow = ([n, d, vals, v, u, word, note], cls = "out") => `<div class="grow"><div><div class="n">${n}</div><div class="d">${d}, ${note}</div></div>
+  <div class="gs">${vals ? spark(vals, 84, 28, cls === "out") : ""}</div><div class="v num">${v}<small>${u}</small></div><span class="status ${cls}"><i></i>${word}</span></div>`;
+const attnTile = () => `<div class="card attn"><div class="tl"><span>Outside range now</span><span class="aside">4 of 73 tests</span></div>
+  <div style="margin-top:8px">${G_ATTN.map((r) => gRow(r)).join("")}</div>${oldLine}</div>`;
+const countTile = (compact) => `<div class="card" data-new="Count" style="display:flex;flex-direction:column">
+  <div class="tl"><span style="font-weight:400;color:var(--ink-2);font-size:15px">Latest result of each test</span><span class="c">${I.chev}</span></div>
+  <div style="margin-top:${compact ? 14 : 18}px"><span class="bignum" style="font-size:${compact ? 84 : 96}px">67</span><span class="dim" style="font-size:${compact ? 28 : 30}px;letter-spacing:-0.03em">/73 in range</span></div>
+  <div class="stack" style="margin-top:22px"><span style="flex:67;background:color-mix(in srgb, var(--in) 55%, transparent)"></span><span style="flex:4;background:var(--out)"></span><span style="flex:2;background:var(--old)"></span></div>
+  <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><span class="status out"><i></i>4 outside range</span><span class="status old"><i></i>2 over a year old</span></div></div>`;
+const comingTile = () => `<div class="card"><div class="tl"><span>Coming up</span><span class="aside">Open Care</span></div>
+  <div style="margin-top:6px">${COMING.map(([d, t, what, kind], i) => `<div class="cu ph" style="${i ? "" : "border-top:0"}"><div><div style="font-weight:500">${d}</div><div class="faint" style="font-size:13px">${t}</div></div><div><div style="font-weight:500">${what}</div><div class="faint" style="font-size:13px">${kind}</div></div></div>`).join("")}</div></div>`;
+const sysWord = (s) => s.out.length ? `${s.out.length} outside range` : s.old.length ? `${s.old.length} outside, Jul 2024` : "All in range";
+const sysTiles = (cols) => `<div style="display:grid;grid-template-columns:repeat(${cols}, 1fr);gap:14px" data-new="Body systems">${SYSTEMS.map((s) => {
+  const out = s.out.length, old = s.old.length, inN = s.total - out - old;
+  return `<div class="card systile ${s.key === state.sys ? "sel" : ""}" data-sys="${s.key}"><div class="tl" style="font-size:15px;align-items:flex-start"><span style="line-height:1.25">${s.name}</span><span class="c">${I.chev}</span></div>
+    <div class="sw ${out ? "out" : old ? "old" : "in"}" style="font-size:13.5px">${sysWord(s)}</div>
+    <div style="margin-top:auto;padding-top:10px"><span class="bignum" style="font-size:42px">${inN}</span><span class="dim" style="font-size:19px;letter-spacing:-0.02em">/${s.total}</span></div></div>`;
+}).join("")}</div>`;
+const HELLO = `Good evening, Meera.<br><span class="dim">4 results need a look.</span>`;
+function homeDesktop() {
+  return `${topbar("Home")}
+  <div style="display:grid;grid-template-columns:480px 1fr;gap:28px;padding:10px 40px 0">
+    <div style="display:flex">
+      <div class="figcard" style="padding:26px 22px 20px;flex:1;display:flex;flex-direction:column" data-new="3D body">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 4px"><span style="font-weight:500">Your body</span><span class="faint" style="font-size:13.5px">from 40 reports</span></div>
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:center">${figure(state.sys, false)}</div>
+        <div class="askbox" style="margin-top:14px"><span class="ph">Ask about your records</span><span class="iconbtn">${I.mic}</span><span class="iconbtn send">${I.up}</span></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+      <div style="padding:16px 0 8px">
+        <div class="faint" style="font-size:14px">Wednesday, 16 December</div>
+        <div class="hello">${HELLO}</div>
+        <p class="lead" data-new="Sentence">Your kidney test from 24 Nov has <b>3 results outside range</b>. Creatinine has gone up at every test since January 2023, from 0.92 to 1.41 mg/dL. <a class="link">Open the report</a></p>
+      </div>
+      ${attnTile()}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">${countTile(false)}${comingTile()}</div>
+    </div>
+  </div>
+  <div style="padding:28px 40px 0"><div class="tl" style="padding:0 4px 12px"><span>By body system</span><span class="aside">Pick one to see it on the body</span></div>${sysTiles(8)}</div>
+  <div class="foot">Not medical advice. In an emergency, call 112.<br>3D anatomy: Human Reference Atlas (HuBMAP), CC BY 4.0.</div>`;
+}
+function homePhone() {
+  return `${phoneTop()}
+  <div style="padding:4px 20px 0">
+    <div class="faint" style="font-size:13.5px">Wednesday, 16 December</div>
+    <div class="hello" style="font-size:38px">${HELLO}</div>
+    <p class="lead" style="font-size:16px" data-new="Sentence">Your kidney test from 24 Nov has <b>3 results outside range</b>. Creatinine has gone up at every test since January 2023.</p>
+  </div>
+  <div style="padding:18px 14px 0"><div class="figcard" style="padding:16px 12px 12px" data-new="3D body">
+    ${figure(state.sys, true)}
+    <div class="askbox" style="margin-top:10px;height:54px"><span class="ph" style="font-size:14.5px">Ask about your records</span><span class="iconbtn">${I.mic}</span><span class="iconbtn send">${I.up}</span></div>
+  </div></div>
+  <div class="syschips" style="margin-top:12px;padding:0 14px 4px" data-new="Body systems">${SYSTEMS.map((s) => `<span class="chip ${s.key === state.sys ? "sel" : ""}" data-sys="${s.key}">${s.name}${s.out.length ? ` <b class="num">${s.out.length}</b>` : ""}</span>`).join("")}</div>
+  <div style="padding:14px 14px 0;display:flex;flex-direction:column;gap:12px">
+    ${attnTile()}
+    ${countTile(true)}
+    ${comingTile()}
+  </div>
+  <div class="foot" style="padding:24px 20px">Not medical advice. In an emergency, call 112.<br>3D anatomy: Human Reference Atlas (HuBMAP), CC BY 4.0.</div>
+  ${tabs("Home")}`;
+}
+
+/* ---------- Result page ---------- */
+const KIDNEY_REL = [
+  ["eGFR", "24 Nov 2026", EGFR, "45", "mL/min", "Low", "down from 46", "out"],
+  ["Urine protein", "24 Nov 2026", null, "1+", "", "Outside range", "4th test in a row", "out"],
+  ["Urea", "24 Nov 2026", [29,27,28,29,28,28,28,29,28,28,27,28,28], "28", "mg/dL", "In range", "range 15 to 40", "in"],
+  ["Uric acid", "24 Nov 2026", [7.4,7.8,5.6,5.4,5.1,5.3,5.2,5.2,5.1,5.0,5.1,5.3,5.2], "5.2", "mg/dL", "In range", "range 2.6 to 6.0", "in"],
+  ["Potassium", "24 Nov 2026", [4.4,4.4,4.4,4.5,4.4,4.4,4.6,4.4,4.9,4.4,4.4,4.4,4.4], "4.4", "mmol/L", "In range", "range 3.5 to 5.1", "in"],
+];
+const otherKidney = () => KIDNEY_REL.map((r) => gRow(r.slice(0, 7), r[7])).join("");
+
+const creatAnswer = `<div class="answer"><ol>
+    <li>It has gone up at every test since January 2023, from 0.92 to 1.41 mg/dL. Over the same tests your eGFR fell from 75 to 45, so your labs estimate your kidneys are filtering less.</li>
+    <li>Your kidney ultrasound on 12 Mar 2025 reported "grade I medical renal disease", which means changes in the kidney tissue.</li>
+    <li>Dr. Kulkarni started losartan "to protect the kidneys" on 25 Mar 2025 and raised it to 50 mg on 5 Aug 2025. Your reports don't say whether it changed your creatinine.</li></ol>
+  <p class="muted" style="margin:4px 0 14px">Your records don't say what caused the kidney changes. That's a question for Dr. Kulkarni.</p></div>`;
+const CREAT_USED = ["13 creatinine results", "13 eGFR results", "1 ultrasound report", "2 prescriptions"];
+const used = (chips) => `<div data-new="Sources"><div class="faint" style="font-size:13px;margin:14px 0 8px">This answer used</div><div class="chips" style="gap:6px">${chips.map((c) => `<span class="chip">${c}</span>`).join("")}</div></div>`;
+const askCard = (compact) => `<div class="card" data-new="Ask from here"><div class="tl"><span>Ask about creatinine</span><span class="aside">Answers open in Ask</span></div>
+  <div style="display:${compact ? "flex;flex-direction:column" : "grid;grid-template-columns:repeat(3, 1fr)"};gap:8px;margin:14px 0 16px">${["Why does my creatinine keep going up?", "How does my creatinine compare with my eGFR?", "What changed since my last kidney test?"].map((q) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 12px 12px 18px;border-radius:18px;background:var(--surface-2);font-size:${compact ? 14.5 : 15}px"><span>${q}</span><span class="faint" style="display:grid">${I.up}</span></div>`).join("")}</div>
+  <div class="askbox" style="height:54px"><span class="ph" style="font-size:14.5px">Ask anything about creatinine</span><span class="iconbtn">${I.mic}</span><span class="iconbtn send">${I.up}</span></div></div>`;
+
+function capsule(compact) {
+  const lo = 0.3, hi = 1.7, X = (v) => (v - lo) / (hi - lo) * 100, top = compact ? 40 : 46;
+  return `<div style="position:relative;height:${compact ? 92 : 100}px;margin-top:${compact ? 18 : 22}px" role="img" aria-label="1.41 against the range 0.50 to 1.10">
+    <span class="bub num" style="left:${X(1.41)}%">1.41</span>
+    <div class="zones" style="top:${top}px"><span style="width:${X(LO)}%;background:var(--sunk)"></span><span style="width:${X(HI) - X(LO)}%;background:var(--in-soft)"></span><span style="flex:1;background:color-mix(in srgb, var(--out) 22%, transparent)"></span></div>
+    <span class="pin" style="left:${X(1.41)}%;top:${top + 7}px;background:var(--out)"></span>
+    <span class="zl num" style="left:${X(LO)}%;top:${top + 24}px">0.50</span>
+    <span class="zl" style="left:${(X(LO) + X(HI)) / 2}%;top:${top + 24}px;color:var(--in-text)">In range</span>
+    <span class="zl num" style="left:${X(HI)}%;top:${top + 24}px">1.10</span></div>`;
+}
+const latestCard = (compact) => `<div class="card" style="${compact ? "" : "padding:30px 32px;height:100%"}">
+  <div class="tl"><span style="font-weight:400;color:var(--ink-2);font-size:15px">Latest, 24 Nov 2026, MedPoint Labs</span>${compact ? "" : `<span class="status out"><i></i>High</span>`}</div>
+  <div style="display:flex;align-items:baseline;margin-top:${compact ? 14 : 18}px"><span class="bignum" style="font-size:${compact ? 96 : 132}px">1.41</span><span class="unit">mg/dL</span>${compact ? `<span class="status out" style="margin-left:auto;align-self:center"><i></i>High</span>` : ""}</div>
+  ${capsule(compact)}
+  <div class="muted" style="font-size:14.5px">The lab's range is 0.50 to 1.10 mg/dL. Your previous result was 1.38, on 18 Aug 2026.</div></div>`;
+function gspark(vals, w, h) {
+  const mn = Math.min(...vals), mx = Math.max(...vals);
+  const P = vals.map((v, i) => [6 + i / (vals.length - 1) * (w - 12), 8 + (1 - (v - mn) / (mx - mn || 1)) * (h - 16)]);
+  const L = P[P.length - 1], id = "gs" + (++chartN), d = monoPath(P);
+  return `<svg width="${w}" height="${h}" aria-hidden="true" style="display:block"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--out);stop-opacity:.16"/><stop offset="1" style="stop-color:var(--out);stop-opacity:0"/></linearGradient></defs>
+    <path d="${d} L${L[0].toFixed(1)},${h} L${P[0][0].toFixed(1)},${h} Z" fill="url(#${id})"/><path d="${d}" fill="none" style="stroke:var(--out)" stroke-width="2"/>
+    <circle cx="${P[0][0]}" cy="${P[0][1]}" r="3.5" style="fill:var(--surface);stroke:var(--out)" stroke-width="1.8"/><circle cx="${L[0]}" cy="${L[1]}" r="9" style="fill:var(--halo)"/><circle cx="${L[0]}" cy="${L[1]}" r="4.5" style="fill:var(--out);stroke:var(--surface)" stroke-width="2"/></svg>`;
+}
+const sinceCard = (compact) => `<div class="card" style="display:flex;flex-direction:column;${compact ? "" : "height:100%"}">
+  <div class="tl"><span>Since 2023</span></div><div class="sw out">Higher than the test before, 12 times in a row</div>
+  <div style="margin:${compact ? "14px 0 12px" : "auto 0 18px"};padding-top:${compact ? 0 : 14}px">${gspark(CREAT.map((c) => c[1]), compact ? 312 : 314, compact ? 70 : 96)}</div>
+  <div><span class="bignum" style="font-size:${compact ? 52 : 60}px">+0.49</span><span class="unit" style="font-size:15px">mg/dL</span><div class="faint" style="font-size:13.5px;margin-top:8px">since 0.92 on 9 Jan 2023</div></div></div>`;
+
+const prose = () => `<div class="prose">
+  <h2>What creatinine measures</h2>
+  <p>Creatinine is a waste product your muscles make. Your kidneys filter it out of your blood, so when they filter less, more of it stays in your blood.</p>
+  <p>Your lab works out your eGFR from your creatinine, age and sex. It's an estimate of how well your kidneys filter, and it was 45 on 24 Nov 2026.</p>
+  <h4>What else can change it</h4>
+  <ul><li><b>Muscle.</b> More muscle makes more creatinine, which is one reason women often have lower levels than men.</li><li><b>Meat.</b> Eating meat can raise it for a while, so some labs ask you not to eat meat for 24 hours before the test.</li><li><b>Some medicines,</b> such as cimetidine, famotidine and some antibiotics. Don't stop a medicine unless your doctor tells you to.</li><li><b>Fenofibrate, which you take.</b> In studies, creatinine rose by about 8 to 18% after people started it. You started it on 3 Feb 2025; your creatinine was already rising before that.</li></ul>
+  <div class="mono" style="margin-top:12px">Sources: MedlinePlus, Creatinine test and Creatinine blood test. NIDDK, eGFR equations. Fenofibrate: review in PMC (PMC3263870).</div></div>`;
+const QUESTIONS = ["My eGFR has fallen from 75 to 45 since 2023. What does that mean for my treatment?", "Should I have a urine albumin-to-creatinine ratio test?", "Do any of my medicines need a different dose at this kidney function?"];
+const questions = () => `<div class="card" data-new="Questions"><div class="tl"><span>Questions for your doctor</span><span class="aside">From your records</span></div>
+  ${QUESTIONS.map((q, i) => `<div style="padding:16px 0;${i ? "border-top:1px solid var(--line)" : "padding-top:12px"}"><div style="font-size:16px;line-height:1.45;letter-spacing:-0.01em">${q}</div><span class="pick" style="margin-top:10px">${I.plus} Add to visit summary</span></div>`).join("")}</div>`;
+const enteredLine = `<div class="faint" style="font-size:13.5px;margin-top:6px">Each lab name opens its report. A result you add yourself goes in this list too, marked "Entered by you".</div>`;
+const resultRows = (rows) => rows.map(([d, v, lab], i) => { const out = v > HI; return `<div class="grow" style="grid-template-columns:1fr auto 104px"><div><div class="n">${fd(d)}</div><a class="link d">${lab}</a></div>
+  <div class="v num">${v.toFixed(2)}<small>mg/dL</small></div><span class="status ${out ? "out" : "in"}"><i></i>${out ? "High" : "In range"}</span></div>`; }).join("");
+const allTable = (compact) => `<div class="card" style="padding-bottom:22px" data-new="Folded list"><div class="tl"><span>All 13 results</span><span class="aside">Newest first</span></div>
+  <div class="peek" style="margin-top:6px;height:${compact ? 250 : 268}px">${resultRows([...CREAT].reverse().slice(0, 6))}</div>
+  <div style="display:flex;justify-content:center;margin:-34px 0 16px;position:relative"><span class="btn dark sm">Show all 13</span></div>${enteredLine}</div>`;
+const phoneTable = () => allTable(true);
+const noteTile = () => `<div class="card" data-new="Doctor's notes" style="display:flex;flex-direction:column;flex:1">
+  <div class="tl"><span>From your doctor</span><span class="aside">Quoted as printed</span></div>
+  <div style="display:flex;align-items:center;gap:12px;margin-top:16px"><span class="ini">SK</span><div><div style="font-weight:500">Dr. Sanjay Kulkarni</div><div class="faint" style="font-size:13.5px">City Kidney Centre, prescription, 5 Aug 2025</div></div></div>
+  <p class="quote">“Urine protein persists and creatinine is 1.26 mg/dL. Losartan increased to 50 mg once daily. Check potassium and creatinine in 2 months.”</p>
+  <div style="margin-top:auto;display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:13.5px"><span class="faint">Alephra doesn't rewrite what your doctor wrote.</span><a class="link" style="white-space:nowrap;font-weight:500">Open the prescription</a></div></div>`;
+const TEST_PARTS = ["Latest", "Over time", "All 13 results", "Other kidney tests", "What it measures", "Questions for your doctor", "From your doctor", "Ask about it"];
+
+function resultDesktop() {
+  return `${topbar("Results")}
+  <div style="padding:16px 40px 0">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px">
+      <div><div class="faint" style="font-size:14px;margin-bottom:10px">Results / Kidneys and urine</div>
+        <div class="hello" style="margin:0">Creatinine<br><span class="dim">13 results from 3 labs since 2023</span></div></div>
+      <button class="btn">${I.plus} Add a result</button>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:22px;flex-wrap:wrap">${TEST_PARTS.map((n, i) => `<span class="chip" style="${i ? "background:transparent;color:var(--ink-2)" : "background:var(--pill);color:var(--pill-on)"}">${n}</span>`).join("")}</div>
+    <div style="display:grid;grid-template-columns:repeat(12, 1fr);gap:20px;margin-top:22px">
+      <div style="grid-column:span 8">${latestCard(false)}</div>
+      <div style="grid-column:span 4">${sinceCard(false)}</div>
+      <div style="grid-column:span 12" class="card"><div class="tl"><span>Over time</span><span class="aside">Hover for each value</span></div>
+        <div style="margin-top:14px">${trend(1146, 290, false)}</div>
+        <div class="faint" style="font-size:13px;margin-top:6px">Medicines from your prescriptions, on the same dates. This shows what you were prescribed, not what caused a change.</div></div>
+      <div style="grid-column:span 6">${allTable(false)}</div>
+      <div style="grid-column:span 6" class="card" data-new="Related tests"><div class="tl"><span>Other kidney tests</span><span class="aside">24 Nov 2026, same report</span></div><div style="margin-top:6px">${otherKidney()}</div></div>
+      <div style="grid-column:span 7" class="card" data-new="Explanation"><div style="padding:6px 8px">${prose()}</div></div>
+      <div style="grid-column:span 5;display:flex;flex-direction:column;gap:20px">${questions()}${noteTile()}</div>
+      <div style="grid-column:span 12">${askCard(false)}</div>
+    </div>
+  </div>
+  <div class="foot">Not medical advice. In an emergency, call 112.</div>`;
+}
+function resultPhone() {
+  return `<div class="top" style="grid-template-columns:auto 1fr auto;gap:8px"><span class="avatar" style="background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge)">${I.back}</span><span class="muted" style="font-size:14px;text-align:center">Kidneys and urine</span><div class="avatar">M</div></div>
+  <div style="padding:4px 20px 0"><div class="hello" style="font-size:38px;margin:0">Creatinine<br><span class="dim" style="font-size:26px;letter-spacing:-0.03em">13 results since 2023</span></div></div>
+  <div style="padding:18px 14px 0;display:flex;flex-direction:column;gap:12px">
+    ${latestCard(true)}
+    ${sinceCard(true)}
+    <div class="card" style="padding:20px 14px"><div class="tl" style="padding:0 6px"><span>Over time</span><span class="aside">Tap a point</span></div>
+      <div style="margin-top:12px">${trend(334, 200, true)}</div>
+      <div class="faint" style="font-size:12.5px;padding:6px 6px 0">What you were prescribed, not what caused a change.</div></div>
+    ${phoneTable()}
+    <div class="card" data-new="Related tests"><div class="tl"><span>Other kidney tests</span></div><div style="margin-top:6px">${otherKidney()}</div></div>
+    <div class="card" style="padding:4px 20px" data-new="Explanation, questions, notes">${["What creatinine measures", "What else can change it", "Questions for your doctor", "From your doctor"].map((n, i) => `<div class="acc" style="${i ? "" : "border-top:0"}"><span>${n}</span><span class="faint">${I.plus}</span></div>`).join("")}</div>
+    ${askCard(true)}
+    <button class="btn" style="justify-content:center">${I.plus} Add a result</button>
+  </div>
+  <div class="foot" style="padding:24px 20px">Not medical advice. In an emergency, call 112.</div>
+  ${tabs("Results")}`;
+}
+
+/* ---------- more sample data (test account A, from docs/design/step6-mockups.html) ---------- */
+const REPORTS = [["2023-01-09","lab","Comprehensive health checkup","MedPoint Labs",70,5,0,0],["2023-02-15","lab","Lipid profile","MedPoint Labs",7,4,0,0],["2023-03-10","lab","Kidney function test","Sunrise Diagnostics",9,2,0,0],["2023-04-02","prescription","Prescription","Dr. Kavitha Reddy, Sunshine Family Clinic",0,0,1,1],["2023-05-18","lab","Complete blood count","CityCare Pathology",18,2,0,0],["2023-07-06","lab","Kidney function test","MedPoint Labs",9,1,0,0],["2023-08-30","lab","Thyroid profile","Sunrise Diagnostics",3,0,0,0],["2023-10-12","lab","Vitamin B12","CityCare Pathology",1,1,0,0],["2023-10-16","prescription","Prescription","Dr. Kavitha Reddy, Sunshine Family Clinic",0,0,2,1],["2023-12-05","lab","Urine routine","Sunrise Diagnostics",11,0,0,0],["2024-01-11","lab","Comprehensive health checkup","MedPoint Labs",70,4,0,0],["2024-03-19","lab","Diabetes panel","CityCare Pathology",4,0,0,0],["2024-04-22","lab","Vitamin B12","MedPoint Labs",1,0,0,0],["2024-07-08","lab","Complete blood count and fever panel (typhoid)","CityCare Pathology",21,2,0,0],["2024-07-13","discharge summary","Discharge summary","St. Anne's Hospital",0,0,2,1],["2024-08-20","lab","Kidney function test","Sunrise Diagnostics",9,2,0,0],["2024-10-15","lab","Lipid profile","Sunrise Diagnostics",7,4,0,0],["2024-11-26","radiology report","Radiology report","ClearView Imaging",0,0,0,1],["2025-01-14","lab","Comprehensive health checkup","MedPoint Labs",70,6,0,0],["2025-02-03","prescription","Prescription","Dr. Kavitha Reddy, Sunshine Family Clinic",0,0,2,1],["2025-03-12","radiology report","Radiology report","ClearView Imaging",0,0,0,1],["2025-03-20","lab","Urine routine","CityCare Pathology",11,1,0,0],["2025-03-25","prescription","Prescription","Dr. Sanjay Kulkarni, City Kidney Centre",0,0,3,1],["2025-05-06","lab","Kidney function test","Sunrise Diagnostics",9,2,0,0],["2025-06-17","lab","Lipid profile","CityCare Pathology",7,1,0,0],["2025-07-29","lab","Kidney function test","MedPoint Labs",9,2,0,0],["2025-08-05","prescription","Prescription","Dr. Sanjay Kulkarni, City Kidney Centre",0,0,3,1],["2025-10-07","lab","Kidney function test","Sunrise Diagnostics",9,2,0,0],["2025-11-11","lab","Complete blood count","CityCare Pathology",18,0,0,0],["2026-01-13","lab","Comprehensive health checkup","MedPoint Labs",70,3,0,0],["2026-02-24","lab","Vitamin D","Sunrise Diagnostics",1,1,0,0],["2026-03-02","prescription","Prescription","Dr. Kavitha Reddy, Sunshine Family Clinic",0,0,4,1],["2026-04-14","lab","Kidney function test","CityCare Pathology",9,2,0,0],["2026-05-19","lab","Lipid profile","Sunrise Diagnostics",7,1,0,0],["2026-06-30","lab","Thyroid profile","MedPoint Labs",3,0,0,0],["2026-07-21","lab","Urine routine","CityCare Pathology",11,1,0,0],["2026-08-18","lab","Kidney function test","Sunrise Diagnostics",9,2,0,0],["2026-09-22","lab","Complete blood count and ESR","MedPoint Labs",19,0,0,0],["2026-10-27","lab","Vitamin D","Sunrise Diagnostics",1,0,0,0],["2026-11-24","lab","Kidney function test and urine routine","MedPoint Labs",20,3,0,0]];
+const LATEST = {"date":"2026-11-24","title":"Kidney function test and urine routine","lab":"MedPoint Labs","file":"Lab-report-Kidney-function-test-and-Urine-routine--2026-11-24.pdf","summary":"This kidney function test and urine routine has 3 results outside the reference range: Creatinine is high, Estimated GFR is low, Urine Protein is 1+. The other 17 results are within range.","tests":[["Renal Function Test (RFT)","Urea","28","mg/dL","15 - 40","normal","28","2026-08-18"],["Renal Function Test (RFT)","BUN","13.3","mg/dL","7.0 - 20.0","normal","12.9","2026-08-18"],["Renal Function Test (RFT)","Creatinine","1.41","mg/dL","0.50 - 1.10","high","1.38","2026-08-18"],["Renal Function Test (RFT)","Serum Uric Acid","5.2","mg/dL","2.6 - 6.0","normal","5.3","2026-08-18"],["Renal Function Test (RFT)","Sodium (Na+)","140","mmol/L","135 - 145","normal","140","2026-08-18"],["Renal Function Test (RFT)","Potassium (K+)","4.4","mmol/L","3.5 - 5.1","normal","4.4","2026-08-18"],["Renal Function Test (RFT)","Chloride (Cl-)","102","mmol/L","98 - 107","normal","103","2026-08-18"],["Renal Function Test (RFT)","Estimated GFR","45","mL/min/1.73m²","> 90","low","46","2026-08-18"],["Renal Function Test (RFT)","Serum Calcium","9.3","mg/dL","8.6 - 10.2","normal","9.4","2026-08-18"],["Urine Analysis","Color","Pale Yellow","","Pale Yellow","normal","Pale Yellow","2026-07-21"],["Urine Analysis","Clarity","Clear","","Clear","normal","Clear","2026-07-21"],["Urine Analysis","Reaction (pH)","6.4","","4.6 - 8.0","normal","6.3","2026-07-21"],["Urine Analysis","Sp. Gravity","1.017","","1.005 - 1.030","normal","1.018","2026-07-21"],["Urine Analysis","Urine Protein","1+","","Negative","abnormal","1+","2026-07-21"],["Urine Analysis","Urine Sugar","Negative","","Negative","normal","Negative","2026-07-21"],["Urine Analysis","Ketones","Negative","","Negative","normal","Negative","2026-07-21"],["Urine Analysis","Bile Pigments","Negative","","Negative","normal","Negative","2026-07-21"],["Urine Analysis","Pus Cells (WBC)","2-3","/hpf","0-5","normal","2-3","2026-07-21"],["Urine Analysis","Red Blood Cells","Nil","/hpf","Nil","normal","Nil","2026-07-21"],["Urine Analysis","Epithelial cells","1-2","/hpf","0-5","normal","1-2","2026-07-21"]]};
+const UPROT = [["2023-01-09","Negative"],["2023-12-05","Negative"],["2024-01-11","Negative"],["2025-01-14","Negative"],["2025-03-20","1+"],["2026-01-13","1+"],["2026-07-21","1+"],["2026-11-24","1+"]];
+
+/* ---------- Reports and one report ---------- */
+const KIND = { lab: "Lab test", prescription: "Prescription", "discharge summary": "Hospital stay", "radiology report": "Scan" };
+const short = (iso) => { const [y, m, d] = iso.split("-"); return `${+d} ${MON[m - 1]}`; };
+const plural = (n, w, ws) => `${n} ${n === 1 ? w : (ws || w + "s")}`;
+
+function reportStatus(r) {
+  const [, kind, , , n, flagged, meds, notes] = r;
+  if (kind === "lab") return flagged ? `<span class="status out"><i></i>${flagged} of ${n} outside range</span>` : `<span class="sw in" style="font-size:13.5px;padding-right:4px">All ${n} in range</span>`;
+  const bits = [];
+  if (meds) bits.push(plural(meds, "medicine"));
+  if (notes) bits.push(kind === "prescription" ? "doctor's note" : "findings");
+  return `<span class="faint" style="font-size:13.5px;padding-right:4px">${bits.join(", ").replace(/^./, (c) => c.toUpperCase())}</span>`;
+}
+const YEARS = () => [...new Set(REPORTS.map((r) => r[0].slice(0, 4)))].sort().reverse();
+const yearTile = (y, compact) => {
+  const rows = REPORTS.filter((r) => r[0].startsWith(y)).reverse();
+  return `<div class="card" style="break-inside:avoid;margin-bottom:${compact ? 0 : 20}px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span class="bignum" style="font-size:${compact ? 38 : 44}px">${y}</span><span class="faint" style="font-size:13.5px">${plural(rows.length, "report")}</span></div>
+    ${rows.map((r) => `<div class="yrow ${r[0] === LATEST.date ? "sel" : ""}"><div class="faint num" style="font-size:13.5px">${short(r[0])}</div>
+      <div style="min-width:0"><div class="n">${r[2]}</div><div class="d">${r[3]}${r[1] === "lab" || r[1] === "prescription" ? "" : `, ${KIND[r[1]].toLowerCase()}`}</div>${compact ? `<div style="margin-top:8px">${reportStatus(r)}</div>` : ""}</div>
+      ${compact ? "" : reportStatus(r)}</div>`).join("")}</div>`;
+};
+const kindCounts = () => { const c = {}; REPORTS.forEach((r) => { c[r[1]] = (c[r[1]] || 0) + 1; }); return c; };
+const sources = () => new Set(REPORTS.map((r) => r[3])).size;
+
+const foldedYears = (years) => `<div class="card" style="padding:6px 20px" data-new="Folded years">${years.map((y, i) => {
+  const rows = REPORTS.filter((r) => r[0].startsWith(y)), out = rows.filter((r) => r[1] === "lab" && r[5] > 0).length;
+  return `<div style="display:flex;align-items:center;gap:16px;padding:14px 0;${i ? "border-top:1px solid var(--line)" : ""}"><span class="bignum" style="font-size:38px">${y}</span>
+    <div style="flex:1;min-width:0"><div style="font-weight:500">${plural(rows.length, "report")}</div><div class="${out ? "sw out" : "sw in"}" style="font-size:13.5px">${out ? `${plural(out, "lab report")} with results outside range` : "All lab results in range"}</div></div>
+    <span class="faint" style="display:grid;transform:rotate(-90deg)">${I.chev}</span></div>`; }).join("")}</div>`;
+const reportChips = () => { const c = kindCounts();
+  return `<span class="chip" style="background:var(--pill);color:var(--pill-on)">All <b class="num" style="font-weight:500;opacity:.6">${REPORTS.length}</b></span>${[["Lab tests", c.lab], ["Prescriptions", c.prescription], ["Scans", c["radiology report"]], ["Hospital stays", c["discharge summary"]]].map(([n, k]) => `<span class="chip">${n} <span class="num faint">${k}</span></span>`).join("")}`; };
+function reportsDesktop() {
+  return `${topbar("Reports")}
+  <div style="padding:16px 40px 0">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px">
+      <div class="hello" style="margin:0">Reports<br><span class="dim">${REPORTS.length} from ${sources()} labs, clinics and hospitals</span></div>
+      <div class="search">${I.search}<span>Find a report by name, lab or date</span></div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:22px;align-items:center" data-new="Filters">${reportChips()}<span style="width:1px;height:22px;background:var(--line-2);margin:0 8px"></span>${YEARS().map((y) => `<span class="chip" style="background:transparent;color:var(--ink-2)">${y}</span>`).join("")}</div>
+    <div class="drop" style="margin-top:20px"><span class="dropicon">${I.upload}</span><div style="flex:1"><div style="font-weight:500;font-size:17px">Choose a report, or drop it here</div><div class="muted" style="font-size:14px">PDF, or a photo in JPEG, PNG or WebP. Reading takes up to a minute, and every result appears as it's read.</div></div><button class="btn dark">Choose file</button></div>
+    <div style="columns:2;column-gap:20px;margin-top:20px">${YEARS().map((y) => yearTile(y, false)).join("")}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0 4px"><span class="faint" style="font-size:13.5px">Deleting a report also stops its share links.</span><a class="link faint" style="font-size:13.5px">Delete all reports</a></div>
+  </div>
+  <div class="foot">Not medical advice. In an emergency, call 112.</div>`;
+}
+function reportsPhone() {
+  return `${phoneTop()}
+  <div style="padding:4px 20px 0">
+    <div class="hello" style="font-size:38px;margin:0">Reports<br><span class="dim" style="font-size:26px;letter-spacing:-0.03em">${REPORTS.length} from ${sources()} sources</span></div>
+    <div class="search" style="margin-top:16px;min-width:0">${I.search}<span>Find a report</span></div>
+  </div>
+  <div class="syschips" style="margin-top:12px;padding:0 14px 4px" data-new="Filters">${reportChips()}</div>
+  <div style="padding:14px 14px 0;display:flex;flex-direction:column;gap:12px">
+    ${yearTile(YEARS()[0], true)}
+    ${foldedYears(YEARS().slice(1))}
+  </div>
+  <div class="foot" style="padding:24px 20px">Not medical advice. In an emergency, call 112.</div>
+  ${tabs("Reports")}`;
+}
+
+/* one report: the latest kidney test */
+const parseRef = (ref) => {
+  let m = /^\s*([\d.]+)\s*-\s*([\d.]+)\s*$/.exec(ref); if (m) return { lo: +m[1], hi: +m[2] };
+  m = /^\s*>\s*([\d.]+)\s*$/.exec(ref); if (m) return { lo: +m[1], hi: null };
+  m = /^\s*<\s*([\d.]+)\s*$/.exec(ref); if (m) return { lo: null, hi: +m[1] };
+  return null;
+};
+const isNum = (v) => /^-?[\d.]+$/.test(String(v));
+const FLAGWORD = { high: "High", low: "Low", abnormal: "Outside range", normal: "In range" };
+function ruler(v, ref, prev, w) {
+  const r = parseRef(ref);
+  if (!r || !isNum(v)) return `<span class="faint" style="font-size:13px">Expected: ${ref}</span>`;
+  const x = +v, p = prev != null && isNum(prev) ? +prev : null;
+  let d0, d1;
+  if (r.hi == null) { d0 = Math.min(x, p ?? x, r.lo) * 0.75; d1 = r.lo * 1.3; }
+  else if (r.lo == null) { d0 = 0; d1 = Math.max(x, p ?? x, r.hi) * 1.3; }
+  else { const s = r.hi - r.lo; d0 = Math.min(r.lo - s * 0.55, x, p ?? x); d1 = Math.max(r.hi + s * 0.55, x, p ?? x); }
+  const X = (u) => 6 + (u - d0) / (d1 - d0) * (w - 12);
+  const a = X(r.lo ?? d0), b = X(r.hi ?? d1), out = (r.lo != null && x < r.lo) || (r.hi != null && x > r.hi);
+  return `<svg width="${w}" height="20" aria-label="${v} against ${ref}">
+    <rect x="6" y="7" width="${w - 12}" height="6" rx="3" style="fill:var(--sunk)"/>
+    <rect x="${a}" y="7" width="${b - a}" height="6" rx="3" style="fill:var(--in-soft)"/>
+    ${p != null && p !== x ? `<circle cx="${X(p)}" cy="10" r="3.5" fill="none" style="stroke:var(--ink-3)" stroke-width="1.4"/>` : ""}
+    ${out ? `<circle cx="${X(x)}" cy="10" r="9" style="fill:var(--halo)"/>` : ""}<circle cx="${X(x)}" cy="10" r="5.5" style="fill:${out ? "var(--out)" : "var(--in)"};stroke:var(--surface)" stroke-width="2"/></svg>`;
+}
+const change = (v, prev) => {
+  if (prev == null) return `<span class="faint">no earlier result</span>`;
+  if (String(prev) === String(v)) return `<span class="faint">same as before</span>`;
+  if (isNum(v) && isNum(prev)) return `<span class="muted">${+v > +prev ? "up" : "down"} from <span class="num">${prev}</span></span>`;
+  return `<span class="muted">was ${prev}</span>`;
+};
+const SECTIONS = [...new Set(LATEST.tests.map((t) => t[0]))];
+const SECNAME = { "Renal Function Test (RFT)": "Kidney function", "Urine Analysis": "Urine routine" };
+const labRow = ([, n, v, u, ref, flag, pv], i, compact) => {
+  const st = flag === "normal" ? `<span class="sw in" style="font-size:13.5px;padding-right:6px">In range</span>` : `<span class="status out"><i></i>${FLAGWORD[flag]}</span>`;
+  if (compact) return `<div class="lrow ${i ? "" : "first"}"><div><div class="n">${n}</div><div class="d">${change(v, pv)}</div></div><div style="text-align:right"><div class="v num">${v}<small>${u}</small></div><div style="margin-top:4px;display:flex;justify-content:flex-end">${st}</div></div></div>`;
+  return `<div class="lrow ${i ? "" : "first"}"><div><div class="n">${n}</div><div class="d">${change(v, pv)}</div></div>
+    <div>${ruler(v, ref, pv, 170)}<div class="faint" style="font-size:12px">${isNum(v) ? `range ${ref}` : ""}</div></div><div class="v num">${v}<small>${u}</small></div>${st}</div>`;
+};
+function panelCard(sec, compact) {
+  const rows = LATEST.tests.filter((t) => t[0] === sec);
+  const out = rows.filter((t) => t[5] !== "normal").length;
+  const prevDate = rows.find((t) => t[7])?.[7];
+  return `<div class="card">
+    <div class="tl"><span style="font-size:18px;letter-spacing:-0.02em">${SECNAME[sec] || sec}</span>${out ? `<span class="status out"><i></i>${out} of ${rows.length} outside range</span>` : `<span class="sw in" style="font-size:14px">All ${rows.length} in range</span>`}</div>
+    <div class="faint" style="font-size:13px;margin:2px 0 8px">Printed as "${sec}".${prevDate ? ` Changes are since ${fd(prevDate)}.` : ""}</div>
+    ${rows.map((r, i) => labRow(r, i, compact)).join("")}</div>`;
+}
+const outTests = () => LATEST.tests.filter((t) => t[5] !== "normal");
+const reportCount = (compact) => { const n = LATEST.tests.length, out = outTests().length;
+  return `<div class="card" data-new="Count" style="display:flex;flex-direction:column;height:100%">
+    <div class="tl"><span style="font-weight:400;color:var(--ink-2);font-size:15px">Results in this report</span></div>
+    <div style="margin-top:${compact ? 12 : 18}px"><span class="bignum" style="font-size:${compact ? 84 : 96}px">${n - out}</span><span class="dim" style="font-size:30px;letter-spacing:-0.03em">/${n} in range</span></div>
+    <div class="stack" style="margin-top:auto;padding-top:22px"><span style="flex:${n - out};background:color-mix(in srgb, var(--in) 55%, transparent)"></span><span style="flex:${out};background:var(--out)"></span></div>
+    <div style="margin-top:14px"><span class="status out"><i></i>${out} outside range</span></div></div>`; };
+const summaryCard = (compact) => `<div class="card" style="height:100%;${compact ? "" : "padding:28px 32px"}">
+  <div class="tl"><span style="font-weight:400;color:var(--ink-2);font-size:15px">Summary</span></div>
+  <p style="margin:12px 0 20px;font-size:${compact ? 17 : 21}px;line-height:1.45;letter-spacing:-0.015em;max-width:640px">${LATEST.summary}</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">${outTests().map((t) => `<span class="chip" style="background:var(--out-chip)"><span style="color:var(--out-text);font-weight:500">${t[1]}</span> <span class="num">${t[2]}${t[3] ? " " + t[3] : ""}</span></span>`).join("")}</div></div>`;
+
+function reportDesktop() {
+  return `${topbar("Reports")}
+  <div style="padding:16px 40px 0">
+    <div class="faint" style="font-size:14px;margin-bottom:10px">Reports / 2026</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px">
+      <div class="hello" style="margin:0;font-size:46px">${LATEST.title}<br><span class="dim">${LATEST.lab}, ${fd(LATEST.date)}</span></div>
+      <div style="display:flex;gap:8px;flex:none"><button class="btn">${I.share} Share</button><button class="btn">${I.file} Open the original</button><button class="btn dark">Ask about this report</button></div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:22px">${["Summary", "Kidney function", "Urine routine", "The original file"].map((n, i) => `<span class="chip" style="${i ? "background:transparent;color:var(--ink-2)" : "background:var(--pill);color:var(--pill-on)"}">${n}</span>`).join("")}</div>
+    <div style="display:grid;grid-template-columns:repeat(12, 1fr);gap:20px;margin-top:22px">
+      <div style="grid-column:span 4">${reportCount(false)}</div>
+      <div style="grid-column:span 8">${summaryCard(false)}</div>
+      ${SECTIONS.map((s) => `<div style="grid-column:span 12">${panelCard(s, false)}</div>`).join("")}
+      <div style="grid-column:span 12" class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:16px"><div><div class="tl"><span>The original file</span></div><div class="faint" style="font-size:13.5px;margin-top:4px">${LATEST.file}</div><div class="faint" style="font-size:13.5px;margin-top:2px">Saved ${fd(LATEST.date)}. Only you can open it, unless you share a link.</div></div>
+        <div style="display:flex;gap:8px"><button class="btn sm" data-new="Replaces JSON">Download the results</button><button class="btn sm" style="color:var(--out-text)">Delete report</button></div></div></div>
+    </div>
+  </div>
+  <div class="foot">Not medical advice. In an emergency, call 112.</div>`;
+}
+function reportPhone() {
+  return `<div class="top" style="grid-template-columns:auto 1fr auto;gap:8px"><span class="avatar" style="background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge)">${I.back}</span><span class="muted" style="font-size:14px;text-align:center">Reports</span><span class="avatar" style="background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge)">${I.share}</span></div>
+  <div style="padding:4px 20px 0">
+    <div class="hello" style="font-size:32px;margin:0">${LATEST.title}<br><span class="dim" style="font-size:22px;letter-spacing:-0.025em">${LATEST.lab}, ${fd(LATEST.date)}</span></div>
+    <div style="display:flex;gap:8px;margin-top:16px"><button class="btn dark sm" style="flex:1;justify-content:center">Ask about this report</button><button class="btn sm">${I.file} Original</button></div>
+  </div>
+  <div style="padding:16px 14px 0;display:flex;flex-direction:column;gap:12px">
+    ${reportCount(true)}
+    ${summaryCard(true)}
+    ${SECTIONS.map((s) => panelCard(s, true)).join("")}
+  </div>
+  <div class="foot" style="padding:24px 20px">Not medical advice. In an emergency, call 112.</div>
+  ${tabs("Reports")}`;
+}
+
+/* ---------- Ask ---------- */
+function uprotChart(w) {
+  const h = 104, M = { l: 70, r: 12, t: 10, b: 24 };
+  const t0 = T("2022-11-01"), t1 = T("2027-01-20");
+  const X = (t) => M.l + (t - t0) / (t1 - t0) * (w - M.l - M.r);
+  const Y = { "1+": M.t + 8, Negative: M.t + 34 };
+  let s = "";
+  [["1+", "1+"], ["Negative", "Negative"]].forEach(([k, label]) => { s += `<text x="${M.l - 10}" y="${Y[k] + 4}" text-anchor="end" style="fill:var(--ink-3);font:11px 'Host Grotesk',sans-serif">${label}</text><line x1="${M.l}" x2="${w - M.r}" y1="${Y[k]}" y2="${Y[k]}" style="stroke:var(--line)"/>`; });
+  const la = X(T("2025-03-25")), lb = X(T("2025-08-05")), le = X(T("2026-12-16"));
+  s += `<rect x="${la}" y="${M.t + 50}" width="${lb - la - 2}" height="5" rx="2.5" style="fill:var(--ink-3)" opacity=".55"/><rect x="${lb}" y="${M.t + 50}" width="${le - lb}" height="5" rx="2.5" style="fill:var(--ink-2)"/>`;
+  s += `<text x="${la}" y="${M.t + 68}" style="fill:var(--ink-2);font-size:11.5px">Losartan 25 mg, then 50 mg</text>`;
+  s += `<line x1="${la}" x2="${la}" y1="${M.t}" y2="${M.t + 50}" style="stroke:var(--ink-3)" stroke-dasharray="2 3"/>`;
+  UPROT.forEach(([d, v]) => { s += `<circle cx="${X(T(d))}" cy="${Y[v]}" r="5" style="fill:${v === "Negative" ? "var(--in)" : "var(--out)"};stroke:var(--surface)" stroke-width="2"/>`; });
+  [2023, 2024, 2025, 2026].forEach((yr) => { s += `<text x="${X(T(yr + "-07-01"))}" y="${h - 4}" text-anchor="middle" style="fill:var(--ink-3);font:11px 'Host Grotesk',sans-serif">${yr}</text>`; });
+  return `<svg width="${w}" height="${h}" role="img" aria-label="Urine protein from 2023 to 2026: negative 4 times, then 1+ 4 times. Losartan started 25 March 2025.">${s}</svg>`;
+}
+const youAsked = (q) => `<div style="text-align:right;margin:0 0 14px"><span class="bubble">${q}</span></div>`;
+const answer1 = () => `${youAsked("Why does my creatinine keep going up?")}${creatAnswer}${used(CREAT_USED)}`;
+const answer2 = (w) => `${youAsked("Did losartan change my urine protein?")}
+  <div class="answer"><p style="margin:0 0 8px">Your reports can't show that.</p><ol>
+    <li>Urine protein was negative at your 4 urine tests up to 14 Jan 2025.</li>
+    <li>It was 1+ on 20 Mar 2025, five days before Dr. Kulkarni started losartan on 25 Mar 2025.</li>
+    <li>It has stayed 1+ at all 3 urine tests since: 13 Jan, 21 Jul and 24 Nov 2026. A 1+ result is a rough grade, so it wouldn't show a small change.</li></ol></div>
+  <div class="card" style="margin-top:16px;padding:18px 20px" data-new="Chart"><div class="tl" style="margin-bottom:6px"><span style="font-size:15px">Urine protein, and when losartan started</span></div>${uprotChart(w - 40)}</div>
+  ${used(["8 urine protein results", "2 prescriptions"])}`;
+const scopeCard = () => `<div class="card" style="padding:20px 22px"><div class="tl" style="margin-bottom:8px"><span>What to ask about</span></div>
+  <div class="radio on"><i></i><div><div style="font-weight:500">All your records</div><div class="faint" style="font-size:13px">${REPORTS.length} reports</div></div></div>
+  <div class="radio"><i></i><div><div style="font-weight:500">One report</div><div class="faint" style="font-size:13px">Find a report</div></div></div></div>`;
+const voiceCard = () => `<div class="card" style="padding:20px 22px"><div class="tl" style="margin-bottom:6px"><span>Voice</span></div>
+  <div class="kv"><span class="faint">Speak in</span><span>English ${I.chev}</span></div>
+  <div class="kv"><span class="faint">Voice</span><span>Priya, female ${I.chev}</span></div>
+  <div class="kv"><span class="faint">Read answers aloud</span><span class="toggle on"><i></i></span></div>
+  <div class="faint" style="font-size:12.5px;margin-top:10px">10 languages. Ask in one and the answer comes back in it.</div></div>`;
+
+function askDesktop() {
+  return `${topbar("Ask")}
+  <div style="display:grid;grid-template-columns:280px 1fr;gap:48px;padding:16px 40px 0">
+    <div style="display:flex;flex-direction:column;gap:16px;padding-top:150px">${scopeCard()}${voiceCard()}
+      <div class="faint" style="font-size:13px;padding:0 4px">This conversation is kept in this browser only. <a class="link faint">Clear it</a></div></div>
+    <div style="max-width:760px;width:100%">
+      <div class="hello" style="margin:0">Ask<br><span class="dim">Answers come only from your records.</span></div>
+      <div class="muted" style="font-size:16px;margin:12px 0 34px">When your records don't cover a question, Alephra says so.</div>
+      <div>${answer1()}</div>
+      <div style="margin-top:40px">${answer2(700)}</div>
+      <div class="faint" style="font-size:13px;margin:24px 0 10px">Ask next</div>
+      <div class="chips" data-new="Next questions"><span class="chip">What did Dr. Kulkarni ask me to do?</span><span class="chip">What did my kidney ultrasound show?</span><span class="chip">Compare my last two kidney tests</span></div>
+      <div class="askbox" style="margin-top:26px"><span class="ph">Ask a follow-up</span><span class="iconbtn">${I.mic}</span><span class="iconbtn send">${I.up}</span></div>
+      <div class="faint" style="font-size:13px;margin-top:10px;text-align:center">Not medical advice. In an emergency, call 112.</div>
+    </div>
+  </div>
+  <div class="foot"></div>`;
+}
+function askPhone() {
+  const qs = [`What does my latest report, from ${fd(LATEST.date)}, show?`, "How has my creatinine changed over time?", "What medicines were on my latest prescription?"];
+  return `${phoneTop()}
+  <div style="padding:4px 20px 0;min-height:600px;display:flex;flex-direction:column">
+    <div class="hello" style="font-size:38px;margin:0">Ask<br><span class="dim">about your records</span></div>
+    <div class="chip" style="align-self:flex-start;margin:14px 0 22px">All your records, ${REPORTS.length} reports <span class="faint">Change</span></div>
+    <div class="faint" style="font-size:13px;margin-bottom:8px">From your records</div>
+    <div style="display:flex;flex-direction:column;gap:8px">${qs.map((q) => `<div class="sugg"><span>${q}</span><span class="faint" style="display:grid">${I.up}</span></div>`).join("")}</div>
+    <div style="flex:1"></div>
+    <div style="display:grid;place-items:center;margin:30px 0 18px;gap:10px"><span class="micbig" style="box-shadow:0 0 0 10px color-mix(in srgb, var(--ink) 6%, transparent)">${I.mic}</span><div style="font-weight:500;margin-top:6px">Ask by voice</div><div class="faint" style="font-size:13.5px">Speak in English. Change</div></div>
+    <div class="askbox" style="height:54px"><span class="ph" style="font-size:14.5px">Type a question</span><span class="iconbtn send">${I.up}</span></div>
+    <div class="faint" style="font-size:12.5px;margin:10px 0 0;text-align:center">Not medical advice. In an emergency, call 112.</div>
+  </div>
+  ${tabs("Ask")}`;
+}
+
+/* ---------- Care ---------- */
+const RX = { date: "2 Mar 2026", by: "Dr. Kavitha Reddy, Sunshine Family Clinic" };
+const CUR = [
+  ["Losartan 50 mg", "Once daily, ongoing", "Running low"],
+  ["Febuxostat 40 mg", "Once daily, ongoing", "Have enough"],
+  ["Fenofibrate 145 mg", "Once daily, ongoing", "Have enough"],
+  ["Cholecalciferol (Vitamin D3) 60000 IU", "Once weekly, 8 weeks course, ended 27 Apr 2026", null],
+];
+const secHead = (title, sub, btn) => `<div class="tl"><span style="font-size:20px;letter-spacing:-0.025em">${title}</span>${btn ? `<button class="btn sm">${I.plus} ${btn}</button>` : ""}</div>${sub ? `<div class="faint" style="font-size:14px;margin-top:2px">${sub}</div>` : ""}`;
+const medsSection = (compact) => `<div class="card">${secHead("Medicines", "From your latest prescription, and any you add. Mark what you have at home so you know what to buy.", compact ? "Add" : "Add a medicine")}
+    <div class="faint" style="font-size:13.5px;padding:14px 0 2px">From the <a class="link faint">prescription of ${RX.date}</a>, ${RX.by}</div>
+    ${CUR.map(([n, how, home]) => `<div class="medrow ${compact ? "ph" : ""}" ${home ? "" : 'style="opacity:.55"'}>
+      <div><div class="n" style="font-size:16.5px;font-weight:500;letter-spacing:-0.01em">${n}</div><div class="faint" style="font-size:13px">${how}</div></div>
+      ${home ? `<div class="pick" style="${home === "Running low" ? "background:var(--out-chip);color:var(--out-text)" : ""}"><span style="opacity:.7">At home</span> ${home} ${I.chev}</div>${compact ? "" : `<button class="btn sm">Remind me</button>`}` : ""}</div>`).join("")}</div>`;
+const remindersSection = (compact) => `<div class="card">${secHead("Reminders", "To be notified, add a reminder to Google Calendar.", compact ? "Add" : "Add a reminder")}
+  <div style="margin-top:8px">${[["Take losartan 50 mg", "Tomorrow, 17 Dec, 9:00 am", false], ["Buy losartan, it's running low", "Fri 18 Dec, 6:00 pm", false], ["Book the kidney review", "Thu 10 Dec, 11:00 am", true]].map(([t, when, done], i) => `<div style="display:grid;grid-template-columns:22px 1fr auto;gap:14px;align-items:center;padding:13px 0;${i ? "border-top:1px solid var(--line)" : ""}"><span class="check ${done ? "done" : ""}" style="border-radius:50%">${done ? I.tick : ""}</span>
+      <div><div style="font-weight:500;${done ? "text-decoration:line-through;color:var(--ink-3)" : ""}">${t}</div><div class="faint" style="font-size:13px">${when}</div></div>${done || compact ? "<span></span>" : `<a class="link faint" style="font-size:13px">Add to Google Calendar</a>`}</div>`).join("")}</div></div>`;
+const apptSection = (compact) => `<div class="card" style="display:flex;flex-direction:column;height:100%">${secHead("Appointments", "Shown on Home until the day has passed.", compact ? "Add" : "Add")}
+  <div style="display:flex;gap:20px;align-items:flex-start;margin-top:18px"><div style="text-align:center;min-width:64px"><div class="faint" style="font-size:13.5px">Thu</div><div class="bignum" style="font-size:64px">7</div><div class="faint" style="font-size:13.5px;margin-top:6px">Jan 2027</div></div>
+    <div style="flex:1"><div style="font-weight:500;font-size:18px;letter-spacing:-0.015em;line-height:1.3">Kidney review with Dr. Sanjay Kulkarni</div><div class="muted" style="font-size:14px;margin-top:2px">10:30 am, City Kidney Centre</div><div class="faint" style="font-size:13.5px;margin-top:8px">Note: bring the last two kidney function reports.</div></div></div>
+  <div style="margin-top:auto;padding-top:18px"><button class="btn dark sm" data-new="Visit summary">Make the visit summary</button></div></div>`;
+const vitalsSection = (compact) => `<div style="display:grid;grid-template-columns:${compact ? "1fr" : "1fr 1fr"};gap:${compact ? 12 : 20}px">
+  <div class="card">${secHead("Vitals", "What you measure at home. Ask can use these when answering.", compact ? "Add" : "Add vitals")}
+    <div style="margin-top:18px;padding:22px;border-radius:20px;background:var(--surface-2)"><div style="font-weight:500">No vitals yet</div><div class="muted" style="font-size:14.5px;margin-top:4px">Add blood pressure, heart rate, SpO2, weight or temperature when you measure them.</div></div></div>
+  <div class="suggest" style="display:flex;flex-direction:column;justify-content:center" data-new="Not built">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:14px"><div><div style="font-weight:500;font-size:17px">Connect a watch or ring</div><div class="muted" style="font-size:14px;margin-top:4px">Oura, Whoop, Garmin, Fitbit and Polar can connect from the web. Apple Health would need an iPhone app.</div></div><span class="avatar" style="flex:none">${I.watch}</span></div></div></div>`;
+
+function careDesktop() {
+  return `${topbar("Care")}
+  <div style="padding:16px 40px 0">
+    <div class="hello" style="margin:0">Care<br><span class="dim">Medicines, reminders, appointments and vitals</span></div>
+    <div style="display:flex;gap:6px;margin-top:22px">${["Medicines", "Reminders", "Appointments", "Vitals"].map((n, i) => `<span class="chip" style="${i ? "background:transparent;color:var(--ink-2)" : "background:var(--pill);color:var(--pill-on)"}">${n}</span>`).join("")}</div>
+    <div style="display:grid;grid-template-columns:repeat(12, 1fr);gap:20px;margin-top:22px;align-items:start">
+      <div style="grid-column:span 7;display:flex;flex-direction:column;gap:20px">${medsSection(false)}${remindersSection(false)}</div>
+      <div style="grid-column:span 5;display:flex;flex-direction:column;gap:20px">${apptSection(false)}${vitalsSection(true)}</div>
+    </div>
+  </div>
+  <div class="foot">Not medical advice. In an emergency, call 112.</div>`;
+}
+function carePhone() {
+  return `${phoneTop()}
+  <div style="padding:4px 20px 0"><div class="hello" style="font-size:38px;margin:0">Care<br><span class="dim" style="font-size:24px;letter-spacing:-0.025em">Medicines, reminders, appointments and vitals</span></div></div>
+  <div class="syschips" style="margin-top:14px;padding:0 14px 4px"><span class="chip sel">Medicines</span><span class="chip">Reminders</span><span class="chip">Appointments</span><span class="chip">Vitals</span></div>
+  <div style="padding:14px 14px 0;display:flex;flex-direction:column;gap:12px">${medsSection(true)}${apptSection(true)}${remindersSection(true)}${vitalsSection(true)}</div>
+  <div class="foot" style="padding:24px 20px">Not medical advice. In an emergency, call 112.</div>
+  ${tabs("Care")}`;
+}
+
+/* ---------- the first-report path: Home before any report, then Upload ---------- */
+const DOES = [
+  ["Reads every result", "and puts it against the range your lab printed. Reading takes up to a minute."],
+  ["Matches the same test across labs and dates", "so each later report shows what changed."],
+  ["Answers your questions from your records", "typed or spoken in 10 languages, and says when your records don't cover a question."],
+];
+const dropBox = (compact) => `<div class="drop" style="flex-direction:${compact ? "column" : "row"};align-items:${compact ? "flex-start" : "center"};padding:${compact ? "22px" : "30px 30px"}">
+  <span class="dropicon">${I.upload}</span>
+  <div style="flex:1"><div style="font-weight:500;font-size:${compact ? 17 : 19}px;letter-spacing:-0.015em">Choose a report, or drop it here</div><div class="muted" style="font-size:14px">PDF, or a photo in JPEG, PNG or WebP. PDFs up to 4 MB.</div></div>
+  <button class="btn dark ${compact ? "" : ""}" ${compact ? 'style="width:100%;justify-content:center"' : ""}>Choose file</button></div>`;
+const privacyLine = `<div class="faint" style="font-size:13.5px;margin-top:12px">Only you can open your reports, unless you share a link. You can delete any report.</div>`;
+const doesCard = (compact) => `<div class="card" style="padding:${compact ? "20px" : "28px 30px"}"><div class="tl"><span>What Alephra does with it</span></div>
+  ${DOES.map(([b, rest], i) => `<div style="padding:16px 0;${i ? "border-top:1px solid var(--line)" : "padding-top:12px"};font-size:${compact ? 15.5 : 16.5}px;line-height:1.45;letter-spacing:-0.01em"><span style="font-weight:500">${b}</span> <span class="muted">${rest}</span></div>`).join("")}</div>`;
+function startDesktop() {
+  return `${topbar("Home")}
+  <div style="padding:24px 40px 0;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:48px;align-items:start;min-height:560px">
+    <div>
+      <div class="faint" style="font-size:14px">Wednesday, 16 December</div>
+      <div class="hello">Welcome, Meera.<br><span class="dim">Start with one report.</span></div>
+      <p class="lead" style="max-width:560px">A lab test, a prescription, a scan or a hospital discharge summary all work.</p>
+      <div style="margin-top:26px">${dropBox(false)}${privacyLine}</div>
+    </div>
+    <div style="padding-top:34px">${doesCard(false)}</div>
+  </div>
+  <div class="foot">Not medical advice. In an emergency, call 112.</div>`;
+}
+function startPhone() {
+  return `${phoneTop()}
+  <div style="padding:4px 20px 0">
+    <div class="faint" style="font-size:13.5px">Wednesday, 16 December</div>
+    <div class="hello" style="font-size:38px">Welcome, Meera.<br><span class="dim">Start with one report.</span></div>
+    <p class="lead" style="font-size:16px">A lab test, a prescription, a scan or a hospital discharge summary all work.</p>
+  </div>
+  <div style="padding:16px 14px 0">${dropBox(true)}${privacyLine}</div>
+  <div style="padding:20px 14px 0">${doesCard(true)}</div>
+  <div class="foot" style="padding:24px 20px">Not medical advice. In an emergency, call 112.</div>
+  ${tabs("Home")}`;
+}
+
+/* reading: rows appear as the report is read (the app streams them) */
+const READ_SO_FAR = 12;
+function readingRows(compact) {
+  const rows = LATEST.tests.slice(0, READ_SO_FAR);
+  let html = "", sec = null, i = 0;
+  for (const t of rows) {
+    if (t[0] !== sec) { sec = t[0]; i = 0; html += `<div class="faint" style="font-size:13px;padding:${html ? 18 : 2}px 0 2px">${SECNAME[sec] || sec}, printed as "${sec}"</div>`; }
+    html += labRow([t[0], t[1], t[2], t[3], t[4], t[5], null], i++, compact);
+  }
+  return html + `<div class="reading faint" style="display:flex;align-items:center;gap:10px"><span class="spin"></span>Reading the rest</div>`;
+}
+const outSoFar = () => LATEST.tests.slice(0, READ_SO_FAR).filter((t) => t[5] !== "normal").length;
+function uploadDesktop() {
+  return `${topbar("Reports")}
+  <div style="padding:16px 40px 0;max-width:1040px">
+    <div class="faint" style="font-size:14px;margin-bottom:10px">Reports / Upload</div>
+    <div class="hello" style="margin:0">Reading your report<br><span class="dim">${READ_SO_FAR} results so far, ${outSoFar()} outside range</span></div>
+    <div class="card" style="margin-top:24px;display:flex;align-items:center;gap:18px"><span class="dropicon">${I.file}</span><div style="flex:1;min-width:0"><div style="font-weight:500">${LATEST.file}</div><div class="faint" style="font-size:13.5px">PDF. Reading takes up to a minute. Keep this page open until it finishes.</div></div><button class="btn dark sm" disabled><span class="spin"></span>Reading</button></div>
+    <div class="card" style="margin-top:20px">${readingRows(false)}</div>
+    <div class="faint" style="font-size:13.5px;margin-top:12px">When it's done, the report opens.</div>
+  </div>
+  <div class="foot">Not medical advice. In an emergency, call 112.</div>`;
+}
+function uploadPhone() {
+  return `<div class="top" style="grid-template-columns:auto 1fr auto;gap:8px"><span class="avatar" style="background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge)">${I.back}</span><span class="muted" style="font-size:14px;text-align:center">Reports</span><span style="width:40px"></span></div>
+  <div style="padding:4px 20px 0"><div class="hello" style="font-size:34px;margin:0">Reading your report<br><span class="dim" style="font-size:22px;letter-spacing:-0.025em">${READ_SO_FAR} results so far, ${outSoFar()} outside range</span></div></div>
+  <div style="padding:16px 14px 0;display:flex;flex-direction:column;gap:12px">
+    <div class="card"><div style="font-weight:500;font-size:14px;overflow-wrap:anywhere">${LATEST.file}</div><div class="faint" style="font-size:13.5px;margin-top:4px">Reading takes up to a minute. Keep this page open until it finishes.</div></div>
+    <div class="card">${readingRows(true)}</div>
+  </div>
+  <div class="foot" style="padding:24px 20px">Not medical advice. In an emergency, call 112.</div>
+  ${tabs("Reports")}`;
+}
+
+/* ---------- every test (test account A), converted to one unit per test for trends ---------- */
+const RESULTS = [["Absolute eosinophil count","blood","2026-09-22","152","cells/µL","20 - 500","normal","MedPoint Labs",8,[152,224,162,128,192,183,176,152]],["Absolute lymphocyte count","blood","2026-09-22","1.82","x10^3/µL","1.00 - 3.00","normal","MedPoint Labs",8,[2.02,2.024,1.78,1.267,2.09,2.073,2.13,1.82]],["Absolute neutrophil count","blood","2026-09-22","4.24","x10^3/µL","2.00 - 7.00","normal","MedPoint Labs",8,[4.28,4.38,4.26,2.904,3.98,4.132,4.2,4.24]],["Basophils %","blood","2026-09-22","0","%","< 2","normal","MedPoint Labs",8,[1,1,1,0,0,1,0,0]],["ESR","blood","2026-09-22","13","mm/hr","< 20","normal","MedPoint Labs",5,[13,13,13,13,13]],["Eosinophils %","blood","2026-09-22","2","%","1 - 6","normal","MedPoint Labs",8,[2,3,2,3,3,3,3,2]],["Haemoglobin","blood","2026-09-22","12.2","g/dL","12.0 - 15.5","normal","MedPoint Labs",8,[12.9,11.6,12.8,12.8,12.6,12.9,12.8,12.2]],["Lymphocytes %","blood","2026-09-22","27","%","20 - 40","normal","MedPoint Labs",8,[29,29,27,28,32,30,31,27]],["MCH","blood","2026-09-22","29.8","pg","27.0 - 32.0","normal","MedPoint Labs",8,[29.6,29.3,29.2,29.6,29.4,29.7,29.5,29.8]],["MCHC","blood","2026-09-22","33.8","g/dL","31.5 - 34.5","normal","MedPoint Labs",8,[33.5,33.4,33.3,33.7,33.7,33.8,33.4,33.8]],["MCV","blood","2026-09-22","88.0","fL","83.0 - 101.0","normal","MedPoint Labs",8,[88.6,87.5,87.6,87.9,87.4,87.9,88.3,88]],["MPV","blood","2026-09-22","9.5","fL","7.5 - 11.5","normal","MedPoint Labs",8,[9.5,9.4,9.5,9.4,9.4,9.6,9.4,9.5]],["Monocytes %","blood","2026-09-22","6","%","2 - 10","normal","MedPoint Labs",8,[5,4,6,6,6,6,5,6]],["Neutrophils %","blood","2026-09-22","64","%","40 - 80","normal","MedPoint Labs",8,[62,63,64,63,60,60,61,64]],["PCV / Haematocrit","blood","2026-09-22","36.1","%","36.0 - 46.0","normal","MedPoint Labs",8,[38.5,34.7,38.5,38,37.4,38.2,38.4,36.1]],["Platelet count","blood","2026-09-22","264","x10^3/µL","150 - 410","normal","MedPoint Labs",8,[264,262.099,266,257.896,260,261.459,253,264]],["RBC count","blood","2026-09-22","4.10","x10^6/µL","3.80 - 4.80","normal","MedPoint Labs",8,[4.34,3.96,4.39,4.32,4.28,4.34,4.35,4.1]],["RDW-CV","blood","2026-09-22","12.9","%","11.6 - 14.0","normal","MedPoint Labs",8,[12.8,12.8,12.8,12.8,12.8,12.8,12.8,12.9]],["WBC count (total leucocytes)","blood","2026-09-22","6.64","x10^3/µL","4.00 - 10.00","normal","MedPoint Labs",8,[6.87,6.966,6.69,4.6,6.63,6.837,6.87,6.64]],["HDL cholesterol","heart","2026-05-19","56","mg/dL","> 50","normal","Sunrise Diagnostics",8,[57,55,55,56,56,56,56,56]],["LDL cholesterol","heart","2026-05-19","98","mg/dL","< 130","normal","Sunrise Diagnostics",8,[113,118,107,124,111,104,113,98]],["Non-HDL cholesterol","heart","2026-05-19","128","mg/dL","< 160","normal","Sunrise Diagnostics",8,[155,165,153,173,164,138,142,128]],["Total cholesterol","heart","2026-05-19","184","mg/dL","< 200","normal","Sunrise Diagnostics",8,[212,221,208,228,220,193,197,184]],["Total cholesterol / HDL ratio","heart","2026-05-19","3.3","","< 5.0","normal","Sunrise Diagnostics",8,[3.7,4,3.8,4.1,3.9,3.5,3.5,3.3]],["Triglycerides","heart","2026-05-19","150","mg/dL","< 150","high","Sunrise Diagnostics",8,[210,236,228,244,262,168,142,150]],["VLDL cholesterol","heart","2026-05-19","30","mg/dL","5 - 40","normal","Sunrise Diagnostics",8,[42,47,46,49,52,34,28,30]],["TSH","thyroid","2026-06-30","2.40","µIU/mL","0.27 - 4.20","normal","MedPoint Labs",6,[2.19,2.1,2.25,2.15,2.07,2.4]],["Total T3","thyroid","2026-06-30","136","ng/dL","80 - 200","normal","MedPoint Labs",6,[139,138,141,141,140,136]],["Total T4","thyroid","2026-06-30","9.9","µg/dL","5.1 - 14.1","normal","MedPoint Labs",6,[9.8,9.3,9.8,9.8,9.9,9.9]],["ALT (SGPT)","liver","2026-01-13","23","U/L","7 - 56","normal","MedPoint Labs",4,[23,23,23,23]],["AST (SGOT)","liver","2026-01-13","21","U/L","5 - 40","normal","MedPoint Labs",4,[22,22,23,21]],["Albumin (serum)","liver","2026-01-13","4.3","g/dL","3.5 - 5.2","normal","MedPoint Labs",4,[4.3,4.3,4.3,4.3]],["Albumin / globulin ratio","liver","2026-01-13","1.5","","1.1 - 2.2","normal","MedPoint Labs",4,[1.6,1.5,1.5,1.5]],["Alkaline phosphatase","liver","2026-01-13","95","U/L","44 - 147","normal","MedPoint Labs",4,[96,96,95,95]],["Bilirubin, direct","liver","2026-01-13","0.14","mg/dL","< 0.30","normal","MedPoint Labs",4,[0.13,0.13,0.13,0.14]],["Bilirubin, indirect","liver","2026-01-13","0.48","mg/dL","0.20 - 0.90","normal","MedPoint Labs",4,[0.47,0.45,0.47,0.48]],["Bilirubin, total","liver","2026-01-13","0.62","mg/dL","0.30 - 1.20","normal","MedPoint Labs",4,[0.61,0.58,0.6,0.62]],["GGT","liver","2026-01-13","20","U/L","5 - 36","normal","MedPoint Labs",4,[21,20,21,20]],["Globulin","liver","2026-01-13","2.8","g/dL","2.0 - 3.5","normal","MedPoint Labs",4,[2.7,2.9,2.8,2.8]],["Total protein (serum)","liver","2026-01-13","7.0","g/dL","6.4 - 8.3","normal","MedPoint Labs",4,[7,7.1,7.1,7]],["Blood urea nitrogen (BUN)","kidneys","2026-11-24","13.3","mg/dL","7.0 - 20.0","normal","MedPoint Labs",13,[13.4,12.8,12.9,13.4,13,13.1,13.3,13.3,13.1,13.1,12.7,12.9,13.3]],["Creatinine (serum)","kidneys","2026-11-24","1.41","mg/dL","0.50 - 1.10","high","MedPoint Labs",13,[0.92,0.95,0.98,1.05,1.12,1.18,1.22,1.26,1.29,1.34,1.36,1.38,1.41]],["Urea","kidneys","2026-11-24","28","mg/dL","15 - 40","normal","MedPoint Labs",13,[29,27,28,29,28,28,28,29,28,28,27,28,28]],["Uric acid","kidneys","2026-11-24","5.2","mg/dL","2.6 - 6.0","normal","MedPoint Labs",13,[7.4,7.8,5.6,5.4,5.1,5.3,5.2,5.2,5.1,5,5.1,5.3,5.2]],["eGFR","kidneys","2026-11-24","45","mL/min/1.73m²","> 90","low","MedPoint Labs",13,[75,72,69,64,59,56,53,51,50,48,47,46,45]],["Calcium (total)","kidneys","2026-11-24","9.3","mg/dL","8.6 - 10.2","normal","MedPoint Labs",13,[9.4,9.4,9.4,9.5,9.4,9.4,9.4,9.4,9.5,9.4,9.5,9.4,9.3]],["Chloride","kidneys","2026-11-24","102","mmol/L","98 - 107","normal","MedPoint Labs",13,[102,102,102,103,103,103,103,103,102,102,103,103,102]],["Potassium","kidneys","2026-11-24","4.4","mmol/L","3.5 - 5.1","normal","MedPoint Labs",13,[4.4,4.4,4.4,4.5,4.4,4.4,4.6,4.4,4.9,4.4,4.4,4.4,4.4]],["Sodium","kidneys","2026-11-24","140","mmol/L","135 - 145","normal","MedPoint Labs",13,[140,140,140,140,140,140,140,140,140,140,140,140,140]],["Estimated average glucose","sugar","2026-01-13","114","mg/dL","70 - 126","normal","MedPoint Labs",5,[107,107,111,108,114]],["Glucose, fasting","sugar","2026-01-13","95","mg/dL","70 - 100","normal","MedPoint Labs",5,[90,88,94,91,95]],["Glucose, post-prandial","sugar","2026-01-13","129","mg/dL","70 - 140","normal","MedPoint Labs",5,[121,125,127,125,129]],["HbA1c","sugar","2026-01-13","5.6","%","4.0 - 5.6","normal","MedPoint Labs",5,[5.4,5.4,5.5,5.4,5.6]],["Vitamin B12","minerals","2026-01-13","398","pg/mL","211 - 911","normal","MedPoint Labs",6,[290,148,482,512,455,398]],["Vitamin D (25-OH)","minerals","2026-10-27","36.8","ng/mL","30.0 - 100.0","normal","Sunrise Diagnostics",6,[34.5,31.9,36.4,31.8,22.4,36.8]],["Ferritin","blood","2026-01-13","61","ng/mL","13 - 150","normal","MedPoint Labs",4,[61,64,58,61]],["Iron (serum)","blood","2026-01-13","89","µg/dL","50 - 170","normal","MedPoint Labs",4,[94,88,93,89]],["TIBC","blood","2026-01-13","347","µg/dL","250 - 450","normal","MedPoint Labs",4,[337,335,346,347]],["Transferrin saturation","blood","2026-01-13","26","%","20 - 50","normal","MedPoint Labs",4,[28,26,27,26]],["Urine RBCs","kidneys","2026-11-24","Nil","/hpf","Nil","normal","MedPoint Labs",8,null],["Urine appearance","kidneys","2026-11-24","Clear","","Clear","normal","MedPoint Labs",8,null],["Urine bilirubin","kidneys","2026-11-24","Negative","","Negative","normal","MedPoint Labs",8,null],["Urine colour","kidneys","2026-11-24","Pale Yellow","","Pale Yellow","normal","MedPoint Labs",8,null],["Urine epithelial cells","kidneys","2026-11-24","1-2","/hpf","0-5","normal","MedPoint Labs",8,null],["Urine glucose / sugar","kidneys","2026-11-24","Negative","","Negative","normal","MedPoint Labs",8,null],["Urine ketones","kidneys","2026-11-24","Negative","","Negative","normal","MedPoint Labs",8,null],["Urine pH","kidneys","2026-11-24","6.4","","4.6 - 8.0","normal","MedPoint Labs",8,[6.4,6.3,6.3,6.3,6.3,6.2,6.3,6.4]],["Urine protein / albumin","kidneys","2026-11-24","1+","","Negative","abnormal","MedPoint Labs",8,null],["Urine pus cells","kidneys","2026-11-24","2-3","/hpf","0-5","normal","MedPoint Labs",8,null],["Urine specific gravity","kidneys","2026-11-24","1.017","","1.005 - 1.030","normal","MedPoint Labs",8,[1.017,1.017,1.018,1.018,1.018,1.017,1.018,1.017]],["CRP","infection","2024-07-08","32.5","mg/L","< 5.0","high","CityCare Pathology",1,null],["Malaria antigen","infection","2024-07-08","Negative","","Negative","normal","CityCare Pathology",1,null],["Widal S. typhi O (TO)","infection","2024-07-08","1:160","","< 1:80","abnormal","CityCare Pathology",1,null]];
+
+/* ---------- Results: every test, in the same body-system groups as Home ---------- */
+const YEAR_AGO = "2025-12-16";
+const RWORD = { high: "High", low: "Low", abnormal: "Outside range", normal: "In range" };
+const rState = (r) => r[6] === "normal" ? "in" : r[2] < YEAR_AGO ? "old" : "out";
+/* a trend drawn against the lab's range, so small moves inside the range stay small */
+function rspark(vals, ref, w, h, out) {
+  const r = parseRef(ref) || { lo: null, hi: null };
+  let mn = Math.min(...vals, r.lo ?? Infinity), mx = Math.max(...vals, r.hi ?? -Infinity);
+  const pad = (mx - mn || 1) * 0.12; mn -= pad; mx += pad;
+  const X = (i) => 3 + i / (vals.length - 1) * (w - 6), Y = (v) => 2 + (1 - (v - mn) / (mx - mn)) * (h - 4);
+  const bt = Y(r.hi ?? mx), bb = Y(r.lo ?? mn);
+  const band = r.lo != null || r.hi != null ? `<rect x="0" y="${bt.toFixed(1)}" width="${w}" height="${Math.max(bb - bt, 1).toFixed(1)}" rx="3" style="fill:color-mix(in srgb, var(--in) 14%, transparent)"/>` : "";
+  const l = vals.length - 1;
+  return `<svg width="${w}" height="${h}" aria-hidden="true">${band}<polyline points="${vals.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}" fill="none" style="stroke:var(--ink-3)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="${X(l)}" cy="${Y(vals[l])}" r="3.2" style="fill:${out ? "var(--out)" : "var(--ink-2)"}"/></svg>`;
+}
+const sysTests = (key) => { const rank = { out: 0, old: 1, in: 2 }; return RESULTS.filter((r) => r[1] === key).sort((a, b) => rank[rState(a)] - rank[rState(b)]); };
+const rCount = (key) => { const t = sysTests(key); return { total: t.length, out: t.filter((r) => rState(r) === "out").length, old: t.filter((r) => rState(r) === "old").length }; };
+const sysStatus = (key) => { const c = rCount(key);
+  return c.out ? `<span class="status out"><i></i>${c.out} of ${c.total} outside range</span>` : c.old ? `<span class="status old"><i></i>${c.old} outside range when last tested</span>` : `<span class="status in"><i></i>All ${c.total} in range</span>`; };
+function resultRow(r) {
+  const [name, , date, v, unit, ref, flag, lab, n, nums] = r, st = rState(r);
+  const meta = `${fd(date)}${st === "old" ? ", over a year ago" : ""}${ref ? `, range ${ref}` : ""}`;
+  const tr = nums ? rspark(nums, ref, 84, 28, st === "out") : `<span class="faint" style="font-size:12.5px">${n > 1 ? "no trend" : "1 result"}</span>`;
+  const word = st === "in" ? `<span class="sw in" style="font-size:13.5px;justify-self:end;padding-right:6px">In range</span>` : `<span class="status ${st}"><i></i>${RWORD[flag]}</span>`;
+  return `<div class="grow"><div><div class="n">${name}</div><div class="d">${meta}</div></div><div class="gs">${tr}</div><div class="v num">${v}<small>${unit}</small></div>${word}</div>`;
+}
+let foldMarked = false;
+function sysCard(s, compact) {
+  const tests = sysTests(s.key), c = rCount(s.key), fold = !c.out && !c.old && tests.length > 4;
+  const keep = c.out + (compact ? 2 : 3), shown = c.out && tests.length - keep >= 2 ? tests.slice(0, keep) : tests;
+  const mark = fold && !foldMarked ? ' data-new="Folded list"' : "";
+  if (fold) foldMarked = true;
+  const fades = fold || shown.length < tests.length;
+  return `<div class="card" style="break-inside:avoid;margin-bottom:${compact ? 0 : 20}px;${fades ? "padding-bottom:22px" : ""}"${mark}>
+    <div class="tl"><span style="font-size:18px;letter-spacing:-0.02em">${s.name}</span><span class="c">${I.chev}</span></div>
+    <div class="sw ${c.out ? "out" : c.old ? "old" : "in"}" style="font-size:14px">${c.out ? `${c.out} of ${c.total} outside range` : c.old ? `${c.old} outside range when last tested, Jul 2024` : `All ${c.total} in range`}</div>
+    ${fold ? `<div class="peek" style="margin-top:6px;height:170px">${tests.slice(0, 3).map(resultRow).join("")}</div><div style="display:flex;justify-content:center;margin-top:-30px;position:relative"><span class="btn dark sm">Show all ${tests.length}</span></div>`
+      : `<div style="margin-top:6px" class="${shown.length < tests.length ? "peek" : ""}">${shown.map(resultRow).join("")}</div>${shown.length < tests.length ? `<div style="display:flex;justify-content:center;margin-top:-30px;position:relative"><span class="btn dark sm">Show all ${tests.length}</span></div>` : ""}`}
+  </div>`;
+}
+const enteredCard = (compact) => `<div class="card" style="break-inside:avoid"><div class="tl"><span style="font-size:18px;letter-spacing:-0.02em">Entered by you</span><button class="btn sm">${I.plus} Add a result</button></div>
+  <div class="muted" style="font-size:14.5px;margin-top:8px">Results you type in yourself appear here, marked as yours. None yet.</div></div>`;
+const OUT_ALL = RESULTS.filter((r) => rState(r) === "out").length;
+const SYS_ORDER = () => [...SYSTEMS].sort((a, b) => { const x = rCount(a.key), y = rCount(b.key); return (y.out * 100 + y.old * 10) - (x.out * 100 + x.old * 10); });
+const filterChips = () => `<span class="chip" style="background:var(--pill);color:var(--pill-on)">All tests <b class="num" style="font-weight:500;opacity:.6">${RESULTS.length}</b></span><span class="chip">Outside range only <b class="num" style="font-weight:500;color:var(--out-text)">${OUT_ALL}</b></span>${SYSTEMS.map((s) => `<span class="chip" style="background:transparent;color:var(--ink-2)">${s.name} <span class="num faint">${rCount(s.key).total}</span></span>`).join("")}`;
+function resultsDesktop() {
+  foldMarked = false;
+  return `${topbar("Results")}
+  <div style="padding:16px 40px 0">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px">
+      <div class="hello" style="margin:0">Results<br><span class="dim">${RESULTS.length} tests from 31 lab reports</span></div>
+      <div class="search">${I.search}<span>Find a test</span></div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:22px" data-new="Body systems">${filterChips()}</div>
+    <div class="faint" style="font-size:14px;margin:14px 2px 0">The latest result of each test, January 2023 to November 2026. Groups with a result outside range come first.</div>
+    <div style="columns:2;column-gap:20px;margin-top:20px">
+      ${SYS_ORDER().map((s) => sysCard(s, false)).join("")}
+      ${enteredCard(false)}
+    </div>
+  </div>
+  <div class="foot">Not medical advice. In an emergency, call 112.</div>`;
+}
+function resultsPhone() {
+  foldMarked = false;
+  const order = SYS_ORDER();
+  const open = order.filter((s) => { const c = rCount(s.key); return c.out || c.old; });
+  const rest = order.filter((s) => !open.includes(s));
+  const tile = (s, wide) => { const n = rCount(s.key).total;
+    if (wide) return `<div class="card systile" style="grid-column:span 2;min-height:0;flex-direction:row;align-items:center;justify-content:space-between"><div><div class="tl" style="font-size:15px">${s.name}</div><div class="sw in" style="font-size:13.5px">All in range</div></div><div style="display:flex;align-items:center;gap:10px"><span><span class="bignum" style="font-size:40px">${n}</span><span class="dim" style="font-size:18px">/${n}</span></span><span class="c" style="color:var(--ink-3);display:grid;transform:rotate(-90deg)">${I.chev}</span></div></div>`;
+    return `<div class="card systile"><div class="tl" style="font-size:15px;align-items:flex-start"><span style="line-height:1.25">${s.name}</span><span class="c">${I.chev}</span></div><div class="sw in" style="font-size:13.5px">All in range</div>
+      <div style="margin-top:auto;padding-top:10px"><span class="bignum" style="font-size:42px">${n}</span><span class="dim" style="font-size:19px;letter-spacing:-0.02em">/${n}</span></div></div>`; };
+  return `${phoneTop()}
+  <div style="padding:4px 20px 0">
+    <div class="hello" style="font-size:38px;margin:0">Results<br><span class="dim" style="font-size:26px;letter-spacing:-0.03em">${RESULTS.length} tests from 31 reports</span></div>
+    <div class="search" style="margin-top:16px;min-width:0">${I.search}<span>Find a test</span></div>
+  </div>
+  <div class="syschips" style="margin-top:12px;padding:0 14px 4px" data-new="Body systems">${filterChips()}</div>
+  <div style="padding:14px 14px 0;display:flex;flex-direction:column;gap:12px">
+    ${open.map((s) => sysCard(s, true)).join("")}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${rest.map((s, i) => tile(s, rest.length % 2 === 1 && i === rest.length - 1)).join("")}</div>
+    ${enteredCard(true)}
+  </div>
+  <div class="foot" style="padding:24px 20px">Not medical advice. In an emergency, call 112.</div>
+  ${tabs("Results")}`;
+}
+
+/* ---------- the doctor's view: what a shared visit-summary link opens ---------- */
+const DV_OUT = [
+  ["Creatinine", "1.41", "mg/dL", "24 Nov 2026", "0.50 - 1.10", "1.38 on 18 Aug 2026", "0.92 on 9 Jan 2023", CREAT.map((c) => c[1]), "13 results"],
+  ["eGFR", "45", "mL/min/1.73m²", "24 Nov 2026", "> 90", "46 on 18 Aug 2026", "75 on 9 Jan 2023", EGFR, "13 results"],
+  ["Urine protein", "1+", "", "24 Nov 2026", "Negative", "1+ on 21 Jul 2026", "Negative on 9 Jan 2023; 1+ since 20 Mar 2025", null, "8 results"],
+  ["Triglycerides", "150", "mg/dL", "19 May 2026", "< 150", "142 on 13 Jan 2026", "210 on 9 Jan 2023", TRIG, "8 results"],
+];
+const DV_MEDS = [
+  ["Losartan", "50 mg, once daily", "5 Aug 2025 (25 mg from 25 Mar 2025)", "Dr. Sanjay Kulkarni"],
+  ["Febuxostat", "40 mg, once daily", "2 Apr 2023", "Dr. Kavitha Reddy"],
+  ["Fenofibrate", "145 mg, once daily", "3 Feb 2025", "Dr. Kavitha Reddy"],
+];
+const DV_NOTES = [
+  ["2 Mar 2026", "Dr. Kavitha Reddy, prescription", "Vitamin D low (22.4 ng/mL). Weekly vitamin D3 for 8 weeks. Continue the other medicines."],
+  ["5 Aug 2025", "Dr. Sanjay Kulkarni, prescription", "Urine protein persists and creatinine is 1.26 mg/dL. Losartan increased to 50 mg once daily. Check potassium and creatinine in 2 months."],
+  ["25 Mar 2025", "Dr. Sanjay Kulkarni, prescription", "Creatinine 1.18 mg/dL, protein 1+ in urine and grade I medical renal disease on ultrasound. Start losartan 25 mg to protect the kidneys. Avoid painkillers such as diclofenac. Low-salt diet."],
+  ["12 Mar 2025", "ClearView Imaging, kidney ultrasound", "IMPRESSION: Bilateral grade I medical renal disease."],
+];
+const DV_QS = ["My eGFR has fallen from 75 to 45 since 2023. What does that mean for my treatment?", "Should I have a urine albumin-to-creatinine ratio test?", "Do any of my medicines need a different dose at this kidney function?"];
+const dvRecent = () => REPORTS.slice(-6).reverse().map((r) => `<div class="dvrow"><span class="mono">${fd(r[0])}</span><span><span style="font-weight:500">${r[2]}</span> <span class="faint">${r[3]}</span></span><span class="faint" style="text-align:right">${r[1] === "lab" ? (r[5] ? `${r[5]} of ${r[4]} outside range` : `All ${r[4]} in range`) : r[6] ? `${r[6]} medicines` : "Findings"}</span></div>`).join("");
+const dvSec = (title, sub, body) => `<section class="dvsec"><div class="dvhead"><h2>${title}</h2>${sub ? `<span class="faint">${sub}</span>` : ""}</div>${body}</section>`;
+function doctorSheet(compact) {
+  const outTable = compact
+    ? DV_OUT.map(([n, v, u, d, ref, before, first, vals, cnt]) => `<div class="dvcard"><div style="display:flex;justify-content:space-between;gap:12px"><b>${n}</b><span class="num"><b>${v}</b> <small class="faint">${u}</small></span></div>
+        <div class="faint" style="font-size:13px">${d}. Lab's range ${ref}.</div><div style="font-size:13.5px;margin-top:6px">Before: ${before}<br>First: ${first}</div></div>`).join("")
+    : `<div class="dvt dvth"><span>Test</span><span>Latest</span><span>Lab's range</span><span>Before that</span><span>First result</span><span>Trend</span></div>
+      ${DV_OUT.map(([n, v, u, d, ref, before, first, vals, cnt]) => `<div class="dvt"><span style="font-weight:600">${n}</span><span><span class="num" style="font-weight:600">${v}</span> <small class="faint">${u}</small><div class="mono">${d}</div></span><span class="mono" style="color:var(--ink-2)">${ref}</span><span>${before}</span><span>${first}</span><span>${vals ? rspark(vals, ref, 90, 26, true) : `<span class="mono">no trend</span>`}<div class="mono">${cnt}</div></span></div>`).join("")}`;
+  const meds = compact
+    ? DV_MEDS.map(([n, d, since, by]) => `<div class="dvcard"><b>${n}</b> <span class="muted">${d}</span><div class="faint" style="font-size:13px">Since ${since}. ${by}.</div></div>`).join("")
+    : `<div class="dvt dvm dvth"><span>Medicine</span><span>Dose</span><span>Since</span><span>Prescribed by</span></div>${DV_MEDS.map(([n, d, since, by]) => `<div class="dvt dvm"><span style="font-weight:600">${n}</span><span>${d}</span><span>${since}</span><span>${by}</span></div>`).join("")}`;
+  return `<div class="dvsheet ${compact ? "ph" : ""}" data-new="Doctor's view">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px">
+      <div><div class="faint" style="font-size:13.5px">Visit summary, made 16 Dec 2026</div>
+        <h1 class="dvtitle">Meera</h1>
+        <div class="muted" style="font-size:${compact ? 14.5 : 15.5}px">For the kidney review with Dr. Sanjay Kulkarni, City Kidney Centre, on Thu 7 Jan 2027.</div></div>
+      ${compact ? "" : `<button class="btn sm">${I.file} Print</button>`}
+    </div>
+    <div class="dvfacts">
+      <span><b>Records</b> 40 reports, 9 Jan 2023 to 24 Nov 2026, from 7 labs, clinics and hospitals</span>
+      <span><b>Not in Alephra</b> age and sex</span>
+    </div>
+    ${dvSec("Outside range in the latest results", "values as each lab printed them", outTable + `<div class="faint" style="font-size:13.5px;margin-top:10px">Also outside range when last tested, on 8 Jul 2024: CRP 32.5 mg/L (range < 5.0) and Widal S. typhi O 1:160 (range < 1:80).</div>`)}
+    ${compact ? "" : dvSec("Creatinine, with prescribed medicines", "13 results from 3 labs", `<div class="card" style="padding:16px 18px">${trend(760, 250, false)}</div>`)}
+    ${dvSec("Medicines now", "from uploaded prescriptions, latest 2 Mar 2026", meds + `<div class="faint" style="font-size:13.5px;margin-top:10px">Ended: cholecalciferol (vitamin D3) 60000 IU once weekly, 2 Mar to 27 Apr 2026. Alephra shows what was prescribed, not whether it was taken.</div>`)}
+    ${dvSec("Notes and findings on file", "quoted as printed", DV_NOTES.map(([d, src, q]) => `<div class="dvnote"><div><div class="mono">${d}</div><div class="faint" style="font-size:13px">${src}</div></div><blockquote>${q}</blockquote></div>`).join(""))}
+    ${dvSec("Meera's questions", "added by Meera", `<ol class="dvq">${DV_QS.map((q) => `<li>${q}</li>`).join("")}</ol>`)}
+    ${dvSec("Recent reports", "each opens as Alephra read it, with the original file", dvRecent() + `<div class="faint" style="font-size:13.5px;margin-top:10px">34 earlier reports, from January 2023.</div>`)}
+    <div class="faint" style="font-size:12.5px;margin-top:28px;padding-top:14px;border-top:1px solid var(--line)">Made with Alephra from reports Meera uploaded. Alephra reads reports; it doesn't diagnose. This link stops working on 8 Jan 2027.</div>
+  </div>`;
+}
+function doctorDesktop() {
+  return `<div class="top" style="grid-template-columns:1fr auto"><div class="word">Alephra</div><span class="faint" style="font-size:13.5px">Shared with you by Meera. No sign-in needed.</span></div>
+  <div style="padding:8px 40px 40px;display:flex;justify-content:center">${doctorSheet(false)}</div>`;
+}
+function doctorPhone() {
+  return `<div class="top"><div class="word">Alephra</div><span class="faint" style="font-size:12.5px">Shared by Meera</span></div>
+  <div style="padding:0 14px 28px">${doctorSheet(true)}</div>`;
+}
+
+/* ---------- notes beside the phone ---------- */
+const NOTES = {
+  results: `<h3>Why this page</h3><ul>
+    <li>Home shows how many results are outside range in each body system. This page reaches every one of the 73 tests, by group or by search.</li>
+    <li>Groups with something outside range come first, and inside each group the results outside range come first.</li>
+    <li>Results outside range are always shown. Long lists fold after a few in-range rows behind "Show all", so the page doesn't read as a data dump.</li></ul>
+  <h3>What's real</h3><ul>
+    <li>Every value, range, flag and date is the latest result of each test in test account A, from its 31 lab reports.</li>
+    <li>Blood counts printed in different units by different labs are converted to one unit for the trend, as the app does today; the value shown is as printed.</li>
+    <li>Results outside range but over a year old get a grey label, with "over a year ago" next to the date.</li>
+    <li>Today the Results page groups tests by panel and shows every row. Grouping by body system and folding long lists are new.</li></ul>
+  <h3>Open questions</h3><ul>
+    <li>On phones, groups with everything in range become small tiles that open the group. Desktop shows the first rows of each instead. Is one of these better for both?</li></ul>`,
+  doctor: `<h3>Why this page</h3><ul>
+    <li>Before a visit is when people need Alephra most, and the doctor is how the next patient hears about it. This is the one page a doctor opens from a link, without signing in.</li>
+    <li>It's built for a busy doctor: what's outside range, how it changed, the medicines, and the notes already on file, in that order. The patient's questions come last.</li>
+    <li>It stays one plain sheet with tables, not tiles, so a doctor can read it in a minute or print it. It uses the same type and colours as the rest.</li></ul>
+  <h3>What's real</h3><ul>
+    <li>The results, medicines, dose history and quoted notes come from test account A's reports and prescriptions, word for word.</li>
+    <li>The appointment and the link's end date are made up for this draft, like the rest of Care.</li>
+    <li>Today a shared link shows one report, with an end date, a view limit and an optional password. This page is new.</li></ul>
+  <h3>Open questions</h3><ul>
+    <li>Alephra doesn't record age or sex, which a doctor needs. The summary says so rather than guessing. Should Care ask for them, only for this page?</li>
+    <li>Weight and blood pressure logged under Care, Vitals, could go here too. The sample records have none, so the draft shows none.</li>
+    <li>Which reports to include: all of them, or only the ones the patient picks.</li></ul>`,
+  start: `<h3>Why this page</h3><ul>
+    <li>Everyone starts here, with no reports. The page has one job: get the first report in. No empty cards for results, systems or reminders.</li>
+    <li>It says which reports work, what Alephra does with one, and who can see it, before asking for anything.</li></ul>
+  <h3>What's real</h3><ul>
+    <li>The file types and the 4 MB limit are the upload page's own words. Reading takes up to a minute.</li>
+    <li>Each line in "What Alephra does with it" is something the app does today: results against the printed range, the same test matched across labs, and answers in 10 languages that say when the records don't cover a question.</li>
+    <li>Only the owner can open a report or its original file unless they share a link, and each report can be deleted.</li></ul>
+  <h3>Open questions</h3><ul>
+    <li>Should this page show a sample report, clearly labelled, so people can see the result before uploading their own?</li></ul>`,
+  upload: `<h3>Why this page</h3><ul>
+    <li>This is the first moment Alephra proves itself, so the results appear while it reads, not after a spinner.</li></ul>
+  <h3>What's real</h3><ul>
+    <li>The app streams results in as they're read and says "12 results read so far, 2 outside the range." When it's done, it opens the report. The wording here is the app's.</li>
+    <li>The rows are the first 12 results of the 24 Nov 2026 report in test account A.</li>
+    <li>If the file isn't a medical report, the app says "This doesn't look like a medical report" and saves nothing.</li></ul>
+  <h3>Open questions</h3><ul>
+    <li>For someone who already has reports, the plan adds "what changed since your last report" once reading finishes. It isn't drawn here, since this is the first report.</li></ul>`,
+  home: `<h3>Taken from your picks</h3><ul>
+    <li><b>Superpower</b>: the body figure that lights up the system you pick, with the ask box under it, and a menu across the top instead of a sidebar. Click a tile in "By body system" to move the highlight, and drag the body to turn it.</li>
+    <li><b>Superpower and Oura</b> (the Gallery style you chose on 16 Dec): tiles with one big light number each, a two-tone greeting, status as small coloured labels, and a glass ask box.</li>
+    <li><b>Ultrahuman</b>: rows with a small trend and a status word.</li>
+    <li><b>SiPhox</b>: a greeting and one sentence on what changed. Here with fewer icons and plainer type, since its fonts and icons felt like AI slop to you.</li>
+    <li><b>Function</b>: results outside range first, each with its trend.</li></ul>
+  <h3>Every number is real</h3><ul>
+    <li>67 of 73 counts the latest value of each test. Two results outside range are from July 2024, so they're counted on their own, as today's Overview does.</li>
+    <li>Body systems use the same groups as Results. The kidney test's salts and calcium count under Kidneys and urine, as the lab printed them, so Home's 3 of 20 matches the 24 Nov report.</li>
+    <li>Biological age is gone: it needs a date of birth and all 9 PhenoAge tests from one day, and this account never has them.</li>
+    <li>The sentence under the greeting would be built from the stored values by code, not written by the AI.</li>
+    <li>"Coming up" repeats the next reminders and appointment from Care. Those are made up for this draft, as on Care.</li></ul>
+  <h3>The 3D body</h3><ul>
+    <li>A real anatomy model from the Human Reference Atlas (NIH-funded, run by Indiana University), built from the Visible Human Project's scans of real bodies. It's free under CC BY 4.0, so the app has to credit it, as the line at the bottom does.</li>
+    <li>The atlas has the skin, kidneys, heart, liver, pancreas and the large blood vessels. It has no thyroid gland, so Thyroid glows where the gland sits, just under the thyroid cartilage. Blood count lights the main vessels. Infection and Vitamins tint the whole body.</li>
+    <li>The meshes are simplified for the web. On the male body the genitals are smoothed into a plain mannequin surface; nothing else is changed.</li>
+    <li>Each body is a 381 KB file. Step 6 removed three.js from the app to make pages lighter; this would bring it back, on Home only, loaded after the rest of the page.</li>
+    <li>Decided 16 Dec: the body shows on desktop and bigger phones. Small or slow phones get the list of systems, with the body as an option.</li></ul>
+  <h3>Open questions</h3><ul>
+    <li>Alephra doesn't store anyone's sex, so the app would ask which body to show. Use the toggle at the top to see both.</li>
+    <li>Alephra has no logo yet, only the word.</li>
+    <li>Type is Host Grotesk, free on Google Fonts.</li></ul>`,
+  result: `<h3>Taken from your picks</h3><ul>
+    <li><b>Counsel</b>: one result against its range, with the earlier result beside it.</li>
+    <li><b>Function</b>: the range named on the chart, links to each part of the page, and a large heading over the explanation.</li>
+    <li><b>Superpower and Oura</b>: the result as one big number in its own tile, the range as a capsule with the value in a bubble, and the doctor's note as a quote.</li>
+    <li><b>Ultrahuman</b>: the other kidney tests as rows with a status word.</li></ul>
+  <h3>Honest by design</h3><ul>
+    <li>The medicine rows share the chart's dates and say they show what was prescribed, not what caused a change.</li>
+    <li>"From your doctor" quotes the note on the 5 Aug 2025 prescription word for word, because it's about creatinine.</li>
+    <li>Every sentence in the explanation is from a named source. The fenofibrate line is there because the records show this person takes it.</li></ul>
+  <h3>What's new</h3><ul>
+    <li>Today the test page has the latest value, the chart with medicines, and the table. Everything marked "New" is not built.</li></ul>
+  <h3>Order</h3><ul>
+    <li>Facts first: the latest value, the chart, then every result. Then what helps you understand them: related tests, the explanation, questions for your doctor and your doctor's notes. Asking comes last, because its answers open in Ask.</li>
+    <li>"Add a result" stays in the header, where the app has it today. A result you add yourself appears in the list of results, marked "Entered by you".</li>
+    <li>On phones the explanation, questions and notes fold, so the results aren't buried under reading.</li></ul>
+  <h3>Open questions</h3><ul>
+    <li>Who writes and checks the explanation for each test before it ships.</li>
+    <li>Hover the chart (desktop) to read each value.</li></ul>`,
+  reports: `<h3>Taken from your picks</h3><ul>
+    <li><b>Function</b>: filters by kind of report and by year, here as a row of chips.</li>
+    <li>Each lab report says how many results were outside range, in a red label, or "All in range" in green, so the list reads at a glance.</li>
+    <li><b>Superpower</b>: one tile per year, with the year as a big number.</li>
+    <li><b>Superpower</b>: the black menu across the top and a plain page title.</li></ul>
+  <h3>What's real</h3><ul>
+    <li>The 40 reports, the 7 labs, clinics and hospitals, and every count come from test account A.</li>
+    <li>Prescriptions, scans and the hospital stay have no results, so they show their medicines and notes instead.</li>
+    <li>The upload box says what the upload page says today: a PDF or photo, up to a minute, results appearing as they're read.</li>
+    <li>Filtering by kind of report and by year is new. Today the list has search only.</li>
+    <li>On phones only the latest year is open. Older years fold into one line each, with how many lab reports had results outside range, and open when tapped. This is new; today the list shows every report.</li></ul>
+  <h3>Open questions</h3><ul>
+    <li>Reports saved before results were read in detail would show "Not read in detail" with "Upload again". The sample account has none, so none appear.</li></ul>`,
+  report: `<h3>Taken from your picks</h3><ul>
+    <li><b>Superpower</b>: one big number for the results in range, with the report's stored summary beside it.</li>
+    <li><b>SiPhox</b>: what changed since the last test, for the results outside range.</li>
+    <li><b>Function</b>: the status in words, with a red label only on results outside range.</li>
+    <li><b>Counsel</b>: a range bar on every number, with the earlier result as a hollow dot.</li></ul>
+  <h3>What's real</h3><ul>
+    <li>Every value, range, flag and earlier result is from the 24 Nov 2026 report in test account A. The summary sentence is the one stored with the report.</li>
+    <li>Results printed as words, like "Negative", get "Expected: ..." instead of a bar.</li>
+    <li>Each panel gets a plain name, with the name the lab printed under it.</li></ul>
+  <h3>Open questions</h3><ul>
+    <li>"Download the results" would replace today's "Download as JSON", which most people can't open. It could be a spreadsheet or a PDF.</li></ul>`,
+  ask: `<h3>Taken from your picks</h3><ul>
+    <li><b>Counsel</b>: numbered answers, then "This answer used" chips.</li>
+    <li><b>Nori</b>: a small chart under an answer about one test. This is new: today's answers are text only.</li>
+    <li><b>Function</b>: suggested next questions under the answer.</li></ul>
+  <h3>What's real</h3><ul>
+    <li>Both answers follow test account A's records. Urine protein turned 1+ on 20 Mar 2025, five days before losartan started, so the reports can't show losartan changing it, and the answer says so.</li>
+    <li>The phone shows the starting screen. Its three questions are the ones the app builds from your records today.</li>
+    <li>Voice has the app's 10 languages and 7 voices, and reading answers aloud can be turned off.</li>
+    <li>The app keeps one conversation, in this browser only. There's no list of past conversations, so none is drawn.</li></ul>
+  <h3>Open questions</h3><ul>
+    <li>Should every answer about one test's history carry its chart? The app would draw it from the stored results, not from the AI's words.</li></ul>`,
+  care: `<h3>Taken from your picks</h3><ul>
+    <li><b>Superpower</b>: reminders as a checklist, like its "Today's actions".</li>
+    <li><b>Guava</b>: "Make the visit summary" on the appointment, to show the doctor your latest results and medicines on one page. This is new.</li>
+    <li><b>Nori and Oura</b>: a place for a watch or ring, which you asked for. It isn't built.</li></ul>
+  <h3>What's real</h3><ul>
+    <li>Medicines are the 2 Mar 2026 prescription's, worded the way Care words them today: "Once daily, ongoing", and the vitamin D course greyed once it ended. Dose history stays on each test's chart.</li>
+    <li>The reminders, the appointment and the "at home" amounts are made up for this draft; they aren't in the sample data. Vitals show the empty state.</li></ul>
+  <h3>Open questions</h3><ul>
+    <li>Apple Health has no web connection, so it needs an iPhone app or an uploaded Health export. Oura, Whoop, Garmin, Fitbit and Polar can connect from the web.</li></ul>`
+};
+
+/* ---------- the page map: one job per page ---------- */
+const PAGEMAP = [
+  { id: "start", name: "Home, before any report", job: "Where do I start?",
+    reach: "Signing in for the first time.",
+    has: ["One job: upload your first report", "What Alephra does with it, in three lines", "Which files it takes", "Who can see it"],
+    not: ["Empty cards for results, systems or reminders"] },
+  { id: "upload", name: "Upload", job: "Read my new report.",
+    reach: "Upload a report, on every page.",
+    has: ["Choose a file or drop it: a PDF up to 4 MB, or a photo", "Who can see it", "Results appearing as they're read, with how many are outside range so far", "Then it opens the report"],
+    not: ["What changed since your last report: shown on the report and on Home"] },
+  { id: "home", name: "Home", job: "What changed, and what needs me now?",
+    reach: "Signing in, or after reading a new report.",
+    has: ["One sentence about your newest report", "Results outside range now, each opening its test page", "How many of your tests are in range", "Coming up: your next reminders and appointment", "By body system: the 3D body on desktop and bigger phones, and the list", "The Ask box"],
+    not: ["Medicine lists: Care", "Doctor's notes: the report they came on", "Answers: Ask", "Biological age: dropped"] },
+  { id: "results", name: "Results", job: "What are all my numbers?",
+    reach: "Results in the menu, or a body system on Home.",
+    has: ["Every test from every report, in the same body-system groups as Home", "Each test's latest value, its range and a small trend", "Search, and outside range only", "Values you typed in, and Add a result"],
+    not: ["The report documents: Reports"] },
+  { id: "result", name: "One test", example: "Creatinine", job: "What's the story of this one test?",
+    reach: "A test name anywhere: Home, Results or a report.",
+    has: ["The latest value against its range, and how it changed", "Every result on one chart, with the medicines you were prescribed", "Every result in a list, each linked to its report", "Related tests from the same group (new)", "What it measures, with a source for every sentence (new)", "Questions for your doctor, which can go into the visit summary (new)", "What your doctors wrote about it (new)", "Three questions to ask, which open in Ask (new)"],
+    not: ["Answers: its questions open in Ask"] },
+  { id: "reports", name: "Reports", job: "Which documents do I have?",
+    reach: "Reports in the menu, or Upload a report.",
+    has: ["Every report by year, with how many results were outside range", "Upload, and search", "Filters by kind and year (new)"],
+    not: ["Results across reports: Results"] },
+  { id: "report", name: "One report", example: "24 Nov 2026 kidney test", job: "What did this document say?",
+    reach: "A report in the list, Open the report on Home, or after reading it.",
+    has: ["The summary saved with it", "Its results as printed, each compared with the test before", "For a prescription: its medicines and the doctor's note, as printed", "Share a link, open the original, delete"],
+    not: ["Years of history for one test: the test's page"] },
+  { id: "ask", name: "Ask", job: "Answer my question from my records.",
+    reach: "Ask in the menu, the Ask box on Home, the mic tab on phones, or Ask about this on a test or report.",
+    has: ["The conversation, typed or spoken in 10 languages", "All records, or one report", "What each answer used (new)", "A chart under answers about one test (new)"],
+    not: ["The only page that writes answers. Other pages only start a question."] },
+  { id: "care", name: "Care", job: "What do I do between visits?",
+    reach: "Care in the menu, or Open Care on Home.",
+    has: ["Medicines from your latest prescription, and any you add, with how much you have at home", "Reminders, with Add to Google Calendar", "Appointments, and Make the visit summary (new)", "Vitals you measure at home", "Connect a watch or ring (not built)"],
+    not: ["The only page that lists medicines. Home shows only what's coming up."] },
+  { id: "doctor", name: "The doctor's view", job: "What should my doctor see?",
+    reach: "A link you share, or the visit summary from Care. No sign-in needed.",
+    has: ["Your name and the dates covered", "Results outside range, with trends", "Medicines now, and recent reports", "Your questions for the visit", "One page that prints well"],
+    not: ["Anything you didn't choose to share"] },
+];
+const PAGE_OF = Object.fromEntries(PAGEMAP.filter((p) => p.id).map((p) => [p.id, p]));
+const jobLine = (id) => { const p = PAGE_OF[id]; return p ? `<div class="jobline"><span class="faint">${p.name}${p.example ? `, for example ${p.example}` : ""}, answers</span> <b>${p.job}</b> <a href="#" data-goto="map">See every page</a></div>` : ""; };
+function mapView() {
+  return `<div class="map">
+    <p class="maplead">Each page answers one question. People come back at two moments: when a new report arrives, and before a doctor's visit. Home only points: everything on it opens the page that owns it. Numbers live on Results and test pages, documents on Reports, answers on Ask, and what you do on Care.</p>
+    <div class="mapgrid">${PAGEMAP.map((p) => `<section class="mapcard">
+      <div class="maphead"><h3>${p.name}</h3>${p.id ? `<a href="#" data-goto="${p.id}">Open the draft</a>` : `<span class="tagnew">Not drawn yet</span>`}</div>
+      ${p.example ? `<div class="faint" style="font-size:13px;margin-top:-2px">Drawn for ${p.example}</div>` : ""}
+      <div class="mapjob">${p.job}</div>
+      <div class="maplabel">How you get here</div><p>${p.reach}</p>
+      <div class="maplabel">What it has</div><ul>${p.has.map((h) => `<li>${h}</li>`).join("")}</ul>
+      <div class="maplabel">Not here</div><ul class="mapnot">${p.not.map((h) => `<li>${h}</li>`).join("")}</ul>
+    </section>`).join("")}</div></div>`;
+}
+
+/* ---------- render ---------- */
+const PAGES = { start: [startDesktop, startPhone], upload: [uploadDesktop, uploadPhone], home: [homeDesktop, homePhone], results: [resultsDesktop, resultsPhone], doctor: [doctorDesktop, doctorPhone], result: [resultDesktop, resultPhone], reports: [reportsDesktop, reportsPhone], report: [reportDesktop, reportPhone], ask: [askDesktop, askPhone], care: [careDesktop, carePhone] };
+function fit() {
+  document.querySelectorAll(".scaler").forEach((s) => { const a = s.firstElementChild; const k = Math.min(1, s.clientWidth / 1280); a.style.transform = `scale(${k})`; s.style.height = a.offsetHeight * k + "px"; });
+}
+function goto(page) {
+  state.page = page;
+  document.querySelectorAll("#pageSeg button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.v === page));
+  render(); window.scrollTo(0, 0);
+}
+function render() {
+  chartN = 0;
+  document.getElementById("bodySeg").hidden = state.page !== "home";
+  const stage = document.getElementById("stage");
+  stage.classList.toggle("marknew", state.mark === "on");
+  const wireGoto = () => stage.querySelectorAll("[data-goto]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); goto(a.dataset.goto); }));
+  if (state.page === "map") { stage.innerHTML = `<div class="app mapapp" data-theme="${state.theme}">${mapView()}</div>`; wireGoto(); return; }
+  const [desk, phone] = PAGES[state.page];
+  stage.innerHTML = `
+    ${jobLine(state.page)}
+    <h2>Desktop, 1280 px wide</h2>
+    <div class="scaler"><div class="app" data-theme="${state.theme}">${desk()}</div></div>
+    <h2>Phone, 390 px wide</h2>
+    <div class="row2"><div class="phone"><div class="app ph" data-theme="${state.theme}">${phone()}</div></div>
+    <div class="notes">${NOTES[state.page]}</div></div>`;
+  document.querySelectorAll("[data-sys]").forEach((el) => el.addEventListener("click", () => { state.sys = el.dataset.sys; render(); }));
+  wireCharts(document.getElementById("stage"));
+  wireGoto();
+  fit();
+  if (window.mountBodies) window.mountBodies();
+}
+function seg(id, key) {
+  document.querySelectorAll(`#${id} button`).forEach((b) => b.addEventListener("click", () => {
+    state[key] = b.dataset.v;
+    document.querySelectorAll(`#${id} button`).forEach((x) => x.setAttribute("aria-pressed", x === b));
+    render();
+  }));
+}
+seg("pageSeg", "page"); seg("markSeg", "mark"); seg("themeSeg", "theme"); seg("bodySeg", "body");
+setTimeout(() => { if (!window.mountBodies) document.querySelectorAll(".figload").forEach((e) => { e.textContent = "The 3D body didn't load. It needs an internet connection."; }); }, 15000);
+window.addEventListener("resize", fit);
+if (document.fonts) document.fonts.ready.then(fit);
+render();
+</script>
+<!-- 3D body: Human Reference Atlas models packed in redesign-body-data.js, drawn with three.js -->
+<script src="redesign-body-data.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+
+const DATA = window.ALEPHRA_BODY;
+const LIT = { kidneys: ["kidneys"], heart: ["heart"], liver: ["liver"], pancreas: ["pancreas"], blood: ["vessels"], thyroid: [], body: [] };
+const ORGANS = ["kidneys", "heart", "liver", "pancreas", "vessels"];
+
+// Each body is parsed once; both views share the geometry.
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const GEO = {};
+for (const sex of ["f", "m"]) {
+  const bytes = Uint8Array.from(atob(DATA[sex].glb), (c) => c.charCodeAt(0));
+  const gltf = await loader.parseAsync(bytes.buffer, "");
+  gltf.scene.updateMatrixWorld(true);
+  GEO[sex] = {};
+  gltf.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const src = o.geometry.attributes.position, pos = new Float32Array(src.count * 3);
+    for (let i = 0; i < src.count; i++) { pos[i * 3] = src.getX(i); pos[i * 3 + 1] = src.getY(i); pos[i * 3 + 2] = src.getZ(i); }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    geo.setIndex(Array.from(o.geometry.index.array));
+    geo.applyMatrix4(o.matrixWorld);
+    geo.computeVertexNormals();
+    geo.computeBoundingSphere();
+    GEO[sex][o.name] = geo;
+  });
+}
+
+// Frosted skin: see-through in the middle, denser at the edges.
+const skinMaterial = () => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false,
+  uniforms: { uBase: { value: new THREE.Color() }, uRim: { value: new THREE.Color() }, uA: { value: 0.6 }, uMid: { value: 0.16 } },
+  vertexShader: `varying vec3 vN; varying vec3 vV;
+    void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `uniform vec3 uBase; uniform vec3 uRim; uniform float uA; uniform float uMid; varying vec3 vN; varying vec3 vV;
+    void main(){ vec3 n = normalize(vN); float f = pow(1.0 - abs(dot(n, normalize(vV))), 2.0);
+      float d = 0.62 + 0.38 * max(dot(n, normalize(vec3(-0.35, 0.75, 0.6))), 0.0);
+      gl_FragColor = vec4(mix(uBase * d, uRim, f), mix(uMid, uA, f)); }`,
+});
+
+const haloTexture = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d"), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.35, "rgba(255,255,255,.45)"); r.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+})();
+
+// How each view frames the body: share of the height shown, and where the body's middle sits across the box.
+const FRAME = { desk: { y0: -0.02, y1: 1.03, fx: 0.40 }, phone: { y0: 0.36, y1: 1.02, fx: 0.43 } };
+
+class BodyView {
+  constructor(kind) {
+    this.kind = kind;
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.canvas = this.renderer.domElement;
+    this.scene = new THREE.Scene();
+    this.cam = new THREE.PerspectiveCamera(18, 1, 0.1, 40);
+    this.ctl = new OrbitControls(this.cam, this.canvas);
+    Object.assign(this.ctl, { enableZoom: false, enablePan: false, rotateSpeed: 0.5 });
+    this.ctl.addEventListener("change", () => this.draw());
+    this.hemi = new THREE.HemisphereLight(0xffffff, 0x8a8a8a, 1.5); this.scene.add(this.hemi);
+    const key = new THREE.DirectionalLight(0xffffff, 1.8); key.position.set(-1.5, 2.5, 3); this.scene.add(key);
+    const rim = new THREE.DirectionalLight(0xffffff, 0.7); rim.position.set(2, 1, -2); this.scene.add(rim);
+    this.bodies = {};
+    for (const sex of ["f", "m"]) {
+      const group = new THREE.Group(), parts = {};
+      const skin = new THREE.Mesh(GEO[sex].skin, skinMaterial()); skin.renderOrder = 3; group.add(skin); parts.skin = skin;
+      for (const name of ORGANS) {
+        const m = new THREE.Mesh(GEO[sex][name], new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0, transparent: true, depthWrite: false }));
+        group.add(m); parts[name] = m;
+      }
+      this.bodies[sex] = { group, parts };
+      this.scene.add(group);
+    }
+    this.halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTexture, transparent: true, depthTest: false, depthWrite: false }));
+    this.halo.renderOrder = 1; this.scene.add(this.halo);
+    this.sex = null; this.yaw = -0.32;
+  }
+  frame() {
+    const h = DATA[this.sex].height, f = FRAME[this.kind];
+    const mid = h * (f.y0 + f.y1) / 2, half = h * (f.y1 - f.y0) / 2;
+    const d = half / Math.tan(THREE.MathUtils.degToRad(this.cam.fov / 2));
+    this.ctl.target.set(0, mid, 0);
+    this.cam.position.set(Math.sin(this.yaw) * d, mid + d * 0.06, Math.cos(this.yaw) * d);
+    this.ctl.update();
+    const polar = this.ctl.getPolarAngle(); this.ctl.minPolarAngle = this.ctl.maxPolarAngle = polar;
+  }
+  size() {
+    const W = this.box.offsetWidth, H = this.box.offsetHeight, fx = FRAME[this.kind].fx;
+    const Wf = 2 * (1 - fx) * W;
+    this.cam.aspect = Wf / H;
+    this.cam.setViewOffset(Wf, H, (1 - 2 * fx) * W, 0, W, H);
+    this.renderer.setSize(W, H, false);
+    this.W = W; this.H = H;
+  }
+  apply(box, sex, theme) {
+    this.box = box;
+    const css = getComputedStyle(box);
+    const col = (v) => new THREE.Color(css.getPropertyValue(v).trim());
+    const dark = theme === "dark", organ = box.dataset.organ;
+    const tone = col({ out: "--glow-out", old: "--old", in: "--glow-in" }[box.dataset.tone]);
+    if (sex !== this.sex) { const turned = this.sex !== null; if (turned) this.yaw = Math.atan2(this.cam.position.x - this.ctl.target.x, this.cam.position.z - this.ctl.target.z); this.sex = sex; this.frame(); }
+    for (const [s, b] of Object.entries(this.bodies)) {
+      b.group.visible = s === sex;
+      const skin = b.parts.skin.material.uniforms;
+      skin.uBase.value.set(dark ? 0x454952 : 0xf1efeb);
+      skin.uRim.value.set(dark ? 0xd3d9e0 : 0x86837e);
+      if (organ === "body") { skin.uBase.value.lerp(tone, 0.3); skin.uRim.value.lerp(tone, 0.45); }
+      skin.uA.value = dark ? 0.7 : 0.66; skin.uMid.value = dark ? 0.2 : 0.18;
+      for (const name of ORGANS) {
+        const m = b.parts[name], mat = m.material, on = LIT[organ].includes(name);
+        mat.color.set(on ? tone : (dark ? 0x6a6f78 : 0xcbc5bd));
+        mat.emissive.set(on ? tone : 0x000000); mat.emissiveIntensity = on ? (dark ? 0.3 : 0.25) : 0;
+        mat.opacity = on ? 1 : (name === "vessels" ? 0.28 : 0.42);
+        mat.depthTest = !on;               // the lit organ shows through the others
+        m.renderOrder = on ? 2 : 0;
+      }
+    }
+    // Soft glow around the lit organ (or where the thyroid sits; the atlas has no thyroid model).
+    const at = DATA[sex].anchors[organ];
+    this.anchor = new THREE.Vector3(...at);
+    const lit = LIT[organ].map((n) => GEO[sex][n].boundingSphere.radius);
+    const r = organ === "body" ? 0 : organ === "thyroid" ? 0.05 : organ === "blood" ? 0.14 : Math.max(...lit) * 1.9;
+    const c = organ === "kidneys" || organ === "blood" ? new THREE.Vector3(at[0] * (organ === "kidneys" ? 0 : 1), at[1], at[2]) : this.anchor;
+    this.halo.visible = r > 0; this.halo.position.copy(c); this.halo.scale.set(r * 2, r * 2, 1);
+    this.halo.material.color.copy(tone);
+    this.halo.material.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending;
+    this.halo.material.opacity = dark ? 0.3 : 0.4;
+    this.halo.material.needsUpdate = true;
+    this.size(); this.draw();
+  }
+  draw() {
+    if (!this.box || !this.anchor || !this.W) return;
+    this.renderer.render(this.scene, this.cam);
+    // Label: a dot on the organ and a dashed line to the tag at the right.
+    const p = this.anchor.clone().project(this.cam);
+    const ax = (p.x + 1) / 2 * this.W, ay = Math.min(this.H - 40, Math.max(36, (1 - p.y) / 2 * this.H));
+    const tag = this.box.querySelector(".tag"), svg = this.box.querySelector(".figlead");
+    tag.style.top = ay + "px"; tag.style.visibility = "visible";
+    const tx = this.W - tag.offsetWidth;
+    const line = svg.querySelector("line"), dot = svg.querySelector("circle");
+    line.setAttribute("x1", ax); line.setAttribute("y1", ay); line.setAttribute("x2", tx); line.setAttribute("y2", ay);
+    dot.setAttribute("cx", ax); dot.setAttribute("cy", ay);
+    const floor = svg.querySelector(".floor"), fp = new THREE.Vector3(0, 0, 0).project(this.cam);
+    const s = this.H / (DATA[this.sex].height * (FRAME[this.kind].y1 - FRAME[this.kind].y0));
+    floor.setAttribute("cx", (fp.x + 1) / 2 * this.W); floor.setAttribute("cy", (1 - fp.y) / 2 * this.H);
+    floor.setAttribute("rx", 0.3 * s); floor.setAttribute("ry", 0.035 * s);
+  }
+}
+
+const views = { desk: new BodyView("desk"), phone: new BodyView("phone") };
+window.mountBodies = () => {
+  document.querySelectorAll(".figbox[data-body]").forEach((box) => {
+    const v = views[box.dataset.body];
+    box.querySelector(".figload")?.remove();
+    box.prepend(v.canvas);
+    v.apply(box, state.body, state.theme);
+  });
+};
+window.addEventListener("resize", () => Object.values(views).forEach((v) => v.box && (v.size(), v.draw())));
+window.mountBodies();
+</script>
+</body>
+</html>
