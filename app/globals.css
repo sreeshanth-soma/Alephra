@@ -35,9 +35,9 @@
     font-weight: 600;
   }
   .answer a {
-    color: hsl(var(--primary));
+    color: hsl(var(--foreground));
     text-decoration: underline;
-    text-underline-offset: 2px;
+    text-underline-offset: 3px;
   }
   .answer table {
     display: block;
@@ -49,7 +49,7 @@
   }
   .answer th,
   .answer td {
-    border-bottom: 1px solid hsl(var(--border));
+    border-bottom: 1px solid var(--line);
     padding: 6px 12px 6px 0;
     text-align: left;
     vertical-align: top;
@@ -60,85 +60,154 @@
   }
 }
 
+@layer base {
+  /* Alephra tokens ("Gallery", docs/design/redesign-mockups.html). The HSL triplets keep Tailwind's /opacity
+     modifiers working; the rest are whole colours. Light is the default; dark follows the system or the menu.
+     Text colours are checked to WCAG AA on the page, on tiles and on grey chips: the drafts' faint grey, dim grey
+     and status inks were darkened slightly to pass. */
+  :root {
+    --background: 45 20% 96.1%;          /* #F7F6F3 */
+    --foreground: 0 0% 6.7%;             /* #111111 ink */
+    --card: 0 0% 100%;                   /* #FFFFFF surfaces: menus, dialogs, fields */
+    --card-foreground: 0 0% 6.7%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 6.7%;
+    --primary: 0 0% 7.8%;                /* #141414 the dark pill: main actions */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 48 16.1% 93.9%;         /* #F2F1ED grey chips */
+    --secondary-foreground: 0 0% 6.7%;
+    --muted: 48 16.1% 93.9%;
+    --muted-foreground: 240 3% 39.6%;    /* #626268 second text, 5.6:1 on the page */
+    --accent: 48 16.1% 93.9%;            /* hover and selected rows */
+    --accent-foreground: 0 0% 6.7%;
+    --destructive: 5 64.6% 44.3%;        /* #BA3428 */
+    --destructive-foreground: 0 0% 100%;
+    --input: 240 2.7% 56.9%;             /* #8E8E94 field borders, 3:1 */
+    --ring: 0 0% 6.7%;
+    --flag: 5 64.6% 44.3%;               /* #BA3428 text for results outside range, 4.8:1 on its chip */
+    --flag-tint: 9 81.8% 93.5%;          /* #FCE5E1 */
+    --band: 160 45% 93%;                 /* the range in charts */
+    --series: 240 3% 39.6%;
+    --med: 240 2.7% 56.9%;
+    --radius: 0.875rem;
 
-  @layer base {
-    /* Alephra tokens ("clinical paper"). HSL triplets so Tailwind's /opacity modifiers work.
-       Light is the default; dark follows the system. Contrast checked to WCAG AA. */
-    :root {
-      --background: 75 18.2% 95.7%;        /* #F5F6F2 paper */
-      --foreground: 147 15.8% 11.2%;       /* #18211C ink */
-      --card: 0 0% 100%;                   /* #FFFFFF surface */
-      --card-foreground: 147 15.8% 11.2%;
-      --popover: 0 0% 100%;
-      --popover-foreground: 147 15.8% 11.2%;
-      --primary: 158 49.6% 24.1%;          /* #1F5C46 deep green: actions, links, focus */
-      --primary-foreground: 0 0% 100%;
-      --secondary: 84 12.8% 92.4%;         /* #ECEEE9 */
-      --secondary-foreground: 147 15.8% 11.2%;
-      --muted: 84 12.8% 92.4%;
-      --muted-foreground: 138 5.6% 35.3%;  /* #555F58 secondary text, 6.1:1 on paper */
-      --accent: 144 22.7% 91.4%;           /* #E4EEE8 hover and selected backgrounds */
-      --accent-foreground: 147 15.8% 11.2%;
-      --destructive: 4 76.5% 40%;          /* #B42318 */
-      --destructive-foreground: 0 0% 100%;
-      --border: 100 9.4% 87.5%;            /* #DEE2DC hairlines */
-      --line-strong: 120 6.7% 79.4%;       /* #C7CEC7 table heads, button borders */
-      --input: 133 3.7% 52.7%;             /* #828B84 field borders, 3.2:1 on paper */
-      --ring: 158 49.6% 24.1%;
-      --flag: 4 76.5% 40%;                 /* #B42318 results outside the range, always with a word */
-      --flag-tint: 6 70.4% 94.7%;          /* #FBEAE8 */
-      --band: 143 24.2% 87.1%;             /* #D6E6DC reference range in charts */
-      --series: 138 5.6% 35.3%;            /* #555F58 chart lines */
-      --med: 140 4.9% 51.8%;               /* #7E8A82 medicine bars under charts */
-      --radius: 0.5rem;
-    }
-
-    .dark {
-      --background: 135 9.5% 8.2%;         /* #131714 */
-      --foreground: 108 10.6% 90.8%;       /* #E6EAE5 */
-      --card: 144 8.8% 11.2%;              /* #1A1F1C */
-      --card-foreground: 108 10.6% 90.8%;
-      --popover: 144 8.8% 11.2%;
-      --popover-foreground: 108 10.6% 90.8%;
-      --primary: 150 37.9% 62.7%;          /* #7CC4A0 */
-      --primary-foreground: 147 26.8% 8%;  /* #0F1A14 */
-      --secondary: 130 8.1% 14.5%;         /* #222823 */
-      --secondary-foreground: 108 10.6% 90.8%;
-      --muted: 130 8.1% 14.5%;
-      --muted-foreground: 133 5.3% 66.9%;  /* #A6AFA8 */
-      --accent: 152 19.5% 15.1%;           /* #1F2E27 */
-      --accent-foreground: 108 10.6% 90.8%;
-      --destructive: 5 81.7% 72.2%;        /* #F2877E */
-      --destructive-foreground: 5 30% 7.8%;
-      --border: 137 7.7% 17.8%;            /* #2A312C */
-      --line-strong: 140 7.2% 24.5%;       /* #3A433D */
-      --input: 132 4.3% 45.5%;             /* #6F7971 */
-      --ring: 150 37.9% 62.7%;
-      --flag: 5 81.7% 72.2%;               /* #F2877E */
-      --flag-tint: 6 34.9% 16.9%;          /* #3A1F1C */
-      --band: 150 23.4% 18.4%;             /* #243A2F */
-      --series: 133 5.3% 66.9%;
-      --med: 140 5.2% 45.5%;               /* #6E7A72 */
-    }
+    --line: rgba(17, 17, 17, 0.07);
+    --line-2: rgba(17, 17, 17, 0.13);
+    --faint: #6a6a70;                    /* small grey text, 4.7:1 on grey chips */
+    --dim: #8e8e94;                      /* the grey line of large two-tone titles, 3:1 */
+    --surface-2: #f2f1ed;
+    --haze: #f8e6d7;
+    --in: #1f9e66;                       /* marks: dots, bars, lines */
+    --in-text: #127548;
+    --in-chip: #e2f3e9;
+    --out: #e0473a;
+    --out-text: #ba3428;
+    --out-chip: #fce5e1;
+    --old: #b4b4b8;
+    --halo: rgba(224, 71, 58, 0.18);
+    --pill: #141414;
+    --pill-ink: rgba(255, 255, 255, 0.62);
+    --pill-on: #ffffff;
+    --pill-on-ink: #141414;
+    --tile: #ffffff;
+    --shadow: 0 1px 2px rgba(17, 17, 17, 0.04), 0 14px 34px -10px rgba(17, 17, 17, 0.12);
+    --edge: rgba(17, 17, 17, 0.035);
+    --glass: rgba(255, 255, 255, 0.74);
   }
 
-  @layer base {
-    * {
-      @apply border-border;
-    }
-    html {
-      overflow-y: scroll;
-      overflow-x: hidden;
-      height: 100%;
-    }
-    body {
-      @apply bg-background text-foreground;
-      overflow-y: scroll !important;
-      overflow-x: hidden;
-      position: relative;
-      height: 100%;
+  .dark {
+    --background: 210 14.3% 2.7%;        /* #060708 */
+    --foreground: 40 20% 94.1%;          /* #F3F1ED */
+    --card: 214 14.3% 9.6%;              /* #15181C */
+    --card-foreground: 40 20% 94.1%;
+    --popover: 214 14.3% 9.6%;
+    --popover-foreground: 40 20% 94.1%;
+    --primary: 40 20% 94.1%;
+    --primary-foreground: 240 4.3% 4.5%; /* #0B0B0C */
+    --secondary: 213 13.8% 12.7%;        /* #1C2025 */
+    --secondary-foreground: 40 20% 94.1%;
+    --muted: 213 13.8% 12.7%;
+    --muted-foreground: 222 5.7% 65.9%;  /* #A3A6AD */
+    --accent: 213 13.8% 12.7%;
+    --accent-foreground: 40 20% 94.1%;
+    --destructive: 7 100% 74.7%;         /* #FF8E7E */
+    --destructive-foreground: 240 4.3% 4.5%;
+    --input: 218 4.9% 43.7%;             /* #6A6E75 */
+    --ring: 40 20% 94.1%;
+    --flag: 7 100% 74.7%;
+    --flag-tint: 0 16% 20%;              /* the red chip over a tile */
+    --band: 170 19% 17%;
+    --series: 222 5.7% 65.9%;
+    --med: 218 4.9% 43.7%;
+
+    --line: rgba(255, 255, 255, 0.07);
+    --line-2: rgba(255, 255, 255, 0.13);
+    --faint: #8a8e96;                    /* 4.9:1 on tiles */
+    --dim: #6a6e75;
+    --surface-2: #1c2025;
+    --haze: #132030;
+    --in: #5bd6a1;
+    --in-text: #6fe0af;
+    --in-chip: rgba(91, 214, 161, 0.13);
+    --out: #ff7b69;
+    --out-text: #ff8e7e;
+    --out-chip: rgba(255, 123, 105, 0.14);
+    --old: #5e6268;
+    --halo: rgba(255, 123, 105, 0.22);
+    --pill: #f3f1ed;
+    --pill-ink: rgba(11, 11, 12, 0.58);
+    --pill-on: #0b0b0c;
+    --pill-on-ink: #f3f1ed;
+    --tile: linear-gradient(162deg, #1d2126 0%, #121417 100%);
+    --shadow: none;
+    --edge: rgba(255, 255, 255, 0.07);
+    --glass: rgba(26, 29, 34, 0.72);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    overflow-y: scroll;
+    overflow-x: hidden;
+    height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* The warm haze at the top of every page (cool in dark). */
+    background-image: radial-gradient(1100px 420px at 50% -150px, var(--haze), transparent 72%);
+    background-repeat: no-repeat;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-y: scroll !important;
+    overflow-x: hidden;
+    position: relative;
+    height: 100%;
+  }
+}
+
+@layer components {
+  /* A Gallery tile: white with a soft shadow and a hairline edge (a gradient in dark). */
+  .tile {
+    background: var(--tile);
+    border-radius: 26px;
+    box-shadow: var(--shadow), inset 0 0 0 1px var(--edge);
+  }
+  @media (min-width: 640px) {
+    .tile {
+      border-radius: 28px;
     }
   }
+  /* Frosted glass: the phone tab bar and the ask box. */
+  .glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(22px) saturate(1.5);
+    backdrop-filter: blur(22px) saturate(1.5);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), inset 0 0 0 1px var(--edge);
+  }
+}
 
 /* Force scroll on mobile */
 * {

@@ -19,12 +19,13 @@ const config = {
     },
     extend: {
       fontFamily: {
-        // Self-hosted in app/fonts (app/layout.tsx): Inter for the interface, Newsreader for page titles.
+        // Self-hosted in app/fonts (app/layout.tsx): Host Grotesk for everything. `serif` points at it too until
+        // the last pages stop using that class.
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        serif: ['var(--font-serif)', 'Georgia', 'serif'],
+        serif: ['var(--font-sans)', 'system-ui', 'sans-serif'],
       },
       colors: {
-        border: "hsl(var(--border))",
+        border: "var(--line)",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
@@ -57,7 +58,15 @@ const config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        "line-strong": "hsl(var(--line-strong))",
+        "line-strong": "var(--line-2)",
+        // Gallery colours, whole values (no /opacity): see app/globals.css.
+        faint: "var(--faint)",
+        dim: "var(--dim)",
+        "surface-2": "var(--surface-2)",
+        in: { DEFAULT: "var(--in)", text: "var(--in-text)", chip: "var(--in-chip)" },
+        out: { DEFAULT: "var(--out)", text: "var(--out-text)", chip: "var(--out-chip)" },
+        old: "var(--old)",
+        pill: { DEFAULT: "var(--pill)", ink: "var(--pill-ink)", on: "var(--pill-on)", "on-ink": "var(--pill-on-ink)" },
         // Results outside the reference range. Always shown with a word (High, Low), never colour alone.
         flag: {
           DEFAULT: "hsl(var(--flag))",
@@ -66,6 +75,10 @@ const config = {
         band: "hsl(var(--band))",
         series: "hsl(var(--series))",
         med: "hsl(var(--med))",
+      },
+      boxShadow: {
+        tile: "var(--shadow), inset 0 0 0 1px var(--edge)",
+        float: "0 12px 36px rgba(0, 0, 0, 0.14), inset 0 0 0 1px var(--edge)",
       },
       borderRadius: {
         lg: "var(--radius)",

@@ -104,7 +104,7 @@ export function TrendChart({ name, series, medicines, today }: { name: string; s
             )}
             {ticks.map((v) => (
               <g key={v}>
-                <line x1={M.l} x2={W - M.r} y1={y(v)} y2={y(v)} stroke="hsl(var(--border))" />
+                <line x1={M.l} x2={W - M.r} y1={y(v)} y2={y(v)} stroke="var(--line)" />
                 <text x={M.l - 8} y={y(v) + 4} textAnchor="end" className="fill-muted-foreground tabular-nums">
                   {tickLabel(v)}
                 </text>
@@ -112,7 +112,7 @@ export function TrendChart({ name, series, medicines, today }: { name: string; s
             ))}
             {years.map((yr, i) => (
               <g key={yr}>
-                <line x1={x(`${yr}-01-01`)} x2={x(`${yr}-01-01`)} y1={H - M.b} y2={H - M.b + 5} stroke="hsl(var(--line-strong))" />
+                <line x1={x(`${yr}-01-01`)} x2={x(`${yr}-01-01`)} y1={H - M.b} y2={H - M.b + 5} stroke="var(--line-2)" />
                 {i % yearStep === 0 && (
                   <text x={x(`${yr}-01-01`) + 4} y={H - 6} className="fill-muted-foreground tabular-nums">
                     {yr}

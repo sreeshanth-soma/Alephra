@@ -7,9 +7,9 @@ import SessionWrapper from "@/components/SessionWrapper";
 import { AppFrame } from "@/components/shell/app-frame";
 import { OfflineIndicator } from "@/components/ui/offline-indicator";
 
-// Self-hosted (latin subset, variable weight) so builds never fetch from Google Fonts. Licences in app/fonts.
-const sans = localFont({ src: "./fonts/inter-latin-wght.woff2", variable: "--font-sans", weight: "100 900", display: "swap" });
-const serif = localFont({ src: "./fonts/newsreader-latin-opsz.woff2", variable: "--font-serif", weight: "200 800", display: "swap" });
+// Host Grotesk, self-hosted (latin subset, variable weight 300-800) so builds never fetch from Google Fonts.
+// Licence in app/fonts.
+const sans = localFont({ src: "./fonts/host-grotesk-latin-wght.woff2", variable: "--font-sans", weight: "300 800", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Alephra",
@@ -36,7 +36,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${sans.variable} ${serif.variable} font-sans antialiased`}>
+      <body className={`${sans.variable} font-sans antialiased`}>
         <SessionWrapper>
           <ThemeProvider
             attribute="class"

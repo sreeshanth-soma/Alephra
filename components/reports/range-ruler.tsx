@@ -25,7 +25,7 @@ export function RangeRuler({ value, range, flag, width = 104 }: { value: string;
   const bandEnd = r.hi != null ? x(r.hi) : width - 2;
   return (
     <svg width={width} height={16} viewBox={`0 0 ${width} 16`} aria-hidden className="inline-block align-middle">
-      <line x1={2} x2={width - 2} y1={8} y2={8} stroke="hsl(var(--line-strong))" strokeWidth={1.5} strokeLinecap="round" />
+      <line x1={2} x2={width - 2} y1={8} y2={8} stroke="var(--line-2)" strokeWidth={1.5} strokeLinecap="round" />
       <rect x={bandStart} y={3} width={Math.max(2, bandEnd - bandStart)} height={10} rx={2} fill="hsl(var(--band))" />
       <circle cx={x(v)} cy={8} r={4} fill={isOutOfRange(flag) ? "hsl(var(--flag))" : "hsl(var(--foreground))"} stroke="hsl(var(--card))" strokeWidth={2} />
     </svg>

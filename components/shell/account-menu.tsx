@@ -27,18 +27,17 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { prescriptionStorage } from "@/lib/prescription-storage";
 import { BROWSER_COPY_KEYS, signOutAndForget } from "@/lib/sign-out";
-import { cn } from "@/lib/utils";
 
-/** Account menu: theme, clearing this device's saved entries, and sign-out. `compact` shows only the avatar. */
-export function AccountMenu({ compact = false }: { compact?: boolean }) {
+/** Account menu behind the round avatar: theme, clearing this device's saved entries, and sign-out. */
+export function AccountMenu() {
   const { data: session, status } = useSession();
   const { theme, setTheme } = useTheme();
   const [confirmClear, setConfirmClear] = useState(false);
 
-  if (status === "loading") return <span className="block h-8 w-8 rounded-full bg-accent" aria-hidden />;
+  if (status === "loading") return <span className="block h-10 w-10 rounded-full bg-surface-2" aria-hidden />;
   if (!session?.user)
     return (
-      <Button asChild variant="outline" size="sm" className={cn(!compact && "w-full")}>
+      <Button asChild variant="outline" size="sm">
         <Link href="/signin">Sign in</Link>
       </Button>
     );
@@ -50,24 +49,20 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger
-          className={cn(
-            "flex min-h-11 items-center gap-2.5 rounded-lg text-left text-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-            compact ? "p-1.5" : "w-full px-2.5 py-2",
-          )}
+          className="grid h-11 w-11 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring lg:h-10 lg:w-10"
           aria-label="Account"
         >
-          <span className="grid h-7 w-7 flex-none place-items-center rounded-full bg-accent text-[13px] font-semibold text-foreground">
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-surface-2 text-[13px] font-semibold text-muted-foreground hover:text-foreground">
             {initial}
           </span>
-          {!compact && <span className="min-w-0 truncate">{email || name}</span>}
         </DropdownMenuTrigger>
-        <DropdownMenuContent side={compact ? "bottom" : "top"} align={compact ? "end" : "start"} className="w-64">
-          <DropdownMenuLabel className="px-2.5 py-2 font-normal">
+        <DropdownMenuContent side="bottom" align="end" className="w-64">
+          <DropdownMenuLabel className="px-3 py-2 font-normal">
             {name && <div className="font-medium text-foreground">{name}</div>}
             {email && <div className="truncate text-muted-foreground">{email}</div>}
           </DropdownMenuLabel>
           <DropdownMenuSeparator className="bg-border" />
-          <DropdownMenuLabel className="px-2.5 pb-0.5 pt-1.5 text-xs font-medium text-muted-foreground">Theme</DropdownMenuLabel>
+          <DropdownMenuLabel className="px-3 pb-0.5 pt-1.5 text-xs font-medium text-faint">Theme</DropdownMenuLabel>
           <DropdownMenuRadioGroup value={theme ?? "system"} onValueChange={setTheme}>
             <DropdownMenuRadioItem value="system">Same as device</DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="light">Light</DropdownMenuRadioItem>
@@ -77,7 +72,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
           <DropdownMenuItem asChild>
             <Link href="/privacy">Privacy</Link>
           </DropdownMenuItem>
-          <DropdownMenuItem className="text-flag focus:text-flag" onSelect={() => setConfirmClear(true)}>
+          <DropdownMenuItem className="text-out-text focus:text-out-text" onSelect={() => setConfirmClear(true)}>
             Clear data saved on this device
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => signOutAndForget()}>Sign out</DropdownMenuItem>
