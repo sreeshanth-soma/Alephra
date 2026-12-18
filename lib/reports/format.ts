@@ -46,7 +46,8 @@ function tidyHeading(heading: string) {
   return lowered.charAt(0).toUpperCase() + lowered.slice(1);
 }
 
-const lowerFirst = (text: string) => text.replace(/^\S+/, (w) => (isCapitalized(w) ? w.toLowerCase() : w));
+/** "Kidney function and urine" → "kidney function and urine" mid-sentence; "HbA1c" and "CBC" stay as they are. */
+export const lowerFirst = (text: string) => text.replace(/^\S+/, (w) => (isCapitalized(w) ? w.toLowerCase() : w));
 
 /**
  * A report's name in lists and headings. Lab reports are named by their panels ("Lipid profile",

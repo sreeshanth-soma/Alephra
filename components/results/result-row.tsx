@@ -5,7 +5,22 @@ import { flagWord, formatDate, isNumeric } from "@/lib/reports/format";
 import { seriesOf } from "@/lib/reports/series";
 import { InWord, OldChip, OutChip } from "@/components/ui/status";
 import { cn } from "@/lib/utils";
+import { sameUnit } from "@/lib/reports/units";
 import { canSpark, Sparkline } from "./sparkline";
+
+/**
+ * What changed since the test's previous result from an earlier day: "up from 1.38", "same as before", "was
+ * Negative". A second copy of the same report, or a second result the same day, isn't "before".
+ */
+export function changeWords(t: TestHistory) {
+  const last = t.points.at(-1)!;
+  const prev = t.points.findLast((p) => p.date < last.date);
+  if (!prev) return undefined;
+  if (!sameUnit(prev.unit, last.unit)) return `was ${prev.value}${prev.unit ? ` ${prev.unit}` : ""}`;
+  if (prev.value.trim() === last.value.trim()) return "same as before";
+  if (isNumeric(prev.value) && isNumeric(last.value)) return `${Number(last.value) > Number(prev.value) ? "up" : "down"} from ${prev.value}`;
+  return `was ${prev.value}`;
+}
 
 /** A test's latest result in words and colour: a red chip, a grey chip when that was over a year ago, or green words. */
 export function StateStatus({ state, flag }: { state: ResultState; flag: string }) {

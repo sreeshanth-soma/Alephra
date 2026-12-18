@@ -7,28 +7,18 @@ import { requireEmail } from "@/lib/reports/session";
 import { flagWord, formatDate, inSentence, isNumeric, isOutOfRange, plural } from "@/lib/reports/format";
 import { findSystem, groupBySystem, stateOf, systemOf } from "@/lib/reports/systems";
 import { seriesOf, streak } from "@/lib/reports/series";
-import { sameUnit } from "@/lib/reports/units";
 import { Page, PageHeader } from "@/components/ui/page-header";
 import { FoldList } from "@/components/ui/fold-list";
+import { AskBox } from "@/components/ui/ask-box";
 import { InWord, OutChip } from "@/components/ui/status";
 import { LatestTile, SinceTile } from "@/components/results/test-tiles";
-import { ResultRow, ROWS } from "@/components/results/result-row";
+import { changeWords, ResultRow, ROWS } from "@/components/results/result-row";
 import { TrendChart } from "@/components/results/trend-chart";
 import { AddResult, DeleteEntered } from "@/components/results/entered-values";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Results | Alephra" };
 export const dynamic = "force-dynamic";
-
-/** What changed since the test's previous result: "up from 1.38", "same as before", "was Negative". */
-function change(t: TestHistory) {
-  const [prev, last] = [t.points.at(-2), t.points.at(-1)!];
-  if (!prev) return undefined;
-  if (!sameUnit(prev.unit, last.unit)) return `was ${prev.value}${prev.unit ? ` ${prev.unit}` : ""}`;
-  if (prev.value.trim() === last.value.trim()) return "same as before";
-  if (isNumeric(prev.value) && isNumeric(last.value)) return `${Number(last.value) > Number(prev.value) ? "up" : "down"} from ${prev.value}`;
-  return `was ${prev.value}`;
-}
 
 function Tile({ id, title, aside, className, children }: { id?: string; title: string; aside?: React.ReactNode; className?: string; children: React.ReactNode }) {
   return (
@@ -231,7 +221,7 @@ export default async function TestPage({ params }: { params: { slug: string } })
             <ul className={cn("mt-1.5", ROWS)}>
               {shownOthers.map(({ test: t, state }) => (
                 <li key={t.slug}>
-                  <ResultRow test={t} state={state} detail={state === "out" || state === "old" ? change(t) : undefined} />
+                  <ResultRow test={t} state={state} detail={state === "out" || state === "old" ? changeWords(t) : undefined} />
                 </li>
               ))}
             </ul>
@@ -264,24 +254,7 @@ export default async function TestPage({ params }: { params: { slug: string } })
               </li>
             ))}
           </ul>
-          <form action="/ask" method="get" className="glass flex h-[54px] items-center gap-2.5 rounded-full pl-[22px] pr-1.5 focus-within:ring-2 focus-within:ring-ring">
-            <input
-              name="q"
-              required
-              maxLength={500}
-              autoComplete="off"
-              placeholder={`Ask anything about ${name}`}
-              aria-label={`Ask anything about ${name}`}
-              className="h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-faint"
-            />
-            <button
-              type="submit"
-              aria-label="Ask"
-              className="grid h-[42px] w-[42px] flex-none place-items-center rounded-full bg-pill text-pill-on focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              <ArrowUp className="h-[18px] w-[18px]" aria-hidden />
-            </button>
-          </form>
+          <AskBox placeholder={`Ask anything about ${name}`} />
         </section>
 
         <AddResult testNames={names} className="w-full sm:hidden" />

@@ -1,4 +1,4 @@
-// What's coming up, and medicines the user added themselves, for Overview. Read-only, on the server.
+// What's coming up, for Home. Read-only, on the server.
 import "server-only";
 import prisma from "@/lib/prisma";
 
@@ -40,13 +40,4 @@ export async function loadUpcoming(email: string, limit = 5): Promise<Upcoming[]
     })),
   ];
   return items.sort((a, b) => a.sort - b.sort).slice(0, limit);
-}
-
-/** Medicines the user added in their care plan. */
-export function loadCarePlanMedicines(email: string) {
-  return prisma.medication.findMany({
-    where: { userEmail: email },
-    select: { id: true, name: true, dosage: true, frequency: true },
-    orderBy: { createdAt: "desc" },
-  });
 }
