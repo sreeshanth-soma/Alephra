@@ -27,12 +27,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { prescriptionStorage } from "@/lib/prescription-storage";
 import { BROWSER_COPY_KEYS, signOutAndForget } from "@/lib/sign-out";
+import { DeleteAccountDialog } from "./delete-account-dialog";
 
-/** Account menu behind the round avatar: theme, clearing this device's saved entries, and sign-out. */
+/** Account menu behind the round avatar: theme, clearing this device's saved entries, deleting the account, and sign-out. */
 export function AccountMenu() {
   const { data: session, status } = useSession();
   const { theme, setTheme } = useTheme();
   const [confirmClear, setConfirmClear] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   if (status === "loading") return <span className="block h-10 w-10 rounded-full bg-surface-2" aria-hidden />;
   if (!session?.user)
@@ -47,7 +49,9 @@ export function AccountMenu() {
 
   return (
     <>
-      <DropdownMenu>
+      {/* Not modal: a modal menu that opens a dialog leaves pointer-events: none on the body after the dialog
+          closes, which froze the page after Cancel in both dialogs below. */}
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger
           className="grid h-11 w-11 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring lg:h-10 lg:w-10"
           aria-label="Account"
@@ -74,6 +78,9 @@ export function AccountMenu() {
           </DropdownMenuItem>
           <DropdownMenuItem className="text-out-text focus:text-out-text" onSelect={() => setConfirmClear(true)}>
             Clear data saved on this device
+          </DropdownMenuItem>
+          <DropdownMenuItem className="text-out-text focus:text-out-text" onSelect={() => setConfirmDelete(true)}>
+            Delete my account and all my data
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => signOutAndForget()}>Sign out</DropdownMenuItem>
         </DropdownMenuContent>
@@ -107,6 +114,8 @@ export function AccountMenu() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {email && <DeleteAccountDialog open={confirmDelete} onOpenChange={setConfirmDelete} email={email} />}
     </>
   );
 }

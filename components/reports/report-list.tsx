@@ -10,7 +10,6 @@ import { Chip, ChipCount, ChipRow, SearchPill } from "@/components/ui/chip";
 import { cn } from "@/lib/utils";
 import { UploadDropBox } from "./drop-box";
 import { KINDS, ReportRows } from "./report-rows";
-import { DeleteAllReports } from "./delete-all-reports";
 
 function YearTile({ year, reports, className }: { year: string; reports: ReportListItem[]; className?: string }) {
   return (
@@ -181,10 +180,7 @@ export function ReportList({ reports }: { reports: ReportListItem[] }) {
         )}
       </div>
 
-      <div className="mt-1 flex flex-col gap-1 px-1 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[13.5px] text-faint">Deleting a report also stops its share links.</p>
-        <DeleteAllReports ids={reports.map((r) => r.id)} />
-      </div>
+      <p className="mt-1 px-1 text-[13.5px] text-faint">Deleting a report also stops its share links.</p>
     </>
   );
 }

@@ -182,7 +182,7 @@ export default function PrivacyPolicy() {
         </ul>
         <h3>Deletion and restriction</h3>
         <ul>
-          <li>Delete individual uploads, embeddings, or your entire account from settings.</li>
+          <li>Delete a single report from its page, or your entire account and everything in it from the account menu.</li>
           <li>Request that we pause processing of specific data categories.</li>
           <li>Object to automated processing that meaningfully affects you.</li>
         </ul>

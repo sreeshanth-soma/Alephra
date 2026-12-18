@@ -115,7 +115,7 @@ export default function TermsOfService() {
           compromised security, uploaded unlawful content, or engaged in abusive behavior.
         </p>
         <p>
-          You may delete your account at any time via in-app settings or by emailing {CONTACT_EMAIL}. Termination does not relieve you of
+          You may delete your account at any time from the account menu in the app or by emailing {CONTACT_EMAIL}. Termination does not relieve you of
           obligations incurred before the effective date.
         </p>
       </LegalSection>
