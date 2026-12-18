@@ -50,7 +50,10 @@ export function DeleteAllReports({ ids }: { ids: string[] }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <button type="button" className="rounded text-sm font-medium text-flag hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <button
+          type="button"
+          className="inline-flex min-h-11 items-center rounded-full px-1 text-[13.5px] text-faint hover:text-out-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           Delete all reports
         </button>
       </DialogTrigger>

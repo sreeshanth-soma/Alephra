@@ -11,7 +11,7 @@ export const formatDate = (day: string) => `${Number(day.slice(8, 10))} ${MONTHS
 /** Outside the reference range: the flags the upload model sets when a value is not normal. */
 export const isOutOfRange = (flag: string) => flag === "high" || flag === "low" || flag === "abnormal";
 
-export const flagWord = (flag: string) => ({ high: "High", low: "Low", abnormal: "Abnormal" })[flag] ?? "";
+export const flagWord = (flag: string) => ({ high: "High", low: "Low", abnormal: "Outside range" })[flag] ?? "";
 
 export const isNumeric = (value: string) => /^-?\d+(\.\d+)?$/.test(value.trim());
 
@@ -68,6 +68,18 @@ export function reportTitle(reportType: string, sections: string[]): string {
 
 /** Panel heading for a results table: as printed, tidied. */
 export const sectionHeading = (section: string) => (section.trim() ? tidyHeading(section) : "Results");
+
+export type ReportKind = "lab" | "prescription" | "scan" | "stay" | "other";
+
+/** What kind of report this is, from the type the reader printed ("Lab report", "Radiology report") and its contents. */
+export function reportKind(reportType: string, testCount: number): ReportKind {
+  const t = reportType.toLowerCase();
+  if (/discharge/.test(t)) return "stay";
+  if (/radiolog|scan|x-?ray|ultraso|sonograph|\bmri\b|\bct\b|imaging|echocardiog|mammog|doppler/.test(t)) return "scan";
+  if (/\blab\b|patholog|blood test/.test(t) || testCount > 0) return "lab";
+  if (/prescription/.test(t)) return "prescription";
+  return "other";
+}
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 

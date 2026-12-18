@@ -12,7 +12,7 @@ import { Page, PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { FlagBadge } from "@/components/ui/flag-badge";
 import { LocalTime } from "@/components/ui/local-time";
-import { ReportRows } from "@/components/reports/report-list";
+import { ReportRows } from "@/components/reports/report-rows";
 import { Sparkline } from "@/components/results/sparkline";
 
 export const metadata: Metadata = { title: "Overview | Alephra" };
@@ -155,7 +155,7 @@ export default async function Overview() {
                 </Section>
               )}
               <Section title="Latest reports" link={{ href: "/reports", label: `All ${plural(reports.length, "report")}` }}>
-                <ReportRows reports={reports.slice(0, 5)} />
+                <ReportRows reports={reports.slice(0, 5)} withYear />
               </Section>
             </>
           ) : (

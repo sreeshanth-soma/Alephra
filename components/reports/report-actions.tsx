@@ -103,9 +103,9 @@ export function ShareReport({ report }: { report: { id: string; fileName: string
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="gap-2">
+        <Button variant="outline" className="max-sm:!w-11 max-sm:!flex-none max-sm:px-0">
           <Share className="h-4 w-4" aria-hidden />
-          Share
+          <span className="max-sm:sr-only">Share</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-lg">
@@ -215,9 +215,9 @@ export function DeleteReport({ id, title }: { id: string; title: string }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <button type="button" className="rounded font-medium text-flag hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Button type="button" variant="outline" size="sm" className="text-out-text max-sm:h-11">
           Delete report
-        </button>
+        </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -261,8 +261,8 @@ export function DownloadJson({ fileName, data }: { fileName: string; data: unkno
     URL.revokeObjectURL(url);
   }
   return (
-    <button type="button" onClick={download} className="rounded font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    <Button type="button" variant="outline" size="sm" onClick={download} className="max-sm:h-11">
       Download as JSON
-    </button>
+    </Button>
   );
 }

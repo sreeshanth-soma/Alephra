@@ -96,10 +96,12 @@
     --faint: #6a6a70;                    /* small grey text, 4.7:1 on grey chips */
     --dim: #8e8e94;                      /* the grey line of large two-tone titles, 3:1 */
     --surface-2: #f2f1ed;
+    --sunk: #ebeae5;                     /* the track of a range ruler */
     --haze: #f8e6d7;
     --in: #1f9e66;                       /* marks: dots, bars, lines */
     --in-text: #127548;
     --in-chip: #e2f3e9;
+    --in-soft: rgba(31, 158, 102, 0.34); /* the range on a ruler */
     --out: #e0473a;
     --out-text: #ba3428;
     --out-chip: #fce5e1;
@@ -145,10 +147,12 @@
     --faint: #8a8e96;                    /* 4.9:1 on tiles */
     --dim: #6a6e75;
     --surface-2: #1c2025;
+    --sunk: #23272d;
     --haze: #132030;
     --in: #5bd6a1;
     --in-text: #6fe0af;
     --in-chip: rgba(91, 214, 161, 0.13);
+    --in-soft: rgba(91, 214, 161, 0.36);
     --out: #ff7b69;
     --out-text: #ff8e7e;
     --out-chip: rgba(255, 123, 105, 0.14);

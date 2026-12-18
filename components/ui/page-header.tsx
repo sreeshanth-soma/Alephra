@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 /** The content column of an app page, centred under the top bar. */
 export function Page({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("mx-auto w-full max-w-[1280px] px-4 pb-16 pt-3 sm:px-8 lg:px-10 lg:pt-6", className)}>{children}</div>;
+  return <div className={cn("mx-auto w-full max-w-[1280px] px-4 pb-10 pt-3 sm:px-8 lg:px-10 lg:pt-6", className)}>{children}</div>;
 }
 
 /**

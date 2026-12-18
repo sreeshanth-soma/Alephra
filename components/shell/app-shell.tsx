@@ -65,9 +65,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main id="main" className="min-w-0 pb-[calc(120px+env(safe-area-inset-bottom))] lg:pb-0">
+      <main id="main" className="min-w-0">
         {children}
       </main>
+      {/* Ask fills the window and says this under its own box. */}
+      <footer
+        className={cn(
+          "mx-auto max-w-[1280px] px-5 pb-[calc(120px+env(safe-area-inset-bottom))] text-[13px] text-faint sm:px-8 lg:px-10 lg:pb-9",
+          pathname.startsWith("/ask") && "sr-only",
+        )}
+      >
+        Not medical advice. In an emergency, call 112.
+      </footer>
 
       <nav
         aria-label="Main"

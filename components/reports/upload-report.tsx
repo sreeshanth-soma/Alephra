@@ -1,15 +1,17 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileUp, Loader2 } from "lucide-react";
+import { FileText } from "lucide-react";
 import type { ReportExtraction } from "@/lib/ai/report-schema";
-import { analyzeReport, compressImage, uploadProblem, UPLOAD_TYPES } from "@/lib/reports/analyze-client";
-import { formatBytes, isOutOfRange, plural } from "@/lib/reports/format";
+import { analyzeReport, compressImage, uploadProblem } from "@/lib/reports/analyze-client";
+import { isOutOfRange, plural } from "@/lib/reports/format";
+import { takePendingUpload } from "@/lib/reports/pending-upload";
 import { prescriptionStorage } from "@/lib/prescription-storage";
+import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { ResultsTable } from "./results-table";
+import { bySection, LabRow } from "./lab-rows";
+import { DropBox } from "./drop-box";
 
 type State =
   | { step: "choose"; problem?: string }
@@ -18,14 +20,16 @@ type State =
   | { step: "rejected"; reason: string }
   | { step: "failed"; message: string };
 
+const Spinner = () => (
+  <span className="inline-block h-3.5 w-3.5 flex-none animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" aria-hidden />
+);
+
 /** Choose a file, read it with the upload model, show results as they are read, then open the saved report. */
 export function UploadReport() {
   const router = useRouter();
-  const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [rows, setRows] = useState<ReportExtraction["tests"]>([]);
   const [state, setState] = useState<State>({ step: "choose" });
-  const [dragging, setDragging] = useState(false);
   const busy = state.step === "reading" || state.step === "saved";
 
   async function choose(chosen: File | undefined) {
@@ -40,6 +44,14 @@ export function UploadReport() {
     setState({ step: "choose" });
     setFile(chosen.type.startsWith("image/") ? await compressImage(chosen) : chosen);
   }
+
+  // A file chosen or dropped on the Reports page.
+  useEffect(() => {
+    const handed = takePendingUpload();
+    if (handed) choose(handed);
+    // Runs once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function read() {
     if (!file) return;
@@ -73,94 +85,92 @@ export function UploadReport() {
 
   const outCount = rows.filter((r) => isOutOfRange(r.flag)).length;
 
-  return (
-    <div className="max-w-[760px]">
-      <div
-        onDragOver={(e) => {
-          e.preventDefault();
-          if (!busy) setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragging(false);
-          choose(e.dataTransfer.files[0]);
-        }}
-        className={cn(
-          "flex flex-col items-start gap-4 rounded-[10px] border border-dashed border-line-strong bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6",
-          dragging && "border-primary bg-accent",
-        )}
-      >
-        <div className="min-w-0">
-          {file ? (
-            <>
-              <p className="truncate font-medium">{file.name}</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {file.type === "application/pdf" ? "PDF" : "Photo"}, {formatBytes(file.size)}
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="font-medium">Choose a report, or drop it here</p>
-              <p className="mt-1 text-sm text-muted-foreground">PDF, or a photo in JPEG, PNG or WebP. PDFs up to 4 MB.</p>
-            </>
-          )}
-        </div>
-        <input
-          ref={input}
-          type="file"
-          accept={UPLOAD_TYPES.join(",")}
-          className="sr-only"
-          tabIndex={-1}
-          aria-hidden
-          onChange={(e) => {
-            choose(e.target.files?.[0]);
-            e.target.value = "";
-          }}
+  if (busy && file) {
+    return (
+      <div className="max-w-[1040px]">
+        <PageHeader
+          back={{ href: "/reports", label: "Reports" }}
+          title={state.step === "saved" ? "Opening your report" : "Reading your report"}
+          subtitle={
+            rows.length ? `${plural(rows.length, "result")} so far, ${outCount} outside range` : "This takes up to a minute"
+          }
         />
-        <Button type="button" variant="outline" disabled={busy} onClick={() => input.current?.click()} className="gap-2 max-sm:w-full">
-          <FileUp className="h-4 w-4" aria-hidden />
-          {file ? "Choose another" : "Choose file"}
-        </Button>
-      </div>
+        <div aria-live="polite" className="space-y-3 sm:space-y-5">
+          <div className="tile flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-[18px] sm:px-[26px] sm:py-6">
+            <span className="grid h-12 w-12 flex-none place-items-center rounded-2xl bg-card bg-[image:var(--tile)] text-muted-foreground shadow-tile max-sm:hidden">
+              <FileText className="h-5 w-5" aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="break-words font-medium">{file.name}</p>
+              <p className="text-[13.5px] text-faint">
+                {file.type === "application/pdf" ? "PDF" : "Photo"}. Reading takes up to a minute. Keep this page open until it finishes.
+              </p>
+            </div>
+            <Button type="button" size="sm" disabled className="disabled:opacity-100 max-sm:hidden">
+              <Spinner />
+              {state.step === "saved" ? "Opening" : "Reading"}
+            </Button>
+          </div>
 
+          {rows.length > 0 && (
+            <div className="tile px-5 pb-2 pt-3 sm:px-[26px] sm:pt-4">
+              {bySection(rows).map((s, i) => (
+                <section key={i} aria-label={s.name}>
+                  <h2 className="pb-0.5 pt-4 text-[13px] text-faint first:pt-2">{s.name}</h2>
+                  <ul>
+                    {s.tests.map((t, j) => (
+                      <LabRow key={j} test={t} first={j === 0} compare={false} />
+                    ))}
+                  </ul>
+                </section>
+              ))}
+              <p className="flex items-center gap-2.5 border-t border-border py-3.5 text-[13.5px] text-faint">
+                <Spinner />
+                {state.step === "saved" ? "Saved. Opening the report" : "Reading the rest"}
+              </p>
+            </div>
+          )}
+          <p className="px-1 text-[13.5px] text-faint">When it&apos;s done, the report opens.</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-[860px]">
+      <PageHeader
+        back={{ href: "/reports", label: "Reports" }}
+        title="Upload a report"
+        description="A lab report, prescription, scan report or discharge summary. Each result is read with its unit and the range your lab printed."
+      />
+      <DropBox chosen={file} onFile={choose} />
       {state.step === "choose" && state.problem && (
-        <p role="alert" className="mt-3 text-sm text-flag">
+        <p role="alert" className="mt-3 px-1 text-sm text-out-text">
           {state.problem}
         </p>
       )}
 
+      {(state.step === "rejected" || state.step === "failed") && (
+        <div role="alert" className="mt-4 rounded-[20px] bg-out-chip px-5 py-4 text-sm">
+          {state.step === "rejected" ? (
+            <>
+              <b className="font-medium text-out-text">This doesn&apos;t look like a medical report.</b> {state.reason} Nothing was saved.
+            </>
+          ) : (
+            <>
+              <b className="font-medium text-out-text">The report wasn&apos;t saved.</b> {state.message}
+            </>
+          )}
+        </div>
+      )}
+
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Button type="button" onClick={read} disabled={!file || busy} className="gap-2 max-sm:w-full">
-          {busy && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />}
-          {state.step === "saved" ? "Opening the report" : busy ? "Reading the report" : "Read report"}
+        <Button type="button" onClick={read} disabled={!file} className="max-sm:w-full">
+          {state.step === "failed" ? "Try again" : "Read report"}
         </Button>
         <p className="text-sm text-muted-foreground">Reading takes up to a minute. Keep this page open until it finishes.</p>
       </div>
-
-      <div aria-live="polite" className="mt-8">
-        {(state.step === "rejected" || state.step === "failed") && (
-          <div role="alert" className="rounded-[10px] border border-flag/30 bg-flag-tint px-4 py-3 text-sm text-foreground">
-            {state.step === "rejected" ? (
-              <>
-                <b className="font-semibold">This doesn&apos;t look like a medical report.</b> {state.reason} Nothing was saved.
-              </>
-            ) : (
-              <>
-                <b className="font-semibold">The report wasn&apos;t saved.</b> {state.message}
-              </>
-            )}
-          </div>
-        )}
-        {busy && rows.length > 0 && (
-          <section className="mt-2">
-            <p className="mb-4 text-sm text-muted-foreground">
-              {plural(rows.length, "result")} read so far{outCount ? `, ${outCount} outside the range` : ""}.
-            </p>
-            <ResultsTable tests={rows} />
-          </section>
-        )}
-      </div>
+      <p className="mt-6 text-[13.5px] text-faint">Only you can open your reports, unless you share a link. You can delete any report.</p>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 import { readReportData } from "@/lib/ai/health-records";
 import type { ReportData } from "@/lib/ai/health-context";
 import { testKey } from "@/lib/ai/standard-tests";
-import { isOutOfRange, reportTitle } from "./format";
+import { isOutOfRange, reportKind, reportTitle, type ReportKind } from "./format";
 import { SHARED_FORMAT, type SharedReport } from "./shared";
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
@@ -23,7 +23,10 @@ export type ReportListItem = {
   fileName: string;
   /** False for reports saved before reports were read into results: only their old text exists. */
   read: boolean;
+  kind: ReportKind;
   testCount: number;
+  /** Results the lab printed a range for that sit inside it. Results with no range are in neither count. */
+  inRange: number;
   outOfRange: number;
   medicines: number;
   hasFindings: boolean;
@@ -38,7 +41,9 @@ function listItem(row: { id: string; fileName: string; reportDate: Date | null; 
     facility: data?.facility ?? "",
     fileName: row.fileName,
     read: !!data,
+    kind: data ? reportKind(data.reportType, data.tests.length) : "other",
     testCount: data?.tests.length ?? 0,
+    inRange: data?.tests.filter((t) => t.flag === "normal").length ?? 0,
     outOfRange: data?.tests.filter((t) => isOutOfRange(t.flag)).length ?? 0,
     medicines: data?.medicines.length ?? 0,
     hasFindings: !!data?.notes,
