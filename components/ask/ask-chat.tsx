@@ -90,11 +90,14 @@ export function AskChat({
   initialReportId,
   suggestions,
   openVoice,
+  initialQuestion = "",
 }: {
   reports: AskReport[];
   initialReportId: string;
   suggestions: string[];
   openVoice: boolean;
+  /** A question to ask once on arrival (from a link such as a test page's "Ask about it"). */
+  initialQuestion?: string;
 }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -118,6 +121,19 @@ export function AskChat({
   useEffect(() => {
     if (loaded) saveTurns(turns);
   }, [turns, loaded]);
+
+  // Ask the question the link brought, once, and take it out of the address so a reload doesn't ask it again.
+  const askedOnArrival = useRef(false);
+  useEffect(() => {
+    if (!loaded || !initialQuestion || askedOnArrival.current) return;
+    askedOnArrival.current = true;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("q");
+    window.history.replaceState(window.history.state, "", url);
+    ask(initialQuestion);
+    // ask reads its state through refs; this runs once, after the saved conversation has loaded.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded]);
 
   // Follow the answer as it arrives, unless the user scrolled up to read.
   useEffect(() => {

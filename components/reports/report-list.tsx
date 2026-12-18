@@ -1,11 +1,12 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
-import { ChevronDown, Search } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import type { ReportListItem } from "@/lib/reports/records";
 import { formatDate, plural, type ReportKind } from "@/lib/reports/format";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
+import { Chip, ChipCount, ChipRow, SearchPill } from "@/components/ui/chip";
 import { cn } from "@/lib/utils";
 import { UploadDropBox } from "./drop-box";
 import { KINDS, ReportRows } from "./report-rows";
@@ -55,23 +56,6 @@ function FoldedYears({ years, onOpen }: { years: { year: string; reports: Report
         );
       })}
     </div>
-  );
-}
-
-function Chip({ on, onClick, children, quiet = false }: { on: boolean; onClick: () => void; children: React.ReactNode; quiet?: boolean }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className={cn(
-        // 36px to see, 44px to tap.
-        "relative inline-flex h-9 flex-none items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13.5px] after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        on ? "bg-pill text-pill-on" : quiet ? "text-muted-foreground hover:bg-surface-2" : "bg-surface-2 hover:bg-line-strong",
-      )}
-    >
-      {children}
-    </button>
   );
 }
 
@@ -136,35 +120,19 @@ export function ReportList({ reports }: { reports: ReportListItem[] }) {
             plural(reports.length, "report")
           )
         }
-        actions={
-          <label className="flex h-[46px] items-center gap-2.5 rounded-full bg-card bg-[image:var(--tile)] px-[18px] shadow-tile focus-within:ring-2 focus-within:ring-ring sm:w-[340px]">
-            <Search className="h-4 w-4 flex-none text-faint" aria-hidden />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Find a report by name, lab or date"
-              aria-label="Find a report by name, lab, file name or date"
-              className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-faint"
-            />
-          </label>
-        }
+        actions={<SearchPill value={query} onChange={setQuery} placeholder="Find a report by name, lab or date" label="Find a report by name, lab, file name or date" />}
       />
 
       {(kinds.length > 1 || allYears.length > 1) && (
-        <div
-          role="group"
-          aria-label="Show"
-          className="-mx-4 -mt-2 mb-4 flex items-center gap-1.5 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:mb-5 sm:flex-wrap sm:overflow-visible sm:px-0"
-        >
+        <ChipRow label="Show">
           {kinds.length > 1 && (
             <>
               <Chip on={!kind} onClick={() => setKind(null)}>
-                All <span className={cn("tabular-nums", kind ? "text-faint" : "opacity-60")}>{reports.length}</span>
+                All <ChipCount on={!kind}>{reports.length}</ChipCount>
               </Chip>
               {kinds.map((k) => (
                 <Chip key={k.kind} on={kind === k.kind} onClick={() => setKind(kind === k.kind ? null : k.kind)}>
-                  {k.label} <span className={cn("tabular-nums", kind === k.kind ? "opacity-60" : "text-faint")}>{k.count}</span>
+                  {k.label} <ChipCount on={kind === k.kind}>{k.count}</ChipCount>
                 </Chip>
               ))}
             </>
@@ -176,7 +144,7 @@ export function ReportList({ reports }: { reports: ReportListItem[] }) {
                 <span className="tabular-nums">{y}</span>
               </Chip>
             ))}
-        </div>
+        </ChipRow>
       )}
 
       <UploadDropBox className="mb-5 max-sm:hidden" />

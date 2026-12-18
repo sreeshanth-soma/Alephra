@@ -68,3 +68,27 @@ export function valueDomain(series: Series): [number, number] {
 /** "0.50 - 1.10" -> "0.50 to 1.10"; "< 200" -> "below 200". */
 export const rangeWords = (range: string) =>
   range.replace(/\s*[-–—]\s*/, " to ").replace(/^\s*(<=?|≤|upto|up to)\s*/i, "up to ").replace(/^\s*(>=?|≥)\s*/, "above ");
+
+/**
+ * How the latest results moved: the direction of the last change and how many changes in a row went that way
+ * ("higher than the test before, 12 times in a row"). Null with fewer than two results.
+ */
+export function streak(series: Series): { dir: "up" | "down" | "same"; count: number } | null {
+  const P = series.points;
+  if (P.length < 2) return null;
+  const step = (i: number) => Math.sign(P[i].y - P[i - 1].y);
+  const dir = step(P.length - 1);
+  let count = 0;
+  for (let i = P.length - 1; i > 0 && step(i) === dir; i--) count++;
+  return { dir: dir > 0 ? "up" : dir < 0 ? "down" : "same", count };
+}
+
+const decimalsOf = (value: string) => (value.trim().split(".")[1] ?? "").length;
+
+/** The change from the first result to the latest, to as many decimals as the lab printed: "+0.49", "−12". */
+export function changeSinceFirst(series: Series): string {
+  const first = series.points[0], last = series.points.at(-1)!;
+  const places = Math.max(decimalsOf(last.value), first.converted ? 0 : decimalsOf(first.value));
+  const d = Number((last.y - first.y).toFixed(places));
+  return `${d > 0 ? "+" : d < 0 ? "−" : ""}${Math.abs(d).toFixed(places)}`;
+}

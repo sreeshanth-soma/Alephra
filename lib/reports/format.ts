@@ -81,6 +81,16 @@ export function reportKind(reportType: string, testCount: number): ReportKind {
   return "other";
 }
 
+/**
+ * "Creatinine (serum)" reads as "creatinine" mid-sentence, "Urine protein / albumin" as "urine protein / albumin";
+ * names with other capitals (eGFR, HbA1c, TSH, Vitamin D, Widal S. typhi O) keep their case.
+ */
+export const inSentence = (name: string) => {
+  const plain = name.replace(/\s*\(.*?\)\s*/g, " ").trim();
+  const [first = "", ...rest] = plain.split(/\s+/);
+  return /^[A-Z][a-z]+,?$/.test(first) && !/[A-Z]/.test(rest.join(" ")) ? plain.toLowerCase() : plain;
+};
+
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 export function formatBytes(bytes: number) {

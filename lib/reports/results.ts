@@ -7,6 +7,7 @@ import { readReportData } from "@/lib/ai/health-records";
 import { STANDARD_TESTS, testKey, type StandardTestKey } from "@/lib/ai/standard-tests";
 import { reportTitle, resultSlug, type Flag } from "./format";
 import { medicineSpans, type MedicineSpan, type PrescribedMedicine } from "./medicines";
+import { ENTERED_PANEL, OTHER_PANEL } from "./systems";
 
 export type ResultPoint = {
   /** YYYY-MM-DD: the report's printed date, or the day it was saved when none was printed. */
@@ -38,8 +39,7 @@ export type TestHistory = {
   entered: boolean;
 };
 
-export const OTHER_PANEL = "Other";
-export const ENTERED_PANEL = "Entered by you";
+export { OTHER_PANEL, ENTERED_PANEL };
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
 const STANDARD_ORDER = new Map(Object.keys(STANDARD_TESTS).map((k, i) => [k, i]));

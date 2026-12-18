@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogClose,
@@ -25,7 +26,7 @@ const todayHere = () => {
 const optionalNumber = (v: FormDataEntryValue | null) => (v === null || String(v).trim() === "" ? undefined : Number(v));
 
 /** Add a result the user has on paper or from a home device. Saved as their own entry, apart from reports. */
-export function AddResult({ testNames }: { testNames: string[] }) {
+export function AddResult({ testNames, size, className }: { testNames: string[]; size?: "sm" | "default"; className?: string }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -62,7 +63,7 @@ export function AddResult({ testNames }: { testNames: string[] }) {
   return (
     <Dialog open={open} onOpenChange={(o) => (setOpen(o), setError(""))}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="gap-2">
+        <Button variant="outline" size={size} className={cn("gap-2", className)}>
           <Plus className="h-4 w-4" aria-hidden />
           Add a result
         </Button>

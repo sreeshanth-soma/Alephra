@@ -2,18 +2,12 @@ import type { Metadata } from "next";
 import { listReports } from "@/lib/reports/records";
 import { loadResults, type Results } from "@/lib/reports/results";
 import { requireEmail } from "@/lib/reports/session";
-import { formatDate, isOutOfRange } from "@/lib/reports/format";
+import { formatDate, inSentence, isOutOfRange } from "@/lib/reports/format";
 import type { ReportListItem } from "@/lib/reports/records";
 import { AskChat } from "@/components/ask/ask-chat";
 
 export const metadata: Metadata = { title: "Ask | Alephra" };
 export const dynamic = "force-dynamic";
-
-/** "Creatinine (serum)" reads as "creatinine" mid-sentence; names like eGFR, HbA1c and TSH keep their case. */
-const inSentence = (name: string) => {
-  const plain = name.replace(/\s*\(.*?\)\s*/g, " ").trim();
-  return /^[A-Z][a-z]+(\s[a-z]+)*$/.test(plain) ? plain.toLowerCase() : plain;
-};
 
 /** Starting questions built from the user's own records. */
 function suggestionsFor(reports: ReportListItem[], results: Results): string[] {
@@ -27,7 +21,7 @@ function suggestionsFor(reports: ReportListItem[], results: Results): string[] {
   return out;
 }
 
-export default async function AskPage({ searchParams }: { searchParams: { reportId?: string; voice?: string } }) {
+export default async function AskPage({ searchParams }: { searchParams: { reportId?: string; voice?: string; q?: string } }) {
   const email = await requireEmail("/ask");
   const [reports, results] = await Promise.all([listReports(email), loadResults(email)]);
   const reportId = reports.some((r) => r.id === searchParams.reportId) ? searchParams.reportId! : "";
@@ -39,6 +33,7 @@ export default async function AskPage({ searchParams }: { searchParams: { report
       initialReportId={reportId}
       suggestions={suggestionsFor(reports, results)}
       openVoice={searchParams.voice === "1"}
+      initialQuestion={typeof searchParams.q === "string" ? searchParams.q.trim().slice(0, 500) : ""}
     />
   );
 }
