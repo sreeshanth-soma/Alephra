@@ -89,18 +89,22 @@ Each page answers one question. "Status" says whether each part exists in the ap
 
 ### Signed in
 
-#### Home: "What changed, and what needs me now?"
-- **Arrives from:** signing in, a new upload, or a reminder.
+#### Home: "What changed, what needs me now, and what are all my numbers?"
+*Changed 18 Dec 2026:* Results is merged into Home, and the Results tab is gone. Home and Results showed the same numbers. The shape follows SiPhox Health (one page: an overview, then each group's tests), with Lucis's count beside the results and Mito Health's system chips, all YC companies.
+- **Arrives from:** signing in, Home in the menu, a new upload, or an old Results link (which opens Home with the same chip picked).
 - **Contents, top to bottom:**
-  1. **Greeting, and one sentence about the newest report,** built from the stored values by code: "Your kidney test from 24 Nov has 3 results outside range. Creatinine has gone up at every test since January 2023." Then Open the report. *New sentence; the latest reports list exists.*
-  2. **Outside range now:** the latest results outside range, up to 5, each with a small trend, its value, the word (High or Low) and the change. Then All results. Results last tested over a year ago go on one quieter line: "2 more were outside range when last tested, in Jul 2024: CRP, Widal". *Exists.*
-  3. **By body system:** the 3D body on desktop, and the list of systems with how many results are outside range in each. Choosing a system opens Results at that system. *New.*
-  4. **How many tests are in range:** 67 of 73, counting the latest value of each test, beside **Coming up:** the next appointment and the next two reminders, then Open Care. *The count is new; Coming up exists.*
-  5. **Ask box** with three questions built from the records. *Exists.*
+  1. **Greeting, and one sentence about the newest lab report,** built from the stored values by code: "Your kidney function test and urine routine report from 24 Nov has 3 results outside range. Creatinine has gone up at every test since January 2023, from 0.92 to 1.41 mg/dL." Then Open the report. *Exists.*
+  2. **The 3D body,** on desktop beside everything else and staying in view while you scroll, on phones above the results. It lights the systems with results outside range, each with a tag ("Kidneys and urine, 3 of 20 outside range"). Tapping an organ picks its system. Small or slow phones get the chips, with the body as an option. *New.*
+  3. **Your results:** search, then chips: Outside range (picked when Home opens), All tests, and each body system with its number of tests. Picking a chip lights its organ.
+     - Outside range lists the latest results outside range, each with a small trend, its value, the word (High or Low) and the change, then one quieter line for results last tested over a year ago: "2 more were outside range when last tested, on 8 Jul 2024: CRP and Widal". *Exists.*
+     - All tests lists every group, groups with something outside range first, long groups folded behind "Show all". Then "Entered by you", with Add a result. *Exists, on today's Results page.*
+     - A body system lists all its tests. *Exists, on today's Results page.*
+  4. **How many tests are in range:** 67 of 73, counting the latest value of each test, beside **Coming up:** the next appointment and reminders, then Open Care. *Exists.*
+  5. **Ask box,** in the body's tile. *Exists.*
 - **Other states:**
   - **No reports:** one job only, upload your first report. Show what Alephra will do with it, what files it takes, and who can see it.
   - **One report:** no trends yet. "Upload an earlier report to see what changed."
-- **Not here:** medicine lists (Care), doctor's notes (their report), answers (Ask), biological age (cut).
+- **Not here:** the report documents (Reports), medicine lists (Care), doctor's notes (their report), answers (Ask), biological age (cut).
 
 #### Upload: "Read my new report."
 - **Arrives from:** Upload a report, which is on every page.
@@ -140,18 +144,12 @@ Each page answers one question. "Status" says whether each part exists in the ap
 - **Share:** when the link stops working, the most views (optional), a password (optional), active links, and Copy link.
 - **Status:** exists. "Download the results" replacing "Download as JSON" is new; the format is still to decide.
 
-#### Results: "What are all my numbers?"
-- **Contents:**
-  - Search, and "Outside range only".
-  - Groups by body system, the same groups as Home. Groups with something outside range come first.
-  - Each test has its latest value and unit, the status word, the range, a small trend and the date.
-  - Results last tested over a year ago are marked.
-  - "Entered by you", with Add a result.
-- **Empty state:** "Your results appear here after your first report."
-- **Status:** exists, grouped by panel. Grouping by body system is new. Not drawn yet.
+#### Results
+Merged into Home on 18 Dec 2026; see Home. Old links to Results open Home.
 
 #### One test (for example, creatinine): "What's the story of this one test?"
 - **Contents, top to bottom:**
+  0. A back link to Home. *Changed 18 Dec 2026; it went to Results.*
   1. The name and group, and "13 results from 3 labs, Jan 2023 to Nov 2026". *Exists.*
   2. The latest value against its range, the change since the previous result, and the change since the first. *Exists.*
   3. The chart: the lab's range shaded, and the medicines you were prescribed on the same dates, with "This shows what you were prescribed, not what caused a change." *Exists.*
@@ -218,9 +216,14 @@ Each page answers one question. "Status" says whether each part exists in the ap
 
 *Status, 17 Dec 2026:* every page is redrawn in the Gallery style chosen in `style-study.html` (Superpower and Oura tiles, big light numbers, two-tone headings). The contents and order of each page are unchanged. Two things are new and marked: long lists fold behind "Show all", with results outside range always shown, and filters on Results and Reports are a row of chips instead of a side menu. The doctor's view stays one plain sheet so it reads fast and prints.
 
+*Status, 18 Dec 2026:* Results is merged into Home, with the 3D body as the way into your results. The menu is Home, Reports, Ask, Care.
+
+*Status, 18 Dec 2026, later:* the drafts now follow `page-sections.md`, which re-planned what each page holds, and its three decisions: vitals move into Home's results as "Measured by you", Care adds earlier prescriptions (folded), and "Delete my account and all my data" goes in the account menu. Where section 3 above differs, `page-sections.md` is the newer plan.
+
 ## 5. Decisions for you
 
 - ~~Patients first or clinics first?~~ Patients first, decided 16 Dec 2026.
+- ~~Keep Results as its own page?~~ No: merged into Home with the 3D body, decided 18 Dec 2026.
 - ~~Drop biological age?~~ Dropped, decided 16 Dec 2026.
 - ~~The 3D body: desktop only, or on phones too?~~ Desktop and bigger phones, loaded after the page; small or slow phones get the body-system list with the body as an option. Decided 16 Dec 2026.
 - ~~Build the visit summary?~~ Yes, plan it: Make the visit summary on Care's appointment, questions added from test pages, and the doctor's view as a new page. Decided 16 Dec 2026.
