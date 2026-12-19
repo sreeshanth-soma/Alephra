@@ -77,3 +77,64 @@ export function medicineSpans(
   }
   return spans;
 }
+
+const medKey = (m: { name: string }) => m.name.trim().toLowerCase();
+const sameDose = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+export type MedicineList = { id: string; date: string; by: string; kind: string; medicines: PrescribedMedicine[] };
+
+export type PrescriptionChanges = {
+  /** The prescription before it, or null for the first one. */
+  before: MedicineList | null;
+  /** On this one, not on the one before. */
+  added: PrescribedMedicine[];
+  /** On both, at a different dose. */
+  changed: { name: string; from: string; to: string }[];
+  /**
+   * On the one before, not on this one. Shown as "not on this one", never as stopped: a prescription from another
+   * doctor, for another problem, leaves out medicines nobody stopped.
+   */
+  left: PrescribedMedicine[];
+};
+
+/**
+ * A prescription against the prescription before it. Hospital stays and other reports that list medicines are left
+ * out on both sides: their lists are courses given during a stay, not what a doctor prescribed to take home.
+ * `lists` come oldest first, as Results loads them.
+ */
+export function prescriptionChanges(lists: MedicineList[], id: string): PrescriptionChanges | null {
+  const rx = lists.filter((p) => p.kind === "prescription");
+  const i = rx.findIndex((p) => p.id === id);
+  if (i < 0) return null;
+  const now = rx[i].medicines, before = i > 0 ? rx[i - 1] : null;
+  if (!before) return { before, added: [], changed: [], left: [] };
+  const was = new Map(before.medicines.map((m) => [medKey(m), m]));
+  const is = new Set(now.map(medKey));
+  return {
+    before,
+    added: now.filter((m) => !was.has(medKey(m))),
+    changed: now.flatMap((m) => {
+      const w = was.get(medKey(m));
+      return w && w.dosage.trim() && m.dosage.trim() && !sameDose(w.dosage, m.dosage) ? [{ name: m.name.trim(), from: w.dosage.trim(), to: m.dosage.trim() }] : [];
+    }),
+    left: before.medicines.filter((m) => !is.has(medKey(m))),
+  };
+}
+
+export type SinceWhen = { since: string; before: { dose: string; start: string } | null };
+
+/**
+ * When an ongoing medicine on the prescription of `date` started at its dose: the start of its course in `spans`, the
+ * dates the test charts draw. When the dose changed, the dose before it and when that began. Null for courses with an
+ * end, which start on the prescription's own date.
+ */
+export function sinceWhen(spans: MedicineSpan[], m: PrescribedMedicine, date: string): SinceWhen | null {
+  if (!isOngoing(m.duration)) return null;
+  const mine = spans.filter((s) => medKey(s) === medKey(m));
+  const span = mine
+    .filter((s) => s.dose === m.dosage && s.start <= date && (s.end === null || s.end >= date))
+    .reduce<MedicineSpan | null>((a, s) => (!a || s.start > a.start ? s : a), null);
+  if (!span) return null;
+  const prior = mine.find((s) => s.end === span.start && !sameDose(s.dose, span.dose) && s.dose.trim() !== "");
+  return { since: span.start, before: prior ? { dose: prior.dose.trim(), start: prior.start } : null };
+}

@@ -2,7 +2,7 @@
 import "server-only";
 import prisma from "@/lib/prisma";
 import { loadResults } from "@/lib/reports/results";
-import type { PrescribedMedicine } from "@/lib/reports/medicines";
+import { sinceWhen, type PrescribedMedicine } from "@/lib/reports/medicines";
 
 /** Stock statuses as stored by the old medicine cabinet, kept so earlier choices still show. */
 export const STOCK = ["In Stock", "Low Stock", "Out of Stock"] as const;
@@ -57,7 +57,7 @@ function parseJson<T>(text: string | null | undefined, fallback: T): T {
 const asText = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
 export async function loadCare(email: string) {
-  const [{ latestPrescription }, added, entered, medicineData, reminders, appointments, visits] = await Promise.all([
+  const [{ latestPrescription, prescriptions, medicines }, added, entered, medicineData, reminders, appointments, visits] = await Promise.all([
     loadResults(email),
     prisma.medication.findMany({ where: { userEmail: email }, orderBy: { createdAt: "desc" } }),
     prisma.prescription.findMany({ where: { userEmail: email }, orderBy: { prescriptionDate: "desc" } }),
@@ -74,6 +74,14 @@ export async function loadCare(email: string) {
 
   return {
     prescribed: latestPrescription,
+    /** Per medicine on the latest prescription, in its order: since when, at this dose. */
+    since: (latestPrescription?.medicines ?? []).map((m) => sinceWhen(medicines, m, latestPrescription!.date)),
+    /** Prescriptions before the latest one, newest first. Hospital stays are left out: they list courses given there. */
+    earlier: latestPrescription
+      ? prescriptions
+          .filter((p) => p.kind === "prescription" && p.id !== latestPrescription.id && p.date <= latestPrescription.date)
+          .reverse()
+      : [],
     added: added.map((m): AddedMedicine => ({
       id: m.id,
       name: m.name,

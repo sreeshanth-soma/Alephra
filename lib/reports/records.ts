@@ -62,7 +62,7 @@ export async function listReports(email: string): Promise<ReportListItem[]> {
 
 export type ReportTest = ReportData["tests"][number] & {
   /** The same test in the most recent earlier report, if any. */
-  previous?: { value: string; unit: string; date: string };
+  previous?: { value: string; unit: string; date: string; flag: ReportData["tests"][number]["flag"] };
 };
 
 export type ReportDetail = ReportListItem & {
@@ -107,7 +107,7 @@ export async function getReport(email: string, id: string): Promise<ReportDetail
   ]);
 
   // The latest earlier result of each test, grouped the way chat groups them.
-  const earlier = new Map<string, { value: string; unit: string; date: string }>();
+  const earlier = new Map<string, NonNullable<ReportTest["previous"]>>();
   for (const other of others) {
     const otherData = readReportData(other.extractedData, other.summary);
     const { date } = dateOf(other, otherData);
@@ -115,7 +115,7 @@ export async function getReport(email: string, id: string): Promise<ReportDetail
     for (const t of otherData.tests) {
       const key = testKey(t);
       const seen = earlier.get(key);
-      if (!seen || seen.date < date) earlier.set(key, { value: t.value, unit: t.unit, date });
+      if (!seen || seen.date < date) earlier.set(key, { value: t.value, unit: t.unit, date, flag: t.flag });
     }
   }
 
@@ -144,4 +144,37 @@ export async function getReport(email: string, id: string): Promise<ReportDetail
     uploadDate: day(row.uploadDate),
     hasFile: hasFile > 0,
   };
+}
+
+export type WorkingLink = {
+  shareId: string;
+  reportId: string;
+  fileName: string;
+  made: string;
+  /** An instant: links last hours or days, so the time matters. */
+  stops: string;
+  views: number;
+  maxViews: number | null;
+  hasPassword: boolean;
+};
+
+/** Share links that still open: not past their end, and not out of views. Newest first. */
+export async function listWorkingLinks(email: string): Promise<WorkingLink[]> {
+  const rows = await prisma.shareLink.findMany({
+    where: { user: { email }, expiresAt: { gt: new Date() } },
+    select: { shareId: true, reportId: true, fileName: true, createdAt: true, expiresAt: true, viewCount: true, maxViews: true, password: true },
+    orderBy: { createdAt: "desc" },
+  });
+  return rows
+    .filter((l) => !l.maxViews || l.viewCount < l.maxViews)
+    .map((l) => ({
+      shareId: l.shareId,
+      reportId: l.reportId,
+      fileName: l.fileName,
+      made: day(l.createdAt),
+      stops: l.expiresAt.toISOString(),
+      views: l.viewCount,
+      maxViews: l.maxViews,
+      hasPassword: !!l.password,
+    }));
 }

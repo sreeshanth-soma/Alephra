@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { AddedMedicine, EnteredPrescription, Stock } from "@/lib/care/load";
 import { formatDate } from "@/lib/reports/format";
-import { medicineDetail, type PrescribedMedicine } from "@/lib/reports/medicines";
+import { medicineDetail, type PrescribedMedicine, type SinceWhen } from "@/lib/reports/medicines";
 import { ReminderDialog, type ReminderDefaults } from "./reminders";
 import { ConfirmDelete, Empty, Field, FormDialog, Section, rowAction, todayHere, useSave } from "./shared";
 
@@ -157,14 +157,22 @@ function addedDetail(m: AddedMedicine, today: string) {
   return { text: parts.filter(Boolean).join(", "), ended: !!m.endDate && m.endDate < today };
 }
 
+/** "since 5 Aug 2025. Before that, 25 mg from 25 Mar 2025". */
+function sinceWords(s: SinceWhen | null) {
+  if (!s) return "";
+  return `, since ${formatDate(s.since)}${s.before ? `. Before that, ${s.before.dose} from ${formatDate(s.before.start)}` : ""}`;
+}
+
 export function Medicines({
   prescribed,
+  since,
   added,
   entered,
   stock,
   today,
 }: {
   prescribed: { id: string; date: string; by: string; medicines: PrescribedMedicine[] } | null;
+  since: (SinceWhen | null)[];
   added: AddedMedicine[];
   entered: EnteredPrescription[];
   stock: Record<string, Stock>;
@@ -176,7 +184,10 @@ export function Medicines({
 
   const fromPrescription = prescribed
     ? prescribed.medicines
-        .map((m) => ({ m, ...medicineDetail(m, prescribed.date, today) }))
+        .map((m, i) => {
+          const d = medicineDetail(m, prescribed.date, today);
+          return { m, ended: d.ended, text: d.text + sinceWords(since[i] ?? null) };
+        })
         .sort((a, b) => Number(a.ended) - Number(b.ended))
     : [];
   const addedRows = added.map((m) => ({ m, ...addedDetail(m, today) })).sort((a, b) => Number(a.ended) - Number(b.ended));

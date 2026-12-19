@@ -67,7 +67,7 @@ Sections that only repeat another page, or that are empty most of the time, go.
 
 **Cut from Reports:**
 - **Year chips:** the list already has year headings, and older years fold.
-- **Delete all reports at the bottom:** it moves to the account menu as "Delete my account and all my data". The privacy page already promises this. Built 18 Dec, not on `main` yet.
+- **Delete all reports at the bottom:** it moves to the account menu as "Delete my account and all my data". The privacy page already promises this. Built 18 Dec, live since 19 Dec.
 
 ## One report: "What did this document say?"
 
@@ -141,7 +141,7 @@ Steps 1 to 3 exist; the change summary in step 4 is computed.
 - **Which body to show,** female or male. *New, in this browser only.*
 - **Theme.**
 - **Clear this browser's data.**
-- **Delete my account and all my data.** *Built 18 Dec on the `azure-migration` branch; not on `main` yet, so not live.*
+- **Delete my account and all my data.** *Built 18 Dec, live since 19 Dec.*
 - **Sign out.**
 
 ## Signed out

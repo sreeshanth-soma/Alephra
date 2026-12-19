@@ -1,7 +1,7 @@
 // Home's computed words and counts: the sentence about the newest lab report, and how many latest results are in
 // range. Pure functions over loaded records, so they run on the server and in check scripts alike.
 import type { Prescription, TestHistory } from "./results";
-import { isOngoing, type PrescribedMedicine } from "./medicines";
+import { isOngoing, prescriptionChanges, type PrescribedMedicine } from "./medicines";
 import type { ReportListItem } from "./records";
 import type { SystemGroup } from "./systems";
 import { isOutOfRange, lowerFirst } from "./format";
@@ -84,39 +84,27 @@ export type PrescriptionNews = {
   report: ReportListItem;
   /** The medicines on it, as printed. */
   count: number;
-  /** Medicines the report before it with medicines didn't list. */
+  /** Medicines the prescription before it didn't list. */
   added: PrescribedMedicine[];
   /** Medicines both list, at a different dose. */
   changed: { name: string; from: string; to: string }[];
-  /** No earlier report listed medicines. */
+  /** No earlier prescription. */
   first: boolean;
 };
 
-const medKey = (m: PrescribedMedicine) => m.name.trim().toLowerCase();
-
 /**
- * When the newest report is a prescription: what it adds and which doses it changes, against the report before it
- * that listed medicines. It never says a medicine was stopped: a prescription from another doctor, for another
- * problem, leaves out medicines nobody stopped.
+ * When the newest report is a prescription: what it adds and which doses it changes, against the prescription before
+ * it. It never says a medicine was stopped: a prescription from another doctor, for another problem, leaves out
+ * medicines nobody stopped.
  */
 export function newestPrescription(reports: ReportListItem[], prescriptions: Prescription[]): PrescriptionNews | null {
   // Reports come newest first; prescriptions oldest first.
   const report = reports[0];
   if (!report?.read || report.kind !== "prescription") return null;
-  const i = prescriptions.findIndex((p) => p.id === report.id);
-  if (i < 0) return null;
-  const now = prescriptions[i].medicines, before = i > 0 ? prescriptions[i - 1].medicines : null;
-  const earlier = new Map((before ?? []).map((m) => [medKey(m), m]));
-  const added = before ? now.filter((m) => !earlier.has(medKey(m))) : [];
-  const changed = before
-    ? now.flatMap((m) => {
-        const was = earlier.get(medKey(m));
-        return was && was.dosage.trim() && m.dosage.trim() && was.dosage.trim().toLowerCase() !== m.dosage.trim().toLowerCase()
-          ? [{ name: m.name.trim(), from: was.dosage.trim(), to: m.dosage.trim() }]
-          : [];
-      })
-    : [];
-  return { report, count: now.length, added, changed, first: !before };
+  const c = prescriptionChanges(prescriptions, report.id);
+  const now = prescriptions.find((p) => p.id === report.id);
+  if (!c || !now) return null;
+  return { report, count: now.medicines.length, added: c.added, changed: c.changed, first: !c.before };
 }
 
 /** "Vitamin D3 60000 IU, once weekly for 8 weeks". */

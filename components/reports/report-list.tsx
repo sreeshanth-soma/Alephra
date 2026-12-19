@@ -179,8 +179,6 @@ export function ReportList({ reports }: { reports: ReportListItem[] }) {
           ),
         )}
       </div>
-
-      <p className="mt-1 px-1 text-[13.5px] text-faint">Deleting a report also stops its share links.</p>
     </>
   );
 }

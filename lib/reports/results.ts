@@ -5,7 +5,7 @@ import { cache } from "react";
 import prisma from "@/lib/prisma";
 import { readReportData } from "@/lib/ai/health-records";
 import { STANDARD_TESTS, testKey, type StandardTestKey } from "@/lib/ai/standard-tests";
-import { reportTitle, resultSlug, type Flag } from "./format";
+import { reportKind, reportTitle, resultSlug, type Flag, type ReportKind } from "./format";
 import { medicineSpans, type MedicineSpan, type PrescribedMedicine } from "./medicines";
 import { ENTERED_PANEL, OTHER_PANEL } from "./systems";
 
@@ -59,7 +59,8 @@ function enteredFlag(value: number, min: number | null, max: number | null): Fla
   return "normal";
 }
 
-export type Prescription = { id: string; date: string; by: string; medicines: PrescribedMedicine[] };
+/** A report with medicines on it: a prescription, or a hospital stay or other report that listed medicines. */
+export type Prescription = { id: string; date: string; by: string; kind: ReportKind; medicines: PrescribedMedicine[] };
 
 export type Results = {
   tests: TestHistory[];
@@ -102,7 +103,8 @@ export const loadResults = cache(async (email: string): Promise<Results> => {
         date, dateIsPrinted: !!data.reportDate, value: t.value, unit: t.unit, refRange: t.refRange, flag: t.flag,
         printedName: t.name, source: data.facility, reportId: row.id, reportTitle: title,
       });
-    if (data.medicines.length) prescriptions.push({ id: row.id, date, by: data.facility, medicines: data.medicines });
+    if (data.medicines.length)
+      prescriptions.push({ id: row.id, date, by: data.facility, kind: reportKind(data.reportType, data.tests.length), medicines: data.medicines });
   }
 
   for (const l of labs)
