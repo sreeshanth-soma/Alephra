@@ -7,7 +7,7 @@ export default function TestNotFound() {
     <Page>
       <PageHeader title="Test not found" description="None of your reports or entries have this test. It may have been deleted." />
       <Button asChild variant="outline">
-        <Link href="/results">See all results</Link>
+        <Link href="/dashboard?show=all">See all results</Link>
       </Button>
     </Page>
   );

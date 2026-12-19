@@ -130,22 +130,25 @@ export default async function TestPage({ params }: { params: { slug: string } })
     !!series?.left && `${plural(series.left, "result")} in a unit that can't be converted ${series.left === 1 ? "isn't" : "aren't"} in the chart.`,
   ].filter(Boolean);
 
+  // Home at this test's group: your own entries are under Measured by you.
+  const homeAt = system.key === "entered" ? "/dashboard?show=you" : `/dashboard?system=${system.key}`;
+
   return (
     <Page>
       <nav aria-label="Breadcrumb" className="mb-1 text-sm text-faint sm:mb-2.5">
         <Link
-          href={`/results?system=${system.key}`}
+          href={homeAt}
           className="-ml-1 inline-flex min-h-11 items-center gap-1 rounded-full pr-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:hidden"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden />
           {system.name}
         </Link>
         <span className="max-sm:hidden">
-          <Link href="/results" className="rounded hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            Results
+          <Link href="/dashboard" className="rounded hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            Home
           </Link>
           {" / "}
-          <Link href={`/results?system=${system.key}`} className="rounded hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Link href={homeAt} className="rounded hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             {system.name}
           </Link>
         </span>
@@ -227,7 +230,7 @@ export default async function TestPage({ params }: { params: { slug: string } })
             </ul>
             {others.length > shownOthers.length && (
               <Link
-                href={`/results?system=${system.key}`}
+                href={homeAt}
                 className="mb-2 mt-1 inline-flex min-h-11 items-center rounded text-[13.5px] font-medium underline decoration-line-strong underline-offset-[3px] hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Show all {others.length + 1} in {system.name}

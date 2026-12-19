@@ -82,7 +82,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2.5 px-3.5 pb-[max(env(safe-area-inset-bottom),18px)] pt-3 lg:hidden"
       >
-        <div className="glass grid h-16 flex-1 grid-cols-5 rounded-full px-1.5">
+        <div className="glass grid h-16 flex-1 grid-cols-4 rounded-full px-1.5">
           {PHONE_TABS.map((item) => {
             const active = item === current;
             const Icon = item.icon;

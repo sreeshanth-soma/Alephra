@@ -5,9 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { CareVital } from "@/lib/care/load";
 import { formatDate } from "@/lib/reports/format";
-import { ConfirmDelete, Empty, Field, FormDialog, Section, todayHere, useSave } from "./shared";
+import { ConfirmDelete, Field, FormDialog, todayHere, useSave } from "@/components/care/shared";
 
-function AddVitals() {
+/** Add blood pressure, pulse, SpO2, weight or temperature as measured at home. */
+export function AddVitals({ className }: { className?: string }) {
   const save = useSave();
   const num = (id: string, label: string, props: React.InputHTMLAttributes<HTMLInputElement>) => (
     <Field label={label} htmlFor={id}>
@@ -17,7 +18,7 @@ function AddVitals() {
   return (
     <FormDialog
       trigger={
-        <Button variant="outline" className="gap-2">
+        <Button variant="outline" size="sm" className={`gap-2 ${className ?? ""}`}>
           <Plus className="h-4 w-4" aria-hidden />
           Add vitals
         </Button>
@@ -107,81 +108,70 @@ function downloadCsv(vitals: CareVital[]) {
   URL.revokeObjectURL(a.href);
 }
 
-export function Vitals({ vitals }: { vitals: CareVital[] }) {
+/** Every vitals entry, newest first, each with Delete; and the lot as a CSV file. Folded under Measured by you. */
+export function VitalsEntries({ vitals }: { vitals: CareVital[] }) {
+  const newest = [...vitals].reverse();
   return (
-    <Section
-      id="vitals"
-      title="Vitals"
-      description="What you measure at home. Ask can use these when answering."
-      actions={
-        <>
-          {vitals.length > 0 && (
-            <Button variant="outline" className="gap-2" onClick={() => downloadCsv(vitals)}>
-              <Download className="h-4 w-4" aria-hidden />
-              Download CSV
-            </Button>
-          )}
-          <AddVitals />
-        </>
-      }
-    >
-      {vitals.length ? (
-        <div className="overflow-x-auto rounded-lg border border-border bg-card">
-          <table className="w-full min-w-[620px] text-sm tabular-nums">
-            <thead>
-              <tr className="whitespace-nowrap border-b border-border text-left text-[13px] text-muted-foreground">
-                <th scope="col" className="px-4 py-2.5 font-medium">
-                  Date
+    <details className="group mt-3 border-t border-border pt-3">
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <span className="group-open:hidden">Every vitals entry ({vitals.length})</span>
+        <span className="hidden group-open:inline">Hide the entries</span>
+      </summary>
+      <div className="mt-2 overflow-x-auto rounded-2xl border border-border">
+        <table className="w-full min-w-[620px] text-sm tabular-nums">
+          <thead>
+            <tr className="whitespace-nowrap border-b border-border text-left text-[13px] text-muted-foreground">
+              <th scope="col" className="px-4 py-2.5 font-medium">
+                Date
+              </th>
+              <th scope="col" className="px-4 py-2.5 font-medium">
+                Blood pressure
+              </th>
+              <th scope="col" className="px-4 py-2.5 font-medium">
+                Pulse
+              </th>
+              <th scope="col" className="px-4 py-2.5 font-medium">
+                SpO2
+              </th>
+              <th scope="col" className="px-4 py-2.5 font-medium">
+                Weight
+              </th>
+              <th scope="col" className="px-4 py-2.5 font-medium">
+                Temperature
+              </th>
+              <th scope="col" className="px-4 py-2.5">
+                <span className="sr-only">Actions</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {newest.map((v) => (
+              <tr key={v.id} className="border-b border-border last:border-b-0">
+                <th scope="row" className="whitespace-nowrap px-4 py-2 text-left font-normal">
+                  {formatDate(v.date)}
                 </th>
-                <th scope="col" className="px-4 py-2.5 font-medium">
-                  Blood pressure
-                </th>
-                <th scope="col" className="px-4 py-2.5 font-medium">
-                  Heart rate
-                </th>
-                <th scope="col" className="px-4 py-2.5 font-medium">
-                  SpO2
-                </th>
-                <th scope="col" className="px-4 py-2.5 font-medium">
-                  Weight
-                </th>
-                <th scope="col" className="px-4 py-2.5 font-medium">
-                  Temperature
-                </th>
-                <th scope="col" className="px-4 py-2.5">
-                  <span className="sr-only">Actions</span>
-                </th>
+                <td className="whitespace-nowrap px-4 py-2">{v.systolic !== null && v.diastolic !== null ? `${v.systolic}/${v.diastolic} mmHg` : ""}</td>
+                <td className="whitespace-nowrap px-4 py-2">{v.heartRate} bpm</td>
+                <td className="whitespace-nowrap px-4 py-2">{v.spo2}%</td>
+                <td className="whitespace-nowrap px-4 py-2">{cell(v.weight, " kg")}</td>
+                <td className="whitespace-nowrap px-4 py-2">{cell(v.temperature, " °C")}</td>
+                <td className="px-4 py-1 text-right">
+                  <ConfirmDelete
+                    title="Delete these vitals?"
+                    description={`The entry for ${formatDate(v.date)} will be removed from your account.`}
+                    action="Delete entry"
+                    url={`/api/vitals?id=${encodeURIComponent(v.id)}`}
+                  />
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {vitals.map((v) => (
-                <tr key={v.id} className="border-b border-border last:border-b-0">
-                  <th scope="row" className="whitespace-nowrap px-4 py-2 text-left font-normal">
-                    {formatDate(v.date)}
-                  </th>
-                  <td className="whitespace-nowrap px-4 py-2">
-                    {v.systolic !== null && v.diastolic !== null ? `${v.systolic}/${v.diastolic} mmHg` : ""}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-2">{v.heartRate} bpm</td>
-                  <td className="whitespace-nowrap px-4 py-2">{v.spo2}%</td>
-                  <td className="whitespace-nowrap px-4 py-2">{cell(v.weight, " kg")}</td>
-                  <td className="whitespace-nowrap px-4 py-2">{cell(v.temperature, " °C")}</td>
-                  <td className="px-4 py-1 text-right">
-                    <ConfirmDelete
-                      title="Delete these vitals?"
-                      description={`The entry for ${formatDate(v.date)} will be removed from your account.`}
-                      action="Delete entry"
-                      url={`/api/vitals?id=${encodeURIComponent(v.id)}`}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <Empty>No vitals yet. Add blood pressure, heart rate, SpO2, weight or temperature as you measure them.</Empty>
-      )}
-    </Section>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <Button variant="outline" size="sm" className="mt-3 gap-2" onClick={() => downloadCsv(newest)}>
+        <Download className="h-4 w-4" aria-hidden />
+        Download CSV
+      </Button>
+    </details>
   );
 }

@@ -1,33 +1,47 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, Upload } from "lucide-react";
 import { loadResults, type TestHistory } from "@/lib/reports/results";
 import { listReports } from "@/lib/reports/records";
-import { loadUpcoming, type Upcoming } from "@/lib/reports/overview";
+import { loadDueSoon, loadVitals } from "@/lib/reports/overview";
 import { requireUser } from "@/lib/reports/session";
 import { formatDate, newerOfSameName, plural } from "@/lib/reports/format";
-import { groupBySystem, type SystemGroup } from "@/lib/reports/systems";
-import { countLatest, monthYearLong, newestLabReport, plainName, reportInSentence, type Counts, type NewestReport } from "@/lib/reports/home";
+import { groupBySystem, stateOf, type SystemGroup } from "@/lib/reports/systems";
+import {
+  countLatest,
+  medicineWords,
+  monthYearLong,
+  newestLabReport,
+  newestPrescription,
+  plainName,
+  reportInSentence,
+  type NewestReport,
+  type PrescriptionNews,
+} from "@/lib/reports/home";
 import { Page } from "@/components/ui/page-header";
-import { Button } from "@/components/ui/button";
 import { AskBox } from "@/components/ui/ask-box";
-import { InWord, OldChip, OutChip } from "@/components/ui/status";
-import { changeWords, ResultRow, ROWS } from "@/components/results/result-row";
+import { changeWords, ResultRow } from "@/components/results/result-row";
+import { AddResult } from "@/components/results/entered-values";
 import { UploadDropBox } from "@/components/reports/drop-box";
-import { Greeting, Today, When } from "@/components/home/local-words";
+import { Greeting, Today } from "@/components/home/local-words";
+import { DueSoon } from "@/components/home/due-soon";
+import { HomeBoard, type BoardGroup, type BoardRow } from "@/components/home/home-board";
+import { vitalRows } from "@/components/home/measured";
+import { AddVitals, VitalsEntries } from "@/components/home/vitals";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Home | Alephra" };
 export const dynamic = "force-dynamic";
-
-/** The most results "Outside range now" lists before "Show all". */
-const OUT_SHOWN = 5;
 
 const and = (items: React.ReactNode[]) =>
   items.flatMap((item, i) => (i === 0 ? [item] : [i === items.length - 1 ? " and " : ", ", item]));
 
 /** "24 Nov", or "24 Nov 2025" when it isn't this year. */
 const shortDate = (day: string, today: string) => (day.slice(0, 4) === today.slice(0, 4) ? formatDate(day).replace(/ \d{4}$/, "") : formatDate(day));
+
+const quietLink =
+  "rounded text-faint underline decoration-line-strong underline-offset-[3px] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+const LEAD = "mt-4 max-w-[660px] text-[17px] leading-[1.5] tracking-[-0.01em] text-muted-foreground sm:text-[19px]";
 
 function Title({ children, subtitle }: { children: React.ReactNode; subtitle: React.ReactNode }) {
   return (
@@ -38,23 +52,11 @@ function Title({ children, subtitle }: { children: React.ReactNode; subtitle: Re
   );
 }
 
-function TileHead({ title, aside }: { title: string; aside?: React.ReactNode }) {
-  return (
-    <div className="flex min-h-7 items-baseline justify-between gap-3">
-      <h2 className="text-base font-medium tracking-[-0.012em]">{title}</h2>
-      {aside && <span className="text-right text-[13.5px] text-faint">{aside}</span>}
-    </div>
-  );
-}
-
-const quietLink =
-  "rounded text-faint underline decoration-line-strong underline-offset-[3px] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
 /** "Your kidney function and urine report from 24 Nov has 3 results outside range. Creatinine has gone up ..." */
 function Sentence({ newest, today, noTrends }: { newest: NewestReport; today: string; noTrends: boolean }) {
   const { report, out, trend } = newest;
   return (
-    <p className="mt-4 max-w-[660px] text-[17px] leading-[1.5] tracking-[-0.01em] text-muted-foreground sm:text-[19px]">
+    <p className={LEAD}>
       Your {reportInSentence(report.title)} from {shortDate(report.date, today)} has{" "}
       {out ? <b className="font-medium text-foreground">{plural(out, "result")} outside range</b> : "no results outside range"}.
       {trend &&
@@ -67,165 +69,75 @@ function Sentence({ newest, today, noTrends }: { newest: NewestReport; today: st
   );
 }
 
-/** The latest results outside range from the past year, then one quiet line for those from longer ago. */
-function OutsideNow({ groups, counts, className }: { groups: SystemGroup[]; counts: Counts; className?: string }) {
-  const all = groups.flatMap((g) => g.tests);
-  const latest = (t: TestHistory) => t.points.at(-1)!.date;
-  const now = all.filter((s) => s.state === "out").sort((a, b) => latest(b.test).localeCompare(latest(a.test)));
-  const old = all.filter((s) => s.state === "old");
-  const oldDates = [...new Set(old.map((s) => latest(s.test)))];
+/** "Your prescription from Dr. Kavitha Reddy on 2 Mar adds Vitamin D3 60000 IU, once weekly for 8 weeks." */
+function PrescriptionSentence({ news, today }: { news: PrescriptionNews; today: string }) {
+  const { report, added, changed, count, first } = news;
+  const from = `${report.facility ? `from ${report.facility} ` : ""}on ${shortDate(report.date, today)}`;
+  const adds = added.length === 1 ? `adds ${medicineWords(added[0])}` : added.length ? `adds ${and(added.map((m) => m.name.trim())).join("")}` : "";
+  const changes = changed.length ? `changes ${and(changed.map((c) => `${c.name} from ${c.from} to ${c.to}`)).join("")}` : "";
+  const change = [adds, changes].filter(Boolean).join(" and ");
   return (
-    <section aria-label="Outside range now" className={cn("tile px-5 pb-4 pt-5 sm:px-[26px] sm:pt-6", now.length > 0 && "tile-out", className)}>
-      <TileHead title="Outside range now" aside={now.length > 0 && `${now.length} of ${plural(counts.tests, "test")}`} />
-      {now.length > 0 ? (
-        <ul className={cn("mt-1.5", ROWS)}>
-          {now.slice(0, OUT_SHOWN).map(({ test, state }) => (
-            <li key={test.slug}>
-              <ResultRow test={test} state={state} detail={changeWords(test)} />
-            </li>
-          ))}
-        </ul>
+    <p className={LEAD}>
+      Your prescription {from}{" "}
+      {first ? (
+        `lists ${plural(count, "medicine")}.`
+      ) : change ? (
+        <>
+          <b className="font-medium text-foreground">{change}</b>.
+        </>
       ) : (
-        <p className="mt-3 text-[15px] text-muted-foreground">
-          {old.length ? "None from the past year." : counts.ranged ? "None of your latest results are outside range." : "None of your results had a range printed."}
-        </p>
-      )}
-      {now.length > OUT_SHOWN && (
-        <Link href="/results?show=outside" className={cn(quietLink, "mt-2 inline-flex min-h-11 items-center text-sm text-foreground")}>
-          Show all {now.length}
-        </Link>
-      )}
-      {old.length > 0 && (
-        <p className="mt-2 border-t border-border pt-3.5 text-[13.5px] text-faint">
-          {now.length ? `${old.length} more` : old.length} {old.length === 1 ? "was" : "were"} outside range when last tested,{" "}
-          {oldDates.length === 1 ? `on ${formatDate(oldDates[0])}` : "over a year ago"}:{" "}
-          {and(
-            old.map(({ test }) => (
-              <Link key={test.slug} href={`/results/${test.slug}`} className={quietLink}>
-                {plainName(test.name)}
-                {oldDates.length > 1 && ` (${formatDate(latest(test))})`}
-              </Link>
-            )),
-          )}
-          .
-        </p>
-      )}
-    </section>
-  );
-}
-
-/** "67/73 in range": the latest result of each test that has a range, with a bar and the counts in words. */
-function CountTile({ counts, className }: { counts: Counts; className?: string }) {
-  const { inRange, ranged, out, old, noRange } = counts;
-  return (
-    <section aria-label="Latest result of each test" className={cn("tile flex flex-col px-5 pb-5 pt-4 sm:px-[26px] sm:pb-6 sm:pt-5", className)}>
-      <Link
-        href="/results"
-        className="group -mx-2 flex min-h-11 items-center justify-between gap-3 rounded-full px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <h2 className="text-[15px] text-muted-foreground group-hover:text-foreground">Latest result of each test</h2>
-        <ChevronRight className="h-4 w-4 text-faint group-hover:text-foreground" aria-hidden />
+        `lists ${plural(count, "medicine")}, none new and no dose changed.`
+      )}{" "}
+      <Link href={`/reports/${report.id}`} className={cn(quietLink, "text-muted-foreground")}>
+        Open the report
       </Link>
-      {ranged > 0 ? (
-        <>
-          <p className="mt-2 sm:mt-3">
-            <span className="text-[84px] font-light leading-[0.9] tracking-[-0.05em] tabular-nums sm:text-[96px]">{inRange}</span>
-            <span className="text-[30px] tracking-[-0.03em] text-dim">/{ranged} in range</span>
-          </p>
-          <div className="mt-auto flex gap-[3px] pt-[22px] [&>span]:h-3 [&>span]:rounded-full" aria-hidden>
-            {inRange > 0 && <span className="bg-[color-mix(in_srgb,var(--in)_55%,transparent)]" style={{ flex: inRange }} />}
-            {out > 0 && <span className="bg-out" style={{ flex: out }} />}
-            {old > 0 && <span className="bg-old" style={{ flex: old }} />}
-          </div>
-          <div className="mt-3.5 flex flex-wrap items-center gap-2">
-            {out > 0 && <OutChip>{out} outside range</OutChip>}
-            {old > 0 && <OldChip>{old} outside, over a year ago</OldChip>}
-            {!out && !old && <InWord className="text-sm">All in range</InWord>}
-          </div>
-          {noRange > 0 && <p className="mt-2.5 text-[13px] text-faint">{plural(noRange, "test")} with no range printed, not counted.</p>}
-        </>
-      ) : (
-        <p className="mt-2 text-[15px] text-muted-foreground">None of your results had a range printed, so none can be counted.</p>
-      )}
-    </section>
+    </p>
   );
 }
 
-function ComingUp({ items, serverNow, className }: { items: Upcoming[]; serverNow: string; className?: string }) {
-  return (
-    <section aria-label="Coming up" className={cn("tile px-5 pb-4 pt-5 sm:px-[26px] sm:pt-6", className)}>
-      <TileHead
-        title="Coming up"
-        aside={
-          items.length > 0 && (
-            <Link href="/care" className="rounded hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              Open Care
-            </Link>
-          )
-        }
-      />
-      {items.length ? (
-        <ul className="mt-1.5">
-          {items.map((u, i) => (
-            <li key={i} className="grid grid-cols-[96px_minmax(0,1fr)] gap-4 border-t border-border py-3 text-[15px] first:border-t-0">
-              <span>
-                <When serverNow={serverNow} at={u.at} date={u.date} time={u.time} />
-              </span>
-              <span className="min-w-0">
-                <span className="block font-medium">{u.title}</span>
-                <span className="line-clamp-2 text-[13px] text-faint">{[u.kind, u.detail].filter(Boolean).join(", ")}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <>
-          <p className="mt-3 text-[15px] text-muted-foreground">Nothing coming up. Add a reminder for a medicine or a test, or an appointment.</p>
-          <Button asChild variant="outline" size="sm" className="mt-4 max-sm:h-11">
-            <Link href="/care#reminders">Add a reminder</Link>
-          </Button>
-        </>
-      )}
-    </section>
-  );
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function boardGroup(g: SystemGroup): BoardGroup {
+  const oldMonths = [...new Set(g.tests.filter((t) => t.state === "old").map(({ test }) => test.points.at(-1)!.date.slice(0, 7)))];
+  return {
+    key: g.system.key,
+    name: g.system.name,
+    out: g.out,
+    old: g.old,
+    inRange: g.inRange,
+    ranged: g.ranged,
+    oldWhen: oldMonths.length === 1 ? `${MONTHS[Number(oldMonths[0].slice(5, 7)) - 1]} ${oldMonths[0].slice(0, 4)}` : null,
+    rows: g.tests.map(({ test, state }) => ({
+      slug: test.slug,
+      search: [test.name, ...test.points.map((p) => p.printedName), g.system.name].join(" ").toLowerCase(),
+      state,
+      date: test.points.at(-1)!.date,
+      row: <ResultRow test={test} state={state} />,
+      outRow: state === "out" ? <ResultRow test={test} state={state} detail={changeWords(test)} /> : undefined,
+    })),
+  };
 }
 
-/** One body system: how many of its tests are outside range, and how many are in range. Opens Results at it. */
-function SystemTile({ g }: { g: SystemGroup }) {
-  const oldMonths = [...new Set(g.tests.filter((s) => s.state === "old").map((s) => s.test.points.at(-1)!.date.slice(0, 7)))];
-  const status =
-    g.out > 0 ? (
-      <span className="text-out-text">{g.out} outside range</span>
-    ) : g.old > 0 ? (
-      <span className="text-muted-foreground">
-        {g.old} outside, {oldMonths.length === 1 ? formatDate(`${oldMonths[0]}-01`).replace(/^1 /, "") : "over a year ago"}
-      </span>
-    ) : g.ranged > 0 ? (
-      <span className="text-in-text">All in range</span>
-    ) : (
-      <span className="text-faint">No ranges printed</span>
-    );
+/** "2 more were outside range when last tested, on 8 Jul 2024: CRP and Widal." */
+function OldLine({ groups, outNow }: { groups: SystemGroup[]; outNow: number }) {
+  const latest = (t: TestHistory) => t.points.at(-1)!.date;
+  const old = groups.flatMap((g) => g.tests).filter((s) => s.state === "old");
+  if (!old.length) return null;
+  const dates = [...new Set(old.map((s) => latest(s.test)))];
   return (
-    <Link
-      href={`/results?system=${g.system.key}`}
-      className="tile group flex h-full min-h-[158px] flex-col p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-[172px] sm:px-[18px]"
-    >
-      <span className="flex items-start justify-between gap-2">
-        <span className="text-[15px] font-medium leading-[1.25] tracking-[-0.01em]">{g.system.name}</span>
-        <ChevronRight className="mt-0.5 h-4 w-4 flex-none text-faint group-hover:text-foreground" aria-hidden />
-      </span>
-      <span className="mt-1 text-[13px] leading-snug">{status}</span>
-      <span className="mt-auto pt-4">
-        {g.ranged > 0 ? (
-          <>
-            <span className="text-[40px] font-light leading-[0.9] tracking-[-0.05em] tabular-nums">{g.inRange}</span>
-            <span className="text-[17px] tracking-[-0.02em] text-dim">/{g.ranged}</span>
-          </>
-        ) : (
-          <span className="text-[17px] text-dim">{plural(g.tests.length, "test")}</span>
-        )}
-      </span>
-    </Link>
+    <p className="mt-2 border-t border-border pt-3.5 text-[13.5px] text-faint">
+      {outNow ? `${old.length} more` : old.length} {old.length === 1 ? "was" : "were"} outside range when last tested,{" "}
+      {dates.length === 1 ? `on ${formatDate(dates[0])}` : "over a year ago"}:{" "}
+      {and(
+        old.map(({ test }) => (
+          <Link key={test.slug} href={`/results/${test.slug}`} className={quietLink}>
+            {plainName(test.name)}
+            {dates.length > 1 && ` (${formatDate(latest(test))})`}
+          </Link>
+        )),
+      )}
+      .
+    </p>
   );
 }
 
@@ -265,21 +177,37 @@ function FirstVisit({ firstName, serverNow }: { firstName: string | null; server
 
 export default async function Home() {
   const { email, firstName } = await requireUser("/dashboard");
-  const [{ tests: allTests }, reports, upcoming] = await Promise.all([loadResults(email), listReports(email), loadUpcoming(email, 3)]);
+  const [{ tests: allTests, latestPrescription, prescriptions }, reports, vitals] = await Promise.all([loadResults(email), listReports(email), loadVitals(email)]);
   const serverNow = new Date().toISOString();
   const today = serverNow.slice(0, 10);
-  if (!reports.length) return <FirstVisit firstName={firstName} serverNow={serverNow} />;
+  if (!reports.length && !vitals.length && !allTests.length) return <FirstVisit firstName={firstName} serverNow={serverNow} />;
+  const due = await loadDueSoon(email, latestPrescription);
 
   // A test typed in and the same test from a report count once: the newer of the two.
   const tests = newerOfSameName(allTests);
   const groups = groupBySystem(tests, today);
   const counts = countLatest(groups);
-  const newest = newestLabReport(reports, allTests);
+  const rx = newestPrescription(reports, prescriptions);
+  const newest = rx ? null : newestLabReport(reports, allTests);
   // Every test has results from one day only, as after a first report.
   const noTrends = tests.length > 0 && tests.every((t) => t.points.every((p) => p.date === t.points[0].date));
+  const names = [...new Set(allTests.map((t) => t.name))].sort();
 
-  return (
-    <Page>
+  const entered: BoardRow[] = allTests
+    .filter((t) => t.entered)
+    .map((test) => {
+      const state = stateOf(test.points.at(-1)!, today);
+      return {
+        slug: test.slug,
+        search: [test.name, ...test.points.map((p) => p.printedName), "measured by you entered"].join(" ").toLowerCase(),
+        state,
+        date: test.points.at(-1)!.date,
+        row: <ResultRow test={test} state={state} />,
+      };
+    });
+
+  const intro = (
+    <>
       <Today serverNow={serverNow} className="mb-2 text-[13.5px] text-faint" />
       <Title
         subtitle={
@@ -292,51 +220,56 @@ export default async function Home() {
       >
         <Greeting serverNow={serverNow} name={firstName} />
       </Title>
-      {newest ? (
+      {rx ? (
+        <PrescriptionSentence news={rx} today={today} />
+      ) : newest ? (
         <Sentence newest={newest} today={today} noTrends={noTrends} />
       ) : (
-        <p className="mt-4 max-w-[660px] text-[17px] leading-[1.5] text-muted-foreground sm:text-[19px]">
-          Your reports so far have no lab results. Upload a lab report to see each result against its range.
-        </p>
+        <p className={LEAD}>Your reports so far have no lab results. Upload a lab report to see each result against its range.</p>
       )}
       <AskBox placeholder="Ask about your records" className="mt-6 max-w-[660px]" />
+      <DueSoon items={due} serverNow={serverNow} />
+    </>
+  );
 
-      <div className="mt-8 grid items-start gap-4 sm:mt-10 lg:grid-cols-12 lg:gap-5">
-        {tests.length > 0 ? (
-          <>
-            <OutsideNow groups={groups} counts={counts} className="lg:col-span-7 lg:row-span-2" />
-            <CountTile counts={counts} className="lg:col-span-5" />
-            <ComingUp items={upcoming} serverNow={serverNow} className="lg:col-span-5" />
-          </>
-        ) : (
-          <>
-            <section aria-label="Upload a lab report" className="tile p-5 sm:px-[26px] sm:py-6 lg:col-span-7">
-              <h2 className="text-base font-medium tracking-[-0.012em]">Results</h2>
-              <p className="mt-2 text-[15px] text-muted-foreground">Each result from a lab report shows here, against the range the lab printed.</p>
-              <Button asChild className="mt-4 gap-2">
-                <Link href="/reports/upload">
-                  <Upload className="h-4 w-4" aria-hidden />
-                  Upload a report
-                </Link>
-              </Button>
-            </section>
-            <ComingUp items={upcoming} serverNow={serverNow} className="lg:col-span-5" />
-          </>
-        )}
-      </div>
-
-      {groups.length > 0 && (
-        <section aria-label="By body system" className="mt-8 sm:mt-10">
-          <TileHead title="By body system" aside="Each opens its results" />
-          <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-[repeat(auto-fit,minmax(128px,1fr))] lg:gap-4">
-            {groups.map((g) => (
-              <li key={g.system.key}>
-                <SystemTile g={g} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+  return (
+    <Page>
+      <HomeBoard
+        intro={intro}
+        groups={groups.filter((g) => g.system.key !== "entered").map(boardGroup)}
+        measured={{
+          rows: [...vitalRows(vitals), ...entered],
+          actions: (
+            <>
+              <AddVitals className="max-sm:h-11" />
+              <AddResult testNames={names} size="sm" className="max-sm:h-11" />
+            </>
+          ),
+          entries: vitals.length ? <VitalsEntries vitals={vitals} /> : null,
+        }}
+        oldLine={<OldLine groups={groups} outNow={counts.out} />}
+        inRangeLine={counts.ranged ? `${counts.inRange} of ${counts.ranged} in range` : null}
+        noneOutside={
+          counts.old
+            ? "None from the past year."
+            : counts.ranged
+              ? "None of your latest results are outside range."
+              : tests.length
+                ? "None of your results had a range printed."
+                : "No lab results yet. Upload a lab report to see each result against its range."
+        }
+      />
+      <p className="mt-10 max-w-[760px] text-[13px] leading-[1.5] text-faint">
+        3D anatomy: Kristen Browne and Heidi Schlehlein,{" "}
+        <a href="https://humanatlas.io/3d-reference-library" className={quietLink} target="_blank" rel="noopener noreferrer">
+          Human Reference Atlas (HuBMAP)
+        </a>
+        ,{" "}
+        <a href="https://creativecommons.org/licenses/by/4.0/" className={quietLink} target="_blank" rel="noopener noreferrer">
+          CC BY 4.0
+        </a>
+        . Simplified for the web.
+      </p>
     </Page>
   );
 }

@@ -20,6 +20,8 @@ export const BROWSER_COPY_KEYS = [
   "alephra.cart",
   "alephra.vitalsNotes",
   "alephra.migrated",
+  // Which body Home shows: not health data, but it says something about the person, so it goes with them.
+  "alephra.body",
 ];
 
 /**

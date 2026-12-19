@@ -59,7 +59,7 @@ function enteredFlag(value: number, min: number | null, max: number | null): Fla
   return "normal";
 }
 
-type Prescription = { id: string; date: string; by: string; medicines: PrescribedMedicine[] };
+export type Prescription = { id: string; date: string; by: string; medicines: PrescribedMedicine[] };
 
 export type Results = {
   tests: TestHistory[];
@@ -68,6 +68,8 @@ export type Results = {
   medicines: MedicineSpan[];
   /** The most recent report with medicines on it. */
   latestPrescription: Prescription | null;
+  /** Every report with medicines on it, oldest first. */
+  prescriptions: Prescription[];
 };
 
 /** Loaded once per request: the Results layout and page share it. */
@@ -132,5 +134,6 @@ export const loadResults = cache(async (email: string): Promise<Results> => {
   );
 
   const latestPrescription = prescriptions.reduce<Prescription | null>((a, p) => (!a || p.date > a.date ? p : a), null);
-  return { tests, reportCount, medicines: medicineSpans(prescriptions), latestPrescription };
+  prescriptions.sort((a, b) => a.date.localeCompare(b.date));
+  return { tests, reportCount, medicines: medicineSpans(prescriptions), latestPrescription, prescriptions };
 });

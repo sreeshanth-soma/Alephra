@@ -1,4 +1,4 @@
-import { FileText, Home, MessageCircle, Pill, TrendingUp, type LucideIcon } from "lucide-react";
+import { FileText, Home, MessageCircle, Pill, type LucideIcon } from "lucide-react";
 
 export type NavItem = {
   label: string;
@@ -8,17 +8,17 @@ export type NavItem = {
   match: string[];
 };
 
-// The desktop menu, in order. Care holds medicines, reminders, appointments and vitals. Voice is Ask's microphone.
+// The desktop menu, in order. Home holds every result (a test's own page sits under it) and your vitals; Care holds
+// medicines, reminders and appointments. Voice is Ask's microphone.
 export const NAV: NavItem[] = [
-  { label: "Home", href: "/dashboard", icon: Home, match: ["/dashboard"] },
-  { label: "Results", href: "/results", icon: TrendingUp, match: ["/results"] },
+  { label: "Home", href: "/dashboard", icon: Home, match: ["/dashboard", "/results"] },
   { label: "Reports", href: "/reports", icon: FileText, match: ["/reports"] },
   { label: "Ask", href: "/ask", icon: MessageCircle, match: ["/ask"] },
   { label: "Care", href: "/care", icon: Pill, match: ["/care"] },
 ];
 
-/** The phone tab bar puts Ask in the middle, under the thumb. */
-export const PHONE_TABS: NavItem[] = ["Home", "Results", "Ask", "Reports", "Care"].map((l) => NAV.find((i) => i.label === l)!);
+/** The phone tab bar puts Ask next to Home, under the thumb. */
+export const PHONE_TABS: NavItem[] = ["Home", "Ask", "Reports", "Care"].map((l) => NAV.find((i) => i.label === l)!);
 
 const under = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(prefix + "/");
 

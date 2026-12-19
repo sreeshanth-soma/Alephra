@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useTheme } from "next-themes";
@@ -27,14 +27,20 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { prescriptionStorage } from "@/lib/prescription-storage";
 import { BROWSER_COPY_KEYS, signOutAndForget } from "@/lib/sign-out";
+import { readBody, saveBody, type Sex } from "@/lib/body/model";
 import { DeleteAccountDialog } from "./delete-account-dialog";
 
-/** Account menu behind the round avatar: theme, clearing this device's saved entries, deleting the account, and sign-out. */
+/**
+ * Account menu behind the round avatar: which body Home shows, theme, clearing this device's saved entries, deleting the
+ * account, and sign-out.
+ */
 export function AccountMenu() {
   const { data: session, status } = useSession();
   const { theme, setTheme } = useTheme();
   const [confirmClear, setConfirmClear] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [body, setBody] = useState<Sex>("f");
+  useEffect(() => setBody(readBody()), []);
 
   if (status === "loading") return <span className="block h-10 w-10 rounded-full bg-surface-2" aria-hidden />;
   if (!session?.user)
@@ -65,6 +71,18 @@ export function AccountMenu() {
             {name && <div className="font-medium text-foreground">{name}</div>}
             {email && <div className="truncate text-muted-foreground">{email}</div>}
           </DropdownMenuLabel>
+          <DropdownMenuSeparator className="bg-border" />
+          <DropdownMenuLabel className="px-3 pb-0.5 pt-1.5 text-xs font-medium text-faint">Body on Home, this browser only</DropdownMenuLabel>
+          <DropdownMenuRadioGroup
+            value={body}
+            onValueChange={(v) => {
+              setBody(v as Sex);
+              saveBody(v as Sex);
+            }}
+          >
+            <DropdownMenuRadioItem value="f">Female</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="m">Male</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
           <DropdownMenuSeparator className="bg-border" />
           <DropdownMenuLabel className="px-3 pb-0.5 pt-1.5 text-xs font-medium text-faint">Theme</DropdownMenuLabel>
           <DropdownMenuRadioGroup value={theme ?? "system"} onValueChange={setTheme}>

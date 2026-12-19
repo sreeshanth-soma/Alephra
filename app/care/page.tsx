@@ -6,7 +6,6 @@ import { Appointments } from "@/components/care/appointments";
 import { BrowserOnly } from "@/components/care/browser-only";
 import { Medicines } from "@/components/care/medicines";
 import { Reminders } from "@/components/care/reminders";
-import { Vitals } from "@/components/care/vitals";
 
 export const metadata: Metadata = { title: "Care | Alephra" };
 export const dynamic = "force-dynamic";
@@ -15,7 +14,6 @@ const SECTIONS = [
   ["medicines", "Medicines"],
   ["reminders", "Reminders"],
   ["appointments", "Appointments"],
-  ["vitals", "Vitals"],
 ] as const;
 
 export default async function CarePage() {
@@ -26,7 +24,7 @@ export default async function CarePage() {
 
   return (
     <Page className="max-w-[920px]">
-      <PageHeader title="Care" description="Your medicines, reminders, appointments and vitals." />
+      <PageHeader title="Care" description="Your medicines, reminders and appointments. Vitals are on Home, under Measured by you." />
       <nav aria-label="On this page" className="-mt-2 mb-8 flex flex-wrap gap-x-5 sm:-mt-4">
         {SECTIONS.map(([id, label]) => (
           <a
@@ -43,7 +41,6 @@ export default async function CarePage() {
       <Medicines prescribed={care.prescribed} added={care.added} entered={care.entered} stock={care.stock} today={today} />
       <Reminders reminders={care.reminders} />
       <Appointments appointments={care.appointments} now={now} today={today} />
-      <Vitals vitals={care.vitals} />
     </Page>
   );
 }

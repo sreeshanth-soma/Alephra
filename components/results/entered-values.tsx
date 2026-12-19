@@ -143,7 +143,7 @@ export function DeleteEntered({ id, description, isLast }: { id: string; descrip
     try {
       const res = await fetch(`/api/labs?id=${encodeURIComponent(id)}`, { method: "DELETE" });
       if (!res.ok) throw new Error();
-      if (isLast) window.location.replace("/results");
+      if (isLast) window.location.replace("/dashboard?show=you");
       else router.refresh();
     } catch {
       setError("Couldn't delete it. Try again.");

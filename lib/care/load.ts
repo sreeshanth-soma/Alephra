@@ -32,6 +32,7 @@ export type CareAppointment = {
   time?: string;
   sort: number;
 };
+/** A vitals entry. Vitals moved from Care to Home ("Measured by you") on 19 Dec 2026; see lib/reports/overview.ts. */
 export type CareVital = {
   id: string;
   date: string;
@@ -56,7 +57,7 @@ function parseJson<T>(text: string | null | undefined, fallback: T): T {
 const asText = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
 export async function loadCare(email: string) {
-  const [{ latestPrescription }, added, entered, medicineData, reminders, appointments, visits, vitals] = await Promise.all([
+  const [{ latestPrescription }, added, entered, medicineData, reminders, appointments, visits] = await Promise.all([
     loadResults(email),
     prisma.medication.findMany({ where: { userEmail: email }, orderBy: { createdAt: "desc" } }),
     prisma.prescription.findMany({ where: { userEmail: email }, orderBy: { prescriptionDate: "desc" } }),
@@ -64,7 +65,6 @@ export async function loadCare(email: string) {
     prisma.reminder.findMany({ where: { user: { email } }, orderBy: { reminderTime: "asc" } }),
     prisma.appointment.findMany({ where: { user: { email } }, orderBy: { startTime: "asc" } }),
     prisma.carePlanAppointment.findMany({ where: { userEmail: email } }),
-    prisma.vital.findMany({ where: { user: { email } }, orderBy: [{ date: "desc" }, { createdAt: "desc" }] }),
   ]);
 
   const stockByName: Record<string, Stock> = {};
@@ -121,16 +121,6 @@ export async function loadCare(email: string) {
         sort: Date.parse(`${v.date}T${/^\d{2}:\d{2}$/.test(v.time) ? v.time : "00:00"}:00Z`) || 0,
       })),
     ].sort((a, b) => a.sort - b.sort),
-    vitals: vitals.map((v): CareVital => ({
-      id: v.id,
-      date: day(v.date),
-      heartRate: v.heartRate,
-      spo2: v.spo2,
-      systolic: v.bpSystolic,
-      diastolic: v.bpDiastolic,
-      weight: v.weight,
-      temperature: v.temperature,
-    })),
   };
 }
 
