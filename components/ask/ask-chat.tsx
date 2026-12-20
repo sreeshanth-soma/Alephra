@@ -259,7 +259,7 @@ export function AskChat({
   const report = reports.find((r) => r.id === scope);
 
   return (
-    <div className="flex h-[calc(100dvh-152px)] flex-col lg:h-screen">
+    <div className="flex h-[calc(100dvh-152px)] flex-col lg:h-[calc(100dvh-var(--bar))]">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-8 sm:py-5 lg:px-11">
         <h1 className="sr-only font-serif text-[28px] font-normal leading-none tracking-[-0.015em] sm:not-sr-only">Ask</h1>
         <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">

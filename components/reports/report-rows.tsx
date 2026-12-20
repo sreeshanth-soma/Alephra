@@ -43,7 +43,10 @@ export function ReportRows({ reports, withYear = false }: { reports: ReportListI
               href={`/reports/${r.id}`}
               className={cn(
                 "relative -mx-3 grid items-center gap-x-3.5 gap-y-2 rounded-2xl px-3 py-[13px] hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                withYear ? "grid-cols-[92px_minmax(0,1fr)] sm:grid-cols-[104px_minmax(0,1fr)_auto]" : "grid-cols-[64px_minmax(0,1fr)] sm:grid-cols-[64px_minmax(0,1fr)_auto]",
+                // From lg the lab gets its own column, so a row reads across: day, report, lab, what it holds.
+                withYear
+                  ? "grid-cols-[92px_minmax(0,1fr)] sm:grid-cols-[104px_minmax(0,1fr)_auto] lg:grid-cols-[104px_minmax(0,1.3fr)_minmax(0,1fr)_auto]"
+                  : "grid-cols-[64px_minmax(0,1fr)] sm:grid-cols-[64px_minmax(0,1fr)_auto] lg:grid-cols-[64px_minmax(0,1.3fr)_minmax(0,1fr)_auto]",
                 // A hairline between rows, hidden behind a hovered row.
                 i > 0 && "before:absolute before:inset-x-3 before:top-0 before:h-px before:bg-border hover:before:opacity-0",
               )}
@@ -53,8 +56,9 @@ export function ReportRows({ reports, withYear = false }: { reports: ReportListI
               </span>
               <span className="min-w-0">
                 <span className="block font-medium">{r.title}</span>
-                {where && <span className="block text-[13px] text-faint">{capitalize(where)}</span>}
+                {where && <span className="block text-[13px] text-faint lg:hidden">{capitalize(where)}</span>}
               </span>
+              <span className="min-w-0 truncate text-[13.5px] text-faint max-lg:hidden">{capitalize(where)}</span>
               <span className="max-sm:col-start-2 sm:justify-self-end">
                 <Status r={r} />
               </span>

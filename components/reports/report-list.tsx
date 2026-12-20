@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { ReportListItem } from "@/lib/reports/records";
 import { formatDate, plural, type ReportKind } from "@/lib/reports/format";
@@ -11,9 +11,9 @@ import { cn } from "@/lib/utils";
 import { UploadDropBox } from "./drop-box";
 import { KINDS, ReportRows } from "./report-rows";
 
-function YearTile({ year, reports, className }: { year: string; reports: ReportListItem[]; className?: string }) {
+function YearTile({ year, reports }: { year: string; reports: ReportListItem[] }) {
   return (
-    <section aria-label={year} className={cn("tile mb-3 break-inside-avoid px-5 pb-3 pt-5 sm:mb-5 sm:px-[26px] sm:pt-6", className)}>
+    <section aria-label={year} className="tile mb-3 px-5 pb-3 pt-5 sm:mb-5 sm:px-[26px] sm:pt-6">
       <div className="mb-2 flex items-baseline justify-between">
         <h2 className="text-[38px] font-light leading-[0.9] tracking-[-0.05em] tabular-nums sm:text-[44px]">{year}</h2>
         <span className="text-[13.5px] text-faint">{plural(reports.length, "report")}</span>
@@ -23,10 +23,10 @@ function YearTile({ year, reports, className }: { year: string; reports: ReportL
   );
 }
 
-/** Phones: years after the latest fold to one line each, with what they hold; a tap opens one. */
+/** Years after the latest fold to one line each, with what they hold; a tap opens one. */
 function FoldedYears({ years, onOpen }: { years: { year: string; reports: ReportListItem[] }[]; onOpen: (year: string) => void }) {
   return (
-    <div className="tile mb-3 px-5 py-1.5 sm:hidden">
+    <div className="tile mb-3 px-5 py-1.5 sm:mb-5 sm:px-[26px]">
       {years.map(({ year, reports }, i) => {
         const flagged = reports.filter((r) => r.outOfRange > 0).length;
         const labs = reports.some((r) => r.inRange + r.outOfRange > 0);
@@ -87,7 +87,7 @@ export function ReportList({ reports }: { reports: ReportListItem[] }) {
     if (years.at(-1)?.year === y) years.at(-1)!.reports.push(r);
     else years.push({ year: y, reports: [r] });
   }
-  // On phones only the latest year is open unless the list is filtered; folded years in a row share one tile.
+  // Only the latest year is open unless the list is filtered; folded years in a row share one tile.
   const isOpen = (y: string, i: number) => filtering || i === 0 || opened.includes(y);
   type Year = (typeof years)[number];
   const blocks: ({ open: true; year: Year } | { open: false; years: Year[] })[] = [];
@@ -165,17 +165,12 @@ export function ReportList({ reports }: { reports: ReportListItem[] }) {
         </div>
       )}
 
-      <div className="lg:columns-2 lg:gap-5">
+      <div>
         {blocks.map((b) =>
           b.open ? (
             <YearTile key={b.year.year} year={b.year.year} reports={b.year.reports} />
           ) : (
-            <Fragment key={`fold-${b.years[0].year}`}>
-              {b.years.map((y) => (
-                <YearTile key={y.year} year={y.year} reports={y.reports} className="max-sm:hidden" />
-              ))}
-              <FoldedYears years={b.years} onOpen={(y) => setOpened((o) => [...o, y])} />
-            </Fragment>
+            <FoldedYears key={`fold-${b.years[0].year}`} years={b.years} onOpen={(y) => setOpened((o) => [...o, y])} />
           ),
         )}
       </div>

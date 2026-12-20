@@ -44,7 +44,7 @@ Sections that only repeat another page, or that are empty most of the time, go.
 | 2 | **What changed,** one sentence about the newest report. For a lab report: "Your kidney function test and urine routine report from 24 Nov has 3 results outside range. Creatinine has gone up at every test since January 2023, from 0.92 to 1.41 mg/dL." For a prescription: "Your prescription from Dr. Kavitha Reddy on 2 Mar adds vitamin D3, weekly for 8 weeks." Then Open the report. | People come when a new report arrives. | Lab sentence exists; the prescription sentence is computed |
 | 3 | **Ask box.** | Asking is the main thing to do after reading. | Exists |
 | 4 | **Due soon:** a medicine marked running low, reminders in the next 7 days, and an appointment in the next 14 days. Hidden when nothing is due. | It's what needs doing, not just reading. Hidden when empty because most people don't use Care, and an empty box on Home is clutter. | Exists as Coming up; hiding it and adding the running-low medicines is computed |
-| 5 | **Your results:** the 3D body, search, chips (Outside range, All tests, each body system, Measured by you) and the list. Outside range is picked when Home opens. It shows the results outside range with their change, then the quiet line for CRP and Widal. Above the chips: "67 of 73 in range". | Every number lives here now. The body shows where the problems are and is a way into them. | Exists, from Results; the body is new |
+| 5 | **Your results:** the 3D body, search, chips (Outside range, All tests, each body system, Measured by you) and the list. Outside range is picked when Home opens. It shows the results outside range with their change, then the quiet line for CRP and Widal. Above the chips: "67 of 73 in range". | Every number lives here now. The body shows where the problems are and is a way into them: every organ shows its latest results, pointing at one names it, and tapping one shows its tests. Systems that aren't one organ are chips under the body. | Exists, from Results; the body is new |
 
 **Cut from Home:**
 - **The big 67/73 tile:** it becomes one line above the results. An in-range total mixes urine colour with creatinine and doesn't change what anyone does. The status line and the Outside range list say what matters.
@@ -62,7 +62,7 @@ Sections that only repeat another page, or that are empty most of the time, go.
 |---|---|---|---|
 | 1 | **Upload** (the drop box). | The place people expect it. | Exists |
 | 2 | **Find:** search, and kind chips (Lab tests, Prescriptions, Scans, Hospital stays). | 40 reports is too many to scroll. | Exists |
-| 3 | **The list by year.** Each row has the date, the title, the lab or doctor, and one outcome: "3 of 20 outside range", "4 medicines" or "Findings". Older years fold on phones. | The archive. | Exists |
+| 3 | **The list by year.** Each row has the date, the title, the lab or doctor, and one outcome: "3 of 20 outside range", "4 medicines" or "Findings". One full-width list; older years fold to one line each. | The archive. | Exists |
 | 4 | **Shared links:** every link that still works, which report it opens, when it stops, how many views, and Stop. | Trust: you can see who can open your records, in one place. | Computed: the share-links service already returns them all; today they only show per report |
 
 **Cut from Reports:**

@@ -222,6 +222,15 @@
   .tile-out {
     box-shadow: var(--shadow), inset 0 0 0 1.5px color-mix(in srgb, var(--out) 50%, transparent);
   }
+  /* The desktop top bar's height: it stays in view, so sticky columns and jump links sit below it. */
+  :root {
+    --bar: 78px;
+  }
+  @media (min-width: 1024px) {
+    html {
+      scroll-padding-top: calc(var(--bar) + 16px);
+    }
+  }
   /* Home: on phones one column, the body between "Your results" and the chips; from lg the body has its own
      column on the left, staying in view while the results scroll. */
   .home-grid {

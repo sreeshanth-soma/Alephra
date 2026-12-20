@@ -96,5 +96,31 @@ export const BODY: Record<Sex, { height: number; anchors: Record<Organ, Point> }
   },
 };
 
-/** One lit system: its organ, its colour, and the words on its label. */
-export type Lit = { key: SystemKey; organ: Organ; tone: "out" | "old" | "in"; name: string; count: string };
+/** The organs drawn on the body, each tappable; the thyroid is a dot at the neck. */
+export const ORGANS = ["kidneys", "heart", "liver", "pancreas", "blood", "thyroid"] as const;
+export type BodyOrgan = (typeof ORGANS)[number];
+
+/** The organ a tapped mesh belongs to. */
+export const ORGAN_OF_MESH: Record<string, BodyOrgan> = { kidneys: "kidneys", heart: "heart", liver: "liver", pancreas: "pancreas", vessels: "blood" };
+
+/** The systems each organ can open, in order of preference. */
+export const SYSTEMS_OF_ORGAN = (organ: BodyOrgan): SystemKey[] => (organ === "thyroid" ? ["thyroid"] : SYSTEMS_OF_MESH[MESHES_OF[organ][0]]);
+
+/** What an organ with no tests says when it is pointed at. */
+export const NO_TESTS: Record<BodyOrgan, string> = {
+  kidneys: "No kidney or urine tests in your reports yet",
+  heart: "No heart or cholesterol tests in your reports yet",
+  liver: "No liver tests in your reports yet",
+  pancreas: "No blood sugar or pancreas tests in your reports yet",
+  blood: "No blood count tests in your reports yet",
+  thyroid: "No thyroid tests in your reports yet",
+};
+
+/**
+ * How an organ shows: "out" when any latest result is outside range, "old" when one was outside range over a year
+ * ago and none is now, "in" when all are in range, "plain" for tests with no printed range, null with no tests.
+ */
+export type Tone = "out" | "old" | "in" | "plain";
+
+/** An organ on the body, with the system a tap opens and the words its label shows. */
+export type OrganState = { organ: BodyOrgan; key: SystemKey | null; tone: Tone | null; name: string; words: string };

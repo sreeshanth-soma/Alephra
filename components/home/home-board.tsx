@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ChevronRight, Search } from "lucide-react";
 import type { ResultState, SystemKey } from "@/lib/reports/systems";
-import { ORGAN_OF, SYSTEMS_OF_MESH, type Lit } from "@/lib/body/model";
+import { NO_TESTS, ORGAN_OF, ORGANS, SYSTEMS_OF_ORGAN, type OrganState, type Tone } from "@/lib/body/model";
 import { plural } from "@/lib/reports/format";
 import { Button } from "@/components/ui/button";
 import { Chip, ChipCount, SearchPill } from "@/components/ui/chip";
-import { BodyFigure } from "./body-figure";
+import { BodyFigure, type LooseSystem } from "./body-figure";
 import { cn } from "@/lib/utils";
 
 export type BoardRow = {
@@ -65,13 +65,15 @@ function GroupStatus({ g }: { g: BoardGroup }) {
   return <p className={cn("text-[14.5px]", g.out ? "text-out-text" : g.old ? "text-muted-foreground" : g.ranged ? "text-in-text" : "text-faint")}>{statusWords(g)}</p>;
 }
 
-/** What a lit system's label on the body says. */
+/** What a system's label on the body says. */
 function bodyWords(g: BoardGroup) {
-  if (g.out) return `${g.out} of ${g.ranged} outside range`;
+  if (g.out) return g.ranged === 1 ? "Outside range" : `${g.out} of ${g.ranged} outside range`;
   if (g.old) return `${g.old} outside range, over a year ago`;
-  if (g.ranged) return `All ${g.ranged} in range`;
+  if (g.ranged) return g.ranged === 1 ? "In range" : `All ${g.ranged} in range`;
   return plural(g.rows.length, "test");
 }
+
+const toneOf = (g: BoardGroup): Tone => (g.out ? "out" : g.old ? "old" : g.ranged ? "in" : "plain");
 
 function Folded({ rows, open, onOpen, attention }: { rows: BoardRow[]; open: boolean; onOpen: () => void; attention: number }) {
   const n = rows.length;
@@ -160,8 +162,9 @@ function MeasuredCard({ m, rows, searching }: { m: Measured; rows: BoardRow[]; s
 }
 
 /**
- * Home below the greeting: your results, and the 3D body beside them (above them on phones). The chips pick what the
- * list shows and what the body lights; tapping an organ picks its system. Outside range is picked when Home opens.
+ * Home below the greeting: your results, and the 3D body beside them (above them on phones). Every organ on the body
+ * shows its latest results; tapping one, or its chip, shows that system's tests. Outside range is shown when Home
+ * opens.
  */
 export function HomeBoard({
   intro,
@@ -219,21 +222,32 @@ export function HomeBoard({
     if (v.trim() && filter !== "all") setFilter("all");
   };
 
-  const lit: Lit[] = useMemo(() => {
-    const lite = (g: BoardGroup, tone: Lit["tone"]): Lit => ({ key: g.key, organ: ORGAN_OF[g.key], tone, name: g.name, count: bodyWords(g) });
-    if (filter === "you") return [];
-    if (filter === "out" || filter === "all") return groups.filter((g) => g.out > 0).map((g) => lite(g, "out"));
-    const g = groups.find((x) => x.key === filter);
-    return g ? [lite(g, g.out ? "out" : g.old ? "old" : "in")] : [];
-  }, [filter, groups]);
+  // Every organ on the body shows its latest results; systems that aren't one organ are chips under it.
+  const organs: OrganState[] = useMemo(
+    () =>
+      ORGANS.map((organ) => {
+        const mine = SYSTEMS_OF_ORGAN(organ).flatMap((k) => groups.filter((g) => g.key === k));
+        const g = mine.find((x) => x.out) ?? mine.find((x) => x.old) ?? mine[0];
+        return g ? { organ, key: g.key, tone: toneOf(g), name: g.name, words: bodyWords(g) } : { organ, key: null, tone: null, name: "", words: NO_TESTS[organ] };
+      }),
+    [groups],
+  );
+  const loose: LooseSystem[] = useMemo(
+    () => groups.filter((g) => ORGAN_OF[g.key] === "body").map((g) => ({ key: g.key, name: g.name, tone: toneOf(g), words: bodyWords(g) })),
+    [groups],
+  );
 
-  const pickMesh = (mesh: string) => {
-    const key = SYSTEMS_OF_MESH[mesh]?.find((k) => groups.some((g) => g.key === k));
-    if (key) setFilter(key);
+  // A system picked on the body or by its chip; clearing it goes back to the list shown before.
+  const selected = filter === "out" || filter === "all" || filter === "you" ? null : filter;
+  const before = useRef<Filter>("out");
+  const select = (key: SystemKey | null) => {
+    if (!key) return setFilter(before.current);
+    if (!selected) before.current = filter;
+    setFilter(key);
   };
 
   const chip = (f: Filter, label: string, n: number, out = false) => (
-    <Chip key={f} on={filter === f} onClick={() => setFilter(f)}>
+    <Chip key={f} on={filter === f} onClick={() => (f === "out" || f === "all" || f === "you" ? setFilter(f) : select(f))}>
       {label} <ChipCount on={filter === f} className={out && filter !== f ? "!text-out-text" : ""}>{n}</ChipCount>
     </Chip>
   );
@@ -293,7 +307,7 @@ export function HomeBoard({
             rows={rows}
             open={searching || filter !== "all" || opened.includes(g.key)}
             onOpen={() => setOpened((o) => [...o, g.key])}
-            onPick={filter === "all" ? () => setFilter(g.key) : undefined}
+            onPick={filter === "all" ? () => select(g.key) : undefined}
           />
         ))}
         {showMeasured && <MeasuredCard m={measured} rows={measuredRows} searching={searching} />}
@@ -315,8 +329,8 @@ export function HomeBoard({
         </div>
       </div>
 
-      <div className="mt-3 [grid-area:body] lg:sticky lg:top-4 lg:mt-0 lg:self-start">
-        <BodyFigure lit={lit} onPick={pickMesh} />
+      <div className="mt-3 [grid-area:body] lg:sticky lg:top-[calc(var(--bar)+16px)] lg:mt-0 lg:self-start">
+        <BodyFigure organs={organs} loose={loose} selected={selected} onSelect={select} />
       </div>
 
       <div className="[grid-area:chips]">
