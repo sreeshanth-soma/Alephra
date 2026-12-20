@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { InWord, OutChip } from "@/components/ui/status";
 import { bySection, PanelTile } from "@/components/reports/lab-rows";
 import { DeleteReport, DownloadJson, ShareReport } from "@/components/reports/report-actions";
+import { ReadNow } from "@/components/reports/read-now";
 
 export const metadata: Metadata = { title: "Report | Alephra" };
 export const dynamic = "force-dynamic";
@@ -206,7 +207,8 @@ function RxComparedTile({ c, wide }: { c: PrescriptionChanges & { before: NonNul
 
 export default async function ReportPage({ params }: { params: { id: string } }) {
   const email = await requireEmail(`/reports/${params.id}`);
-  const r = await getReport(email, params.id);
+  // Results are read alongside: a prescription is compared with the one before it. Both share one read of the reports.
+  const [r, results] = await Promise.all([getReport(email, params.id), loadResults(email)]);
   if (!r) notFound();
 
   const exported = r.read
@@ -217,7 +219,7 @@ export default async function ReportPage({ params }: { params: { id: string } })
   const sections = bySection(r.tests);
   const counted = r.inRange + r.outOfRange > 0;
   const labChanges = comparison(r.tests);
-  const lists = r.kind === "prescription" ? await loadResults(email) : null;
+  const lists = r.kind === "prescription" ? results : null;
   const rx = lists ? prescriptionChanges(lists.prescriptions, r.id) : null;
   const rxChanges = rx?.before ? { ...rx, before: rx.before } : null;
   const onCare = !!lists && lists.latestPrescription?.id === r.id;
@@ -274,13 +276,25 @@ export default async function ReportPage({ params }: { params: { id: string } })
         {!r.read && (
           <Tile title="This report hasn't been read into results">
             <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="max-w-[640px] text-muted-foreground">
-                It was saved before Alephra read reports into results, so its values can&apos;t be shown against their
-                ranges. Upload it again to see each result.
-              </p>
-              <Button asChild variant="outline" className="flex-none">
-                <Link href="/reports/upload">Upload again</Link>
-              </Button>
+              {r.hasFile ? (
+                <>
+                  <p className="max-w-[640px] text-muted-foreground">
+                    It was saved before Alephra read reports into results. Alephra can read the file you saved now: each
+                    result is shown against its range and joins your history.
+                  </p>
+                  <ReadNow reportId={r.id} />
+                </>
+              ) : (
+                <>
+                  <p className="max-w-[640px] text-muted-foreground">
+                    It was saved before Alephra read reports into results, so its values can&apos;t be shown against
+                    their ranges. Upload it again to see each result.
+                  </p>
+                  <Button asChild variant="outline" className="flex-none">
+                    <Link href="/reports/upload">Upload again</Link>
+                  </Button>
+                </>
+              )}
             </div>
           </Tile>
         )}

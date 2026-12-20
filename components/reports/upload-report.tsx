@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FileText } from "lucide-react";
 import type { ReportExtraction } from "@/lib/ai/report-schema";
@@ -17,6 +18,7 @@ type State =
   | { step: "choose"; problem?: string }
   | { step: "reading" }
   | { step: "saved"; id: string }
+  | { step: "duplicate"; id: string; savedAt: string }
   | { step: "rejected"; reason: string }
   | { step: "failed"; message: string };
 
@@ -68,6 +70,9 @@ export function UploadReport() {
           await prescriptionStorage.addSavedReport(event.report);
           router.push(`/reports/${event.report.id}`);
           router.refresh();
+        } else if (event.type === "duplicate") {
+          ended = true;
+          setState({ step: "duplicate", id: event.id, savedAt: event.savedAt });
         } else if (event.type === "rejected") {
           ended = true;
           setState({ step: "rejected", reason: event.reason });
@@ -148,6 +153,20 @@ export function UploadReport() {
         <p role="alert" className="mt-3 px-1 text-sm text-out-text">
           {state.problem}
         </p>
+      )}
+
+      {state.step === "duplicate" && (
+        <div role="alert" className="mt-4 flex flex-col gap-3 rounded-[20px] bg-surface-2 px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            <b className="font-medium">
+              You saved this report on {new Date(state.savedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}.
+            </b>{" "}
+            Nothing new was saved.
+          </p>
+          <Button asChild variant="outline" size="sm" className="flex-none">
+            <Link href={`/reports/${state.id}`}>Open it</Link>
+          </Button>
+        </div>
       )}
 
       {(state.step === "rejected" || state.step === "failed") && (

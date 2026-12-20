@@ -7,6 +7,7 @@ import { readReportData } from "@/lib/ai/health-records";
 import { STANDARD_TESTS, testKey, type StandardTestKey } from "@/lib/ai/standard-tests";
 import { reportKind, reportTitle, resultSlug, type Flag, type ReportKind } from "./format";
 import { medicineSpans, type MedicineSpan, type PrescribedMedicine } from "./medicines";
+import { reportRows } from "./records";
 import { ENTERED_PANEL, OTHER_PANEL } from "./systems";
 
 export type ResultPoint = {
@@ -76,17 +77,20 @@ export type Results = {
 /** Loaded once per request: the Results layout and page share it. */
 export const loadResults = cache(async (email: string): Promise<Results> => {
   const [rows, labs] = await Promise.all([
-    prisma.medicalReport.findMany({
-      where: { user: { email } },
-      select: { id: true, reportDate: true, uploadDate: true, extractedData: true, summary: true },
-    }),
+    // Newest saved first: when the same report was saved more than once, its newest copy is the one kept.
+    reportRows(email),
     prisma.lab.findMany({ where: { user: { email } }, orderBy: { date: "asc" } }),
   ]);
 
   const groups = new Map<string, { key: string; points: ResultPoint[] }>();
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
   const add = (key: string, point: ResultPoint) => {
     const g = groups.get(key) ?? { key, points: [] };
-    g.points.push(point);
+    // A report saved twice gives the same result twice on one day: it counts once, as the newest copy.
+    const copy =
+      point.reportId &&
+      g.points.some((p) => p.reportId && p.date === point.date && same(p.value, point.value) && same(p.unit, point.unit) && same(p.source, point.source));
+    if (!copy) g.points.push(point);
     groups.set(key, g);
   };
 
@@ -103,7 +107,9 @@ export const loadResults = cache(async (email: string): Promise<Results> => {
         date, dateIsPrinted: !!data.reportDate, value: t.value, unit: t.unit, refRange: t.refRange, flag: t.flag,
         printedName: t.name, source: data.facility, reportId: row.id, reportTitle: title,
       });
-    if (data.medicines.length)
+    // A prescription saved twice counts once too, as its newest copy.
+    const twice = prescriptions.some((p) => p.date === date && p.by === data.facility && JSON.stringify(p.medicines) === JSON.stringify(data.medicines));
+    if (data.medicines.length && !twice)
       prescriptions.push({ id: row.id, date, by: data.facility, kind: reportKind(data.reportType, data.tests.length), medicines: data.medicines });
   }
 

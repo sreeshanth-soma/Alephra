@@ -177,11 +177,17 @@ function FirstVisit({ firstName, serverNow }: { firstName: string | null; server
 
 export default async function Home() {
   const { email, firstName } = await requireUser("/dashboard");
-  const [{ tests: allTests, latestPrescription, prescriptions }, reports, vitals] = await Promise.all([loadResults(email), listReports(email), loadVitals(email)]);
+  // Everything Home shows, read in one round trip.
+  const [{ tests: allTests, latestPrescription, prescriptions }, reports, vitals, dueFor] = await Promise.all([
+    loadResults(email),
+    listReports(email),
+    loadVitals(email),
+    loadDueSoon(email),
+  ]);
   const serverNow = new Date().toISOString();
   const today = serverNow.slice(0, 10);
   if (!reports.length && !vitals.length && !allTests.length) return <FirstVisit firstName={firstName} serverNow={serverNow} />;
-  const due = await loadDueSoon(email, latestPrescription);
+  const due = dueFor(latestPrescription);
 
   // A test typed in and the same test from a report count once: the newer of the two.
   const tests = newerOfSameName(allTests);

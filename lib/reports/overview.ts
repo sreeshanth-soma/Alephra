@@ -39,7 +39,7 @@ function parseJson<T>(text: string | null | undefined, fallback: T): T {
  * Medicines count only while Care still lists them: on the latest prescription and not finished, or added by hand
  * and not ended.
  */
-export async function loadDueSoon(email: string, prescription: Prescription | null): Promise<DueItem[]> {
+export async function loadDueSoon(email: string) {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   const [stockRow, added, reminders, appointments, visits] = await Promise.all([
@@ -55,39 +55,41 @@ export async function loadDueSoon(email: string, prescription: Prescription | nu
       orderBy: { date: "asc" },
     }),
   ]);
+  // The medicines Care lists depend on the latest prescription, which Home reads at the same time as this.
+  return (prescription: Prescription | null): DueItem[] => {
+    const stock = new Map<string, Stock>();
+    for (const [name, v] of Object.entries(parseJson<Record<string, { status?: string }>>(stockRow?.stock, {})))
+      if (STOCK.includes(v?.status as Stock)) stock.set(name, v.status as Stock);
 
-  const stock = new Map<string, Stock>();
-  for (const [name, v] of Object.entries(parseJson<Record<string, { status?: string }>>(stockRow?.stock, {})))
-    if (STOCK.includes(v?.status as Stock)) stock.set(name, v.status as Stock);
+    const listed = [
+      ...(prescription?.medicines ?? [])
+        .filter((m) => !medicineDetail(m, prescription!.date, today).ended)
+        .map((m) => ({ name: m.name, dose: m.dosage, detail: `Medicine, from the ${formatDate(prescription!.date)} prescription` })),
+      ...added.filter((m) => !m.endDate || m.endDate >= today).map((m) => ({ name: m.name, dose: m.dosage, detail: "Medicine you added" })),
+    ];
+    const medicines = listed.flatMap((m): DueItem[] => {
+      const s = stock.get(m.name);
+      return s === "Low Stock" || s === "Out of Stock" ? [{ kind: "Medicine", title: [m.name, m.dose].filter(Boolean).join(" "), detail: m.detail, stock: s, sort: 0 }] : [];
+    });
 
-  const listed = [
-    ...(prescription?.medicines ?? [])
-      .filter((m) => !medicineDetail(m, prescription!.date, today).ended)
-      .map((m) => ({ name: m.name, dose: m.dosage, detail: `Medicine, from the ${formatDate(prescription!.date)} prescription` })),
-    ...added.filter((m) => !m.endDate || m.endDate >= today).map((m) => ({ name: m.name, dose: m.dosage, detail: "Medicine you added" })),
-  ];
-  const medicines = listed.flatMap((m): DueItem[] => {
-    const s = stock.get(m.name);
-    return s === "Low Stock" || s === "Out of Stock" ? [{ kind: "Medicine", title: [m.name, m.dose].filter(Boolean).join(" "), detail: m.detail, stock: s, sort: 0 }] : [];
-  });
-
-  return [
-    ...medicines,
-    ...[
-      ...reminders.map((r): DueItem => ({ kind: "Reminder", title: r.title, detail: r.description ?? "", at: r.reminderTime.toISOString(), sort: r.reminderTime.getTime() })),
-      ...appointments.map((a): DueItem => ({ kind: "Appointment", title: a.title, detail: a.location ?? "", at: a.startTime.toISOString(), sort: a.startTime.getTime() })),
-      ...visits.map(
-        (v): DueItem => ({
-          kind: "Appointment",
-          title: [v.doctor, v.specialty].filter(Boolean).join(", "),
-          detail: v.location,
-          date: v.date,
-          time: v.time,
-          sort: Date.parse(`${v.date}T${/^\d{2}:\d{2}$/.test(v.time) ? v.time : "00:00"}:00Z`) || 0,
-        }),
-      ),
-    ].sort((a, b) => a.sort - b.sort),
-  ];
+    return [
+      ...medicines,
+      ...[
+        ...reminders.map((r): DueItem => ({ kind: "Reminder", title: r.title, detail: r.description ?? "", at: r.reminderTime.toISOString(), sort: r.reminderTime.getTime() })),
+        ...appointments.map((a): DueItem => ({ kind: "Appointment", title: a.title, detail: a.location ?? "", at: a.startTime.toISOString(), sort: a.startTime.getTime() })),
+        ...visits.map(
+          (v): DueItem => ({
+            kind: "Appointment",
+            title: [v.doctor, v.specialty].filter(Boolean).join(", "),
+            detail: v.location,
+            date: v.date,
+            time: v.time,
+            sort: Date.parse(`${v.date}T${/^\d{2}:\d{2}$/.test(v.time) ? v.time : "00:00"}:00Z`) || 0,
+          }),
+        ),
+      ].sort((a, b) => a.sort - b.sort),
+    ];
+  };
 }
 
 /** Every vitals entry, oldest first. */

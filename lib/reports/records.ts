@@ -1,5 +1,6 @@
 // Reads one user's reports for the Reports pages, on the server. Read-only.
 import "server-only";
+import { cache } from "react";
 import prisma from "@/lib/prisma";
 import { readReportData } from "@/lib/ai/health-records";
 import type { ReportData } from "@/lib/ai/health-context";
@@ -50,14 +51,21 @@ function listItem(row: { id: string; fileName: string; reportDate: Date | null; 
   };
 }
 
-/** Every report, newest first. */
-export async function listReports(email: string): Promise<ReportListItem[]> {
-  const rows = await prisma.medicalReport.findMany({
+/**
+ * A user's reports, newest saved first, read once per request: Home, Reports, one report, Care and Ask each need
+ * them for more than one thing, and each database round trip costs time.
+ */
+export const reportRows = cache((email: string) =>
+  prisma.medicalReport.findMany({
     where: { user: { email } },
     select: { id: true, fileName: true, reportDate: true, uploadDate: true, extractedData: true, summary: true },
     orderBy: { uploadDate: "desc" },
-  });
-  return rows.map(listItem).sort((a, b) => b.date.localeCompare(a.date));
+  }),
+);
+
+/** Every report, newest first. */
+export async function listReports(email: string): Promise<ReportListItem[]> {
+  return (await reportRows(email)).map(listItem).sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export type ReportTest = ReportData["tests"][number] & {
@@ -84,27 +92,23 @@ export type ReportDetail = ReportListItem & {
 
 export async function getReport(email: string, id: string): Promise<ReportDetail | null> {
   const owner = { user: { email } };
-  const row = await prisma.medicalReport.findFirst({
-    where: { id, ...owner },
-    select: {
-      id: true, fileName: true, reportDate: true, uploadDate: true, extractedData: true, summary: true,
-      reportText: true, fileType: true, fileSize: true,
-    },
-  });
+  // One round trip: the report, whether its file is there, and the other reports to compare with.
+  const [row, hasFile, rows] = await Promise.all([
+    prisma.medicalReport.findFirst({
+      where: { id, ...owner },
+      select: {
+        id: true, fileName: true, reportDate: true, uploadDate: true, extractedData: true, summary: true,
+        reportText: true, fileType: true, fileSize: true,
+      },
+    }),
+    // fileUrl holds the whole file, so only ask whether it is there.
+    prisma.medicalReport.count({ where: { id, ...owner, fileUrl: { startsWith: "data:" } } }),
+    reportRows(email),
+  ]);
   if (!row) return null;
   const data = readReportData(row.extractedData, row.summary);
   const item = listItem(row);
-
-  const [hasFile, others] = await Promise.all([
-    // fileUrl holds the whole file, so only ask whether it is there.
-    prisma.medicalReport.count({ where: { id, ...owner, fileUrl: { startsWith: "data:" } } }),
-    data?.tests.length
-      ? prisma.medicalReport.findMany({
-          where: { ...owner, id: { not: id } },
-          select: { reportDate: true, uploadDate: true, extractedData: true, summary: true },
-        })
-      : Promise.resolve([]),
-  ]);
+  const others = data?.tests.length ? rows.filter((r) => r.id !== id) : [];
 
   // The latest earlier result of each test, grouped the way chat groups them.
   const earlier = new Map<string, NonNullable<ReportTest["previous"]>>();

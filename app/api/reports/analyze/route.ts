@@ -15,15 +15,21 @@ const MAX_BYTES = 4 * 1024 * 1024;
 const TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
 
 /**
- * POST /api/reports/analyze (multipart, field `file`): reads the report with one streamed model call, saves it,
- * and streams progress as newline-delimited JSON, one AnalyzeEvent per line.
+ * POST /api/reports/analyze (multipart): reads a report with one streamed model call, saves it, and streams progress
+ * as newline-delimited JSON, one AnalyzeEvent per line.
+ * - Field `file`: a new report. A file already saved to this account isn't read again: the reply is "duplicate".
+ * - Field `reportId`: a report saved before Alephra read reports into results. Its stored file is read, and the
+ *   same report is filled in.
  * Replaces the browser-driven chain extractreportgemini -> summarize-report -> extract-medicines -> index-report.
  */
 export type AnalyzeEvent =
   | { type: "tests"; rows: ReportExtraction["tests"] } // newly completed test rows, in order
   | { type: "done"; report: ClientReport } // saved
+  | { type: "duplicate"; id: string; savedAt: string } // this file is already saved; nothing read or saved
   | { type: "rejected"; reason: string } // not a medical report; nothing saved
   | { type: "error"; message: string };
+
+const NDJSON = { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" };
 
 export async function POST(req: Request) {
   const user = await sessionUser();
@@ -31,13 +37,42 @@ export async function POST(req: Request) {
 
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");
-  if (!(file instanceof File)) return fail(400, "bad_request", "Attach the report as the `file` field.");
-  if (!TYPES.includes(file.type)) return fail(415, "unsupported_type", "Upload a PDF, JPEG, PNG or WebP file.");
-  if (file.size > MAX_BYTES) return fail(413, "too_large", "The file must be smaller than 4 MB.");
+  const reportId = form?.get("reportId");
+
+  // What is read: the uploaded file, or the file stored with an earlier report.
+  let source: { data: Uint8Array; type: string; name: string; size: number; reportId?: string };
+  if (typeof reportId === "string" && reportId) {
+    const row = await prisma.medicalReport.findFirst({
+      where: { id: reportId, user: { email: user.email } },
+      select: { id: true, fileName: true, fileUrl: true },
+    });
+    if (!row) return fail(404, "not_found", "That report isn't in your account.");
+    const stored = fromDataUrl(row.fileUrl);
+    if (!stored) return fail(409, "no_file", "This report has no saved file to read. Upload it again.");
+    if (!TYPES.includes(stored.type)) return fail(415, "unsupported_type", "This report's file can't be read. Upload it again as a PDF or photo.");
+    source = { ...stored, name: row.fileName, size: stored.data.byteLength, reportId: row.id };
+  } else {
+    if (!(file instanceof File)) return fail(400, "bad_request", "Attach the report as the `file` field.");
+    if (!TYPES.includes(file.type)) return fail(415, "unsupported_type", "Upload a PDF, JPEG, PNG or WebP file.");
+    if (file.size > MAX_BYTES) return fail(413, "too_large", "The file must be smaller than 4 MB.");
+    source = { data: new Uint8Array(await file.arrayBuffer()), type: file.type, name: file.name, size: file.size };
+
+    // The same file saved again would count every result twice. Checked before the daily limit: it isn't a read.
+    const copy = await prisma.medicalReport.findFirst({
+      where: { user: { email: user.email }, fileSize: source.size, fileUrl: toDataUrl(source) },
+      select: { id: true, uploadDate: true },
+      orderBy: { uploadDate: "desc" },
+    });
+    if (copy) {
+      const event: AnalyzeEvent = { type: "duplicate", id: copy.id, savedAt: copy.uploadDate.toISOString() };
+      return new Response(JSON.stringify(event) + "\n", { headers: NDJSON });
+    }
+  }
+
   const limited = await overDailyLimit(user.email, "report");
   if (limited) return limited;
 
-  const data = new Uint8Array(await file.arrayBuffer());
+  const { data } = source;
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream<Uint8Array>({
@@ -50,7 +85,7 @@ export async function POST(req: Request) {
         }
       };
       try {
-        const result = extractReport(data, file.type, req.signal);
+        const result = extractReport(data, source.type, req.signal);
         let sent = 0;
         for await (const partial of result.partialOutputStream) {
           const tests = partial?.tests ?? [];
@@ -74,28 +109,41 @@ export async function POST(req: Request) {
           console.error("reports/analyze: descriptor embedding failed:", err);
           return null;
         });
-        const owner = await prisma.user.upsert({
-          where: { email: user.email },
-          update: {},
-          create: { email: user.email, name: user.name, image: user.image },
-        });
         const { summary, isMedicalReport, rejectReason, ...extracted } = report;
-        const saved = await prisma.medicalReport.create({
-          data: {
-            userId: owner.id,
-            fileName: file.name,
-            // Still stored inline, as before, until Blob Storage is set up.
-            fileUrl: `data:${file.type};base64,${Buffer.from(data).toString("base64")}`,
-            fileType: file.type,
-            fileSize: file.size,
-            reportText: reportToContext(report), // what chat reads: the flagged table, medicines, summary
-            summary,
-            extractedData: JSON.stringify(extracted), // reportType, reportDate, facility, tests, medicines
-            reportDate: parseDate(report.reportDate) ?? new Date(),
-            category: "General",
-            status: "processed",
-          },
-        });
+        const read = {
+          reportText: reportToContext(report), // what chat reads: the flagged table, medicines, summary
+          summary,
+          extractedData: JSON.stringify(extracted), // reportType, reportDate, facility, tests, medicines
+          status: "processed",
+        };
+        let saved;
+        if (source.reportId) {
+          // An earlier report, read now: it keeps its file and name. Its date becomes the printed one, if there is one.
+          const printed = parseDate(report.reportDate);
+          saved = await prisma.medicalReport.update({
+            where: { id: source.reportId },
+            data: { ...read, ...(printed && { reportDate: printed }) },
+          });
+        } else {
+          const owner = await prisma.user.upsert({
+            where: { email: user.email },
+            update: {},
+            create: { email: user.email, name: user.name, image: user.image },
+          });
+          saved = await prisma.medicalReport.create({
+            data: {
+              ...read,
+              userId: owner.id,
+              fileName: source.name,
+              // Still stored inline, as before, until Blob Storage is set up.
+              fileUrl: toDataUrl(source),
+              fileType: source.type,
+              fileSize: source.size,
+              reportDate: parseDate(report.reportDate) ?? new Date(),
+              category: "General",
+            },
+          });
+        }
         send({ type: "done", report: toClientReport(saved) });
 
         const bytes = await descriptorEmbedding;
@@ -117,9 +165,17 @@ export async function POST(req: Request) {
     },
   });
 
-  return new Response(stream, {
-    headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
-  });
+  return new Response(stream, { headers: NDJSON });
+}
+
+/** How a report's file is stored. */
+const toDataUrl = (f: { type: string; data: Uint8Array }) => `data:${f.type};base64,${Buffer.from(f.data).toString("base64")}`;
+
+/** A stored data: URL -> its bytes and type, or null when there is no file. */
+function fromDataUrl(url: string | null) {
+  const m = url?.match(/^data:([^;,]+);base64,/);
+  if (!url || !m) return null;
+  return { type: m[1], data: new Uint8Array(Buffer.from(url.slice(m[0].length), "base64")) };
 }
 
 /** "YYYY-MM-DD" from the model -> Date, or null if missing or not a real date. */

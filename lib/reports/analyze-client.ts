@@ -50,12 +50,17 @@ export function uploadProblem(file: File): string | null {
 }
 
 /**
- * Sends the file and calls onEvent for each event as it arrives. Resolves when the stream ends; the report is saved
- * once a "done" event has arrived. Returns an error message when the request itself was refused.
+ * Sends the file, or names an earlier report whose saved file is to be read, and calls onEvent for each event as it
+ * arrives. Resolves when the stream ends; the report is saved once a "done" event has arrived. Returns an error
+ * message when the request itself was refused.
  */
-export async function analyzeReport(file: File, onEvent: (event: AnalyzeEvent) => void | Promise<void>): Promise<{ status: number; message: string } | null> {
+export async function analyzeReport(
+  source: File | { reportId: string },
+  onEvent: (event: AnalyzeEvent) => void | Promise<void>,
+): Promise<{ status: number; message: string } | null> {
   const body = new FormData();
-  body.append("file", file);
+  if (source instanceof File) body.append("file", source);
+  else body.append("reportId", source.reportId);
   const response = await fetch("/api/reports/analyze", { method: "POST", body });
   if (!response.ok || !response.body) {
     const data = await response.json().catch(() => null);
