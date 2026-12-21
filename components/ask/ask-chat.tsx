@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUp, Mic, Square, Trash2, Upload, X } from "lucide-react";
+import { ArrowUp, ChevronDown, Mic, Square, Trash2, Upload, X } from "lucide-react";
 import type { ChatEvent } from "@/app/api/chat/route";
 import { formatDate, plural } from "@/lib/reports/format";
 import { cn } from "@/lib/utils";
@@ -105,6 +105,7 @@ export function AskChat({
   const [busy, setBusy] = useState(false);
   const [scope, setScope] = useState(initialReportId);
   const [voiceOpen, setVoiceOpen] = useState(openVoice);
+  const [picking, setPicking] = useState(false);
 
   const busyRef = useRef(false);
   const turnsRef = useRef(turns);
@@ -135,10 +136,10 @@ export function AskChat({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded]);
 
-  // Follow the answer as it arrives, unless the user scrolled up to read.
+  // Follow the answer as it arrives, unless the user scrolled up to read. With no conversation, stay at the title.
   useEffect(() => {
     const el = scroller.current;
-    if (el && stick.current) el.scrollTop = el.scrollHeight;
+    if (el && stick.current && turns.length) el.scrollTop = el.scrollHeight;
   }, [turns, busy]);
 
   // The box grows with the question, up to its max height.
@@ -257,140 +258,236 @@ export function AskChat({
 
   const answering = busy && turns.at(-1)?.role === "user";
   const report = reports.find((r) => r.id === scope);
+  const empty = loaded && turns.length === 0;
+  // Phones show a big microphone in the welcome, so the box doesn't repeat it there, unless the voice settings
+  // above the box have pushed the big one out of view.
+  const bigMic = empty && reports.length > 0;
+  const language = LANGUAGES.find((l) => l.code === voice.settings.language)?.label ?? "English";
 
   return (
-    <div className="flex h-[calc(100dvh-152px)] flex-col lg:h-[calc(100dvh-var(--bar))]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-8 sm:py-5 lg:px-11">
-        <h1 className="sr-only font-serif text-[28px] font-normal leading-none tracking-[-0.015em] sm:not-sr-only">Ask</h1>
-        <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
-          <ScopePicker reports={reports} scope={scope} onChange={chooseScope} />
-          {turns.length > 0 && <ClearConversation onClear={clear} />}
-        </div>
-      </div>
-
-      <div
-        ref={scroller}
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
-        }}
-        className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-8 sm:py-7 lg:px-11"
-      >
-        <div className="mx-auto max-w-[700px]">
-          {loaded && turns.length === 0 && (
-            <Welcome
-              reportCount={reports.length}
-              suggestions={report ? ["What does this report show?", "Is anything in this report outside the range?"] : suggestions}
-              onAsk={(q) => ask(q)}
-              scoped={!!report}
-            />
-          )}
-          {turns.map((t) =>
-            t.role === "user" ? (
-              <p
-                key={t.id}
-                className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-[12px_12px_4px_12px] border bg-card px-3.5 py-2.5 text-[15px] sm:max-w-[78%]"
-              >
-                {t.text}
-              </p>
-            ) : (
-              <div key={t.id} className="mb-7 mt-5">
-                <p className="mb-1.5 text-[12.5px] font-medium text-muted-foreground">Alephra</p>
-                {t.error ? <p className="text-[15px]">{t.text}</p> : <AnswerText text={t.text} />}
-              </div>
-            ),
-          )}
-          <p role="status" className={cn("mb-7 mt-5 text-sm text-muted-foreground", !answering && "sr-only")}>
-            {answering ? "Reading your records" : ""}
-          </p>
-        </div>
-      </div>
-
-      <div className="border-t bg-background px-3 pb-3 pt-3 sm:px-8 sm:pb-4 lg:px-11">
-        <div className="mx-auto max-w-[700px]">
-          {voiceOpen && (
-            <VoiceBar
-              voice={voice}
-              onClose={() => {
-                voice.cancel();
-                voice.stopSpeaking();
-                setVoiceOpen(false);
-              }}
-            />
-          )}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              ask(input);
-            }}
-            className="flex items-end gap-2 rounded-xl border border-line-strong bg-card p-2 pl-3.5 focus-within:border-muted-foreground"
-          >
-            <label htmlFor="ask-box" className="sr-only">
-              Your question
-            </label>
-            <textarea
-              id="ask-box"
-              ref={box}
-              rows={1}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  ask(input);
+    <div className="h-[calc(100dvh-152px)] lg:grid lg:h-[calc(100dvh-var(--bar))] lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-12 lg:px-10">
+      {/* From lg, what to ask about and the voice settings sit beside the conversation. */}
+      <aside aria-label="Ask settings" className="hidden min-h-0 flex-col gap-4 overflow-y-auto pb-6 pt-6 lg:flex">
+        {reports.length > 0 && <ScopeCard reports={reports} report={report} onAll={() => chooseScope("")} onPick={() => setPicking(true)} />}
+        <section aria-labelledby="voice-title" className="tile px-[22px] pb-4 pt-5">
+          <h2 id="voice-title" className="text-base font-medium tracking-[-0.012em]">
+            Voice
+          </h2>
+          <VoiceSettings voice={voice} />
+          <p className="mt-1.5 text-[12.5px] text-faint">10 languages. Ask in one and the answer comes back in it.</p>
+        </section>
+        <p className="px-1 text-[13px] text-faint">
+          This conversation is kept in this browser only.
+          {turns.length > 0 && (
+            <>
+              {" "}
+              <ClearConversation
+                onClear={clear}
+                trigger={
+                  <button type="button" className="rounded underline decoration-line-strong underline-offset-[3px] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    Clear it
+                  </button>
                 }
+              />
+            </>
+          )}
+        </p>
+      </aside>
+
+      <div className="flex h-full min-h-0 flex-col">
+        <div
+          ref={scroller}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+          }}
+          className="min-h-0 flex-1 overflow-y-auto px-4 pb-3 pt-3 sm:px-8 sm:pb-5 lg:px-0 lg:pt-6"
+        >
+          <div className="mx-auto flex min-h-full max-w-[760px] flex-col lg:mx-0">
+            <h1 className="text-[38px] font-normal leading-[1.04] tracking-[-0.045em] sm:text-[44px] lg:text-[54px] lg:leading-[1.02]">
+              Ask
+              <span className="block text-dim">
+                <span className="lg:hidden">{report ? "about this report" : "about your records"}</span>
+                <span className="max-lg:hidden">Answers come only from your records.</span>
+              </span>
+            </h1>
+            <p className="mt-3 text-base text-muted-foreground max-lg:hidden">When your records don&apos;t cover a question, Alephra says so.</p>
+            {(reports.length > 0 || turns.length > 0) && (
+              <div className="mt-3 flex items-center gap-1.5 lg:hidden">
+                {reports.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setPicking(true)}
+                    className="relative inline-flex h-9 min-w-0 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-[13.5px] after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span className="truncate">{report ? `${report.title}, ${formatDate(report.date)}` : `All your records, ${plural(reports.length, "report")}`}</span>
+                    <span className="flex-none text-faint">Change</span>
+                  </button>
+                )}
+                {turns.length > 0 && (
+                  <ClearConversation
+                    onClear={clear}
+                    trigger={
+                      <button
+                        type="button"
+                        className="relative inline-flex h-9 flex-none items-center gap-1.5 rounded-full px-3 text-[13.5px] text-faint after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                        Clear
+                      </button>
+                    }
+                  />
+                )}
+              </div>
+            )}
+
+            {empty && (
+              <Welcome
+                reportCount={reports.length}
+                suggestions={report ? ["What does this report show?", "Is anything in this report outside the range?"] : suggestions}
+                onAsk={(q) => ask(q)}
+                mic={
+                  <div className="mt-auto grid place-items-center gap-1 pt-4 lg:hidden">
+                    <button
+                      type="button"
+                      onClick={micPressed}
+                      disabled={busy || voice.state === "transcribing"}
+                      aria-pressed={voice.state === "listening"}
+                      aria-label={voice.state === "listening" ? "Finish speaking" : "Ask by voice"}
+                      className="grid h-[76px] w-[76px] place-items-center rounded-full bg-pill text-pill-on shadow-[0_0_0_10px_color-mix(in_srgb,hsl(var(--foreground))_6%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-[12px] disabled:opacity-50 aria-pressed:shadow-[0_0_0_10px_color-mix(in_srgb,hsl(var(--foreground))_16%,transparent)]"
+                    >
+                      {voice.state === "listening" ? <Square className="h-6 w-6 fill-current" aria-hidden /> : <Mic className="h-7 w-7" strokeWidth={1.8} aria-hidden />}
+                    </button>
+                    <p className="mt-2 font-medium" aria-hidden>
+                      Ask by voice
+                    </p>
+                    <p className="text-[13.5px] text-faint">
+                      Speak in {language}.{" "}
+                      <button
+                        type="button"
+                        onClick={() => setVoiceOpen(true)}
+                        className="relative rounded underline decoration-line-strong underline-offset-[3px] after:absolute after:-inset-3 after:content-[''] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        Change
+                      </button>
+                    </p>
+                  </div>
+                }
+              />
+            )}
+            {turns.length > 0 && (
+              <div className="mt-6 lg:mt-9">
+                {turns.map((t) =>
+                  t.role === "user" ? (
+                    <div key={t.id} className="mb-3.5 mt-10 flex justify-end first:mt-0">
+                      <p className="tile w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-[22px_22px_6px_22px] px-4 py-[11px] text-[15.5px] sm:max-w-[78%] sm:rounded-[22px_22px_6px_22px]">
+                        <span className="sr-only">You asked: </span>
+                        {t.text}
+                      </p>
+                    </div>
+                  ) : (
+                    <div key={t.id}>
+                      <p className="sr-only">Alephra answered:</p>
+                      {t.error ? <p className="text-[15.5px] text-muted-foreground">{t.text}</p> : <AnswerText text={t.text} />}
+                    </div>
+                  ),
+                )}
+              </div>
+            )}
+            <p role="status" className={cn("mt-5 text-sm text-faint", !answering && "sr-only")}>
+              {answering ? "Reading your records" : ""}
+            </p>
+          </div>
+        </div>
+
+        <div className="px-3 pb-3 pt-2 sm:px-8 sm:pb-4 lg:px-0">
+          <div className="mx-auto max-w-[760px] lg:mx-0">
+            {voiceOpen && (
+              <VoiceBar
+                voice={voice}
+                onClose={() => {
+                  voice.cancel();
+                  voice.stopSpeaking();
+                  voice.setError("");
+                  setVoiceOpen(false);
+                }}
+              />
+            )}
+            <VoiceStatus voice={voice} />
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                ask(input);
               }}
-              placeholder={report ? "Ask about this report" : "Ask about your records"}
-              className="max-h-40 min-h-[28px] flex-1 resize-none self-center bg-transparent py-1.5 text-[15px] leading-6 outline-none placeholder:text-muted-foreground"
-            />
-            <button
-              type="button"
-              onClick={micPressed}
-              disabled={busy || voice.state === "transcribing"}
-              aria-pressed={voice.state === "listening"}
-              aria-label={voice.state === "listening" ? "Finish speaking" : "Ask by voice"}
-              className={cn(
-                "grid h-11 w-11 flex-none place-items-center rounded-[9px] border border-line-strong bg-card text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:h-10 sm:w-10",
-                voice.state === "listening" && "border-primary bg-primary text-primary-foreground",
-              )}
+              className="glass flex min-h-[58px] items-end gap-1 rounded-[29px] py-[7px] pl-[22px] pr-[7px] focus-within:ring-2 focus-within:ring-ring"
             >
-              <Mic className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden />
-            </button>
-            {busy ? (
+              <label htmlFor="ask-box" className="sr-only">
+                Your question
+              </label>
+              <textarea
+                id="ask-box"
+                ref={box}
+                rows={1}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    ask(input);
+                  }
+                }}
+                placeholder={turns.length ? "Ask a follow-up" : report ? "Ask about this report" : "Ask about your records"}
+                className="max-h-40 min-h-11 flex-1 resize-none self-center bg-transparent py-[10px] text-[15px] leading-6 outline-none placeholder:text-faint"
+              />
               <button
                 type="button"
-                onClick={() => abort.current?.abort()}
-                aria-label="Stop answering"
-                className="grid h-11 w-11 flex-none place-items-center rounded-[9px] border border-line-strong bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-10 sm:w-10"
+                onClick={micPressed}
+                disabled={busy || voice.state === "transcribing"}
+                aria-pressed={voice.state === "listening"}
+                aria-label={voice.state === "listening" ? "Finish speaking" : "Ask by voice"}
+                className={cn(
+                  "grid h-11 w-11 flex-none place-items-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
+                  voice.state === "listening" && "bg-pill text-pill-on hover:text-pill-on",
+                  bigMic && !voiceOpen && "max-lg:hidden",
+                )}
               >
-                <Square className="h-3.5 w-3.5 fill-current" aria-hidden />
+                <Mic className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden />
               </button>
-            ) : (
-              <button
-                type="submit"
-                disabled={!input.trim()}
-                aria-label="Send"
-                className="grid h-11 w-11 flex-none place-items-center rounded-[9px] bg-primary text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-40 sm:h-10 sm:w-10"
-              >
-                <ArrowUp className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />
-              </button>
-            )}
-          </form>
-          <p className="mt-2 text-center text-[12.5px] text-muted-foreground">
-            Answers come only from your records. Not medical advice. In an emergency, call 112.
-          </p>
+              {busy ? (
+                <button
+                  type="button"
+                  onClick={() => abort.current?.abort()}
+                  aria-label="Stop answering"
+                  className="grid h-11 w-11 flex-none place-items-center rounded-full bg-pill text-pill-on focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <Square className="h-3.5 w-3.5 fill-current" aria-hidden />
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={!input.trim()}
+                  aria-label="Send"
+                  className="grid h-11 w-11 flex-none place-items-center rounded-full bg-pill text-pill-on focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-40"
+                >
+                  <ArrowUp className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />
+                </button>
+              )}
+            </form>
+            <p className="mt-2 text-center text-[12.5px] text-faint">Not medical advice. In an emergency, call 112.</p>
+          </div>
         </div>
       </div>
+
+      <ScopeDialog open={picking} onOpenChange={setPicking} reports={reports} scope={scope} onPick={chooseScope} />
     </div>
   );
 }
 
-function Welcome({ reportCount, suggestions, onAsk, scoped }: { reportCount: number; suggestions: string[]; onAsk: (q: string) => void; scoped: boolean }) {
+function Welcome({ reportCount, suggestions, onAsk, mic }: { reportCount: number; suggestions: string[]; onAsk: (q: string) => void; mic: React.ReactNode }) {
   if (!reportCount)
     return (
-      <div className="pt-2 sm:pt-4">
-        <h2 className="text-lg font-medium">Ask about your records</h2>
-        <p className="mt-2 max-w-[60ch] text-[15px] text-muted-foreground">
+      <div className="mt-6">
+        <p className="max-w-[60ch] text-[15px] text-muted-foreground">
           You haven&apos;t uploaded a report yet. Upload one, and you can ask about its results here.
         </p>
         <Button asChild className="mt-5 gap-2">
@@ -402,42 +499,80 @@ function Welcome({ reportCount, suggestions, onAsk, scoped }: { reportCount: num
       </div>
     );
   return (
-    <div className="pt-2 sm:pt-4">
-      <h2 className="text-lg font-medium">{scoped ? "Ask about this report" : "Ask about your records"}</h2>
-      <p className="mt-2 max-w-[60ch] text-[15px] text-muted-foreground">
-        Answers use your {plural(reportCount, "report")} and any values you&apos;ve entered, and give each value with its
-        date. Type a question, or tap the microphone to speak in English, Hindi or eight other Indian languages.
-      </p>
+    <div className="flex flex-1 flex-col">
       {suggestions.length > 0 && (
-        <div className="mt-5 flex flex-col items-start gap-2">
-          {suggestions.map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => onAsk(s)}
-              className="rounded-lg border border-line-strong bg-card px-3.5 py-2.5 text-left text-sm hover:border-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {s}
-            </button>
-          ))}
+        <div className="mt-4 lg:mt-9">
+          <h2 className="mb-2 text-[13px] text-faint">From your records</h2>
+          <ul className="flex flex-col gap-2 lg:max-w-[620px]">
+            {suggestions.map((s) => (
+              <li key={s}>
+                <button
+                  type="button"
+                  onClick={() => onAsk(s)}
+                  className="flex min-h-12 w-full items-center justify-between gap-3 rounded-[18px] bg-surface-2 py-2.5 pl-[18px] pr-3.5 text-left text-[15px] hover:bg-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {s}
+                  <ArrowUp className="h-4 w-4 flex-none text-faint" aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
+      {mic}
     </div>
   );
 }
 
-function ScopePicker({ reports, scope, onChange }: { reports: AskReport[]; scope: string; onChange: (id: string) => void }) {
-  const [open, setOpen] = useState(false);
+const radio =
+  "mt-0.5 h-[18px] w-[18px] flex-none cursor-pointer appearance-none rounded-full border-[1.5px] border-line-strong checked:border-[5px] checked:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+
+/** All your records, or one report found in a list. */
+function ScopeCard({ reports, report, onAll, onPick }: { reports: AskReport[]; report?: AskReport; onAll: () => void; onPick: () => void }) {
+  return (
+    <fieldset className="tile px-[22px] pb-2 pt-5">
+      <legend className="float-left mb-1 w-full text-base font-medium tracking-[-0.012em]">What to ask about</legend>
+      <label className="clear-both flex min-h-11 cursor-pointer items-start gap-3 py-2.5">
+        <input type="radio" name="ask-scope" checked={!report} onChange={onAll} className={radio} />
+        <span className="min-w-0">
+          <span className="block text-[15px] font-medium">All your records</span>
+          <span className="block text-[13px] text-faint">{plural(reports.length, "report")}</span>
+        </span>
+      </label>
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 border-t border-border py-2.5">
+        {/* Clicking it again, once a report is chosen, opens the list to choose another. */}
+        <input type="radio" name="ask-scope" checked={!!report} onChange={onPick} onClick={onPick} className={radio} />
+        <span className="min-w-0">
+          <span className="block text-[15px] font-medium">{report ? report.title : "One report"}</span>
+          <span className="block text-[13px] text-faint">{report ? `${formatDate(report.date)}. Change` : "Find a report"}</span>
+        </span>
+      </label>
+    </fieldset>
+  );
+}
+
+function ScopeDialog({
+  open,
+  onOpenChange,
+  reports,
+  scope,
+  onPick,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  reports: AskReport[];
+  scope: string;
+  onPick: (id: string) => void;
+}) {
   const [query, setQuery] = useState("");
-  const current = reports.find((r) => r.id === scope);
   const words = query.trim().toLowerCase();
   const shown = words
     ? reports.filter((r) => `${r.title} ${r.facility} ${formatDate(r.date)}`.toLowerCase().includes(words))
     : reports;
 
   const pick = (id: string) => {
-    onChange(id);
-    setOpen(false);
+    onPick(id);
+    onOpenChange(false);
     setQuery("");
   };
   const row =
@@ -447,21 +582,10 @@ function ScopePicker({ reports, scope, onChange }: { reports: AskReport[]; scope
     <Dialog
       open={open}
       onOpenChange={(o) => {
-        setOpen(o);
+        onOpenChange(o);
         if (!o) setQuery("");
       }}
     >
-      <DialogTrigger asChild>
-        <button
-          type="button"
-          className="flex h-11 min-w-0 flex-1 items-center justify-between gap-3 rounded-lg border border-line-strong bg-card px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-9 sm:max-w-[420px] sm:flex-none"
-        >
-          <span className="truncate">
-            {current ? `${current.title}, ${formatDate(current.date)}` : `All your records, ${plural(reports.length, "report")}`}
-          </span>
-          <span className="flex-none text-muted-foreground">Change</span>
-        </button>
-      </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>What to ask about</DialogTitle>
@@ -499,15 +623,10 @@ function ScopePicker({ reports, scope, onChange }: { reports: AskReport[]; scope
   );
 }
 
-function ClearConversation({ onClear }: { onClear: () => void }) {
+function ClearConversation({ onClear, trigger }: { onClear: () => void; trigger: React.ReactNode }) {
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button type="button" variant="outline" className="flex-none gap-2 px-3 sm:h-9" aria-label="Clear conversation">
-          <Trash2 className="h-4 w-4" aria-hidden />
-          <span className="hidden sm:inline">Clear</span>
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Clear this conversation?</DialogTitle>
@@ -532,10 +651,92 @@ function ClearConversation({ onClear }: { onClear: () => void }) {
   );
 }
 
-function VoiceBar({ voice, onClose }: { voice: ReturnType<typeof useVoice>; onClose: () => void }) {
-  const { settings, setSettings, state, recording, error } = voice;
-  const select =
-    "h-9 rounded-md border border-line-strong bg-card px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+type Voice = ReturnType<typeof useVoice>;
+
+/** A setting's name on the left and its value on the right, as a select with a chevron. */
+function VoiceSelect({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: { code: string; label: string }[] }) {
+  return (
+    <label className="flex min-h-11 items-center justify-between gap-3 text-sm">
+      <span className="text-faint">{label}</span>
+      <span className="relative min-w-0">
+        <select
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="h-9 max-w-full cursor-pointer appearance-none truncate rounded bg-transparent pr-5 text-right font-medium [text-align-last:right] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {options.map((o) => (
+            <option key={o.code} value={o.code}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="pointer-events-none absolute right-0 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-faint" aria-hidden />
+      </span>
+    </label>
+  );
+}
+
+/** Language, voice and reading aloud. On desktop in the card beside the conversation; on phones above the box. */
+function VoiceSettings({ voice }: { voice: Voice }) {
+  const { settings, setSettings, state } = voice;
+  return (
+    <div className="mt-1 divide-y divide-border">
+      <VoiceSelect
+        label="Speak in"
+        value={settings.language}
+        options={LANGUAGES}
+        onChange={(language) => {
+          // A question already being heard was in the old language.
+          if (state === "listening") voice.cancel();
+          setSettings({ language });
+        }}
+      />
+      <VoiceSelect label="Voice" value={settings.speaker} options={VOICES} onChange={(speaker) => setSettings({ speaker })} />
+      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm">
+        <span className="text-faint">Read answers aloud</span>
+        <span className="relative inline-flex h-[22px] w-9 flex-none">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={settings.readAloud}
+            onChange={(e) => {
+              if (!e.target.checked) voice.stopSpeaking();
+              setSettings({ readAloud: e.target.checked });
+            }}
+            className="peer absolute inset-0 h-full w-full cursor-pointer appearance-none rounded-full bg-line-strong checked:bg-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          />
+          <span className="pointer-events-none absolute left-[3px] top-[3px] h-4 w-4 rounded-full bg-background transition-transform peer-checked:translate-x-[14px] motion-reduce:transition-none" aria-hidden />
+        </span>
+      </label>
+    </div>
+  );
+}
+
+/** On phones, the voice settings above the box once the microphone has been used or Change was tapped. */
+function VoiceBar({ voice, onClose }: { voice: Voice; onClose: () => void }) {
+  return (
+    <section aria-labelledby="voice-bar-title" className="tile mb-2 px-5 pb-2 pt-3.5 lg:hidden">
+      <div className="flex items-center justify-between">
+        <h2 id="voice-bar-title" className="text-[15px] font-medium">
+          Voice
+        </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close voice options"
+          className="-mr-2.5 grid h-11 w-11 place-items-center rounded-full text-faint hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <X className="h-4 w-4" aria-hidden />
+        </button>
+      </div>
+      <VoiceSettings voice={voice} />
+    </section>
+  );
+}
+
+/** What the microphone or the reader is doing, just above the box. */
+function VoiceStatus({ voice }: { voice: Voice }) {
+  const { state, recording, error } = voice;
   const status =
     state === "listening"
       ? recording
@@ -546,67 +747,14 @@ function VoiceBar({ voice, onClose }: { voice: ReturnType<typeof useVoice>; onCl
         : state === "speaking"
           ? "Reading the answer aloud"
           : error;
-
   return (
-    <div className="mb-2 rounded-[10px] border bg-card px-3 py-2.5 text-sm">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <label className="flex items-center gap-2">
-          <span className="text-muted-foreground">Speak in</span>
-          <select
-            className={select}
-            value={settings.language}
-            onChange={(e) => {
-              // A question already being heard was in the old language.
-              if (state === "listening") voice.cancel();
-              setSettings({ language: e.target.value });
-            }}
-          >
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex items-center gap-2">
-          <span className="text-muted-foreground">Voice</span>
-          <select className={select} value={settings.speaker} onChange={(e) => setSettings({ speaker: e.target.value })}>
-            {VOICES.map((v) => (
-              <option key={v.code} value={v.code}>
-                {v.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex min-h-9 items-center gap-2">
-          <input
-            type="checkbox"
-            className="h-4 w-4 accent-[hsl(var(--primary))]"
-            checked={settings.readAloud}
-            onChange={(e) => {
-              if (!e.target.checked) voice.stopSpeaking();
-              setSettings({ readAloud: e.target.checked });
-            }}
-          />
-          Read answers aloud
-        </label>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close voice options"
-          className="ml-auto grid h-9 w-9 place-items-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <X className="h-4 w-4" aria-hidden />
-        </button>
-      </div>
-      <div className={cn("flex items-center justify-between gap-3", status && "mt-2 border-t pt-2")} aria-live="polite">
-        <p className={cn(state === "idle" && error ? "text-foreground" : "text-muted-foreground")}>{status}</p>
-        {state === "speaking" && (
-          <Button type="button" size="sm" variant="outline" onClick={voice.stopSpeaking}>
-            Stop reading
-          </Button>
-        )}
-      </div>
+    <div className={cn("flex items-center justify-between gap-3 px-2 text-sm", status && "mb-2 min-h-9")} aria-live="polite">
+      <p className={cn(state === "idle" && error ? "text-foreground" : "text-muted-foreground")}>{status}</p>
+      {state === "speaking" && (
+        <Button type="button" size="sm" variant="outline" onClick={voice.stopSpeaking}>
+          Stop reading
+        </Button>
+      )}
     </div>
   );
 }

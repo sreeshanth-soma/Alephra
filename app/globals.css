@@ -8,6 +8,12 @@
     font-size: 15.5px;
     line-height: 1.65;
   }
+  @media (min-width: 1024px) {
+    .answer {
+      font-size: 16.5px;
+      line-height: 1.6;
+    }
+  }
   .answer > * + * {
     margin-top: 0.75em;
   }
