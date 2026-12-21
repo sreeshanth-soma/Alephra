@@ -24,9 +24,10 @@ export function seriesOf(points: ResultPoint[]): Series | null {
   if (!latest) return null;
   const out: SeriesPoint[] = [];
   let left = 0;
+  const range = parseRange(latest.refRange);
   for (const p of points) {
     if (toNumber(p.value) === null) continue;
-    const y = inUnit(p.value, p.unit, latest.unit);
+    const y = sameUnit(p.unit, latest.unit) || rangeAgrees(p, latest.unit, range) ? inUnit(p.value, p.unit, latest.unit) : null;
     if (y === null) left++;
     else out.push({ date: p.date, y, value: p.value, unit: p.unit, flag: p.flag, source: p.source, converted: !sameUnit(p.unit, latest.unit) });
   }
@@ -35,9 +36,23 @@ export function seriesOf(points: ResultPoint[]): Series | null {
     points: out,
     converted: out.filter((p) => p.converted).length,
     left,
-    range: parseRange(latest.refRange),
+    range,
     rangeText: latest.refRange,
   };
+}
+
+/**
+ * Before a blood count is converted, its own printed range is converted too and must land near the latest range.
+ * Some labs print "Cells/cumm" beside every count, red cells included ("5.2, range 4.5 - 5.5"): converting that
+ * label would chart the result a million times too low, so it is left out instead. Ranges more than ten times
+ * apart can only mean a wrong label. Results without a comparable range are converted as before.
+ */
+function rangeAgrees(p: ResultPoint, to: string, latest: Series["range"]) {
+  const own = parseRange(p.refRange);
+  const [a, b] = own?.hi != null && latest?.hi != null ? [own.hi, latest.hi] : own?.lo != null && latest?.lo != null ? [own.lo, latest.lo] : [null, null];
+  if (a === null || b === null || b === 0) return true;
+  const converted = inUnit(String(a), p.unit, to);
+  return converted === null || (converted / b > 0.1 && converted / b < 10);
 }
 
 /** Round tick values for an axis from min to max. */

@@ -14,6 +14,7 @@ import { InWord, OutChip } from "@/components/ui/status";
 import { bySection, PanelTile } from "@/components/reports/lab-rows";
 import { DeleteReport, DownloadJson, ShareReport } from "@/components/reports/report-actions";
 import { ReadNow } from "@/components/reports/read-now";
+import { sameUnit } from "@/lib/reports/units";
 
 export const metadata: Metadata = { title: "Report | Alephra" };
 export const dynamic = "force-dynamic";
@@ -110,8 +111,6 @@ function comparedSentence(c: NonNullable<ReturnType<typeof comparison>>) {
     : `${c.still.length} ${c.still.length === 1 ? "was" : "were"} outside range last time too.`;
   return `${first} ${still}`;
 }
-
-const sameUnit = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /** "Up from 1.38 on 21 Jul 2026", "Also 1+ on 21 Jul 2026", or the earlier value when the units differ. */
 function moved(t: ReportTest) {

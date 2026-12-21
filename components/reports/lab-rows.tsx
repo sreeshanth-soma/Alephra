@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReportExtraction } from "@/lib/ai/report-schema";
 import { testKey } from "@/lib/ai/standard-tests";
 import { flagWord, formatDate, isNumeric, isOutOfRange, resultSlug, sectionHeading } from "@/lib/reports/format";
+import { sameUnit } from "@/lib/reports/units";
 import { InWord, OutChip } from "@/components/ui/status";
 import { cn } from "@/lib/utils";
 import { canRule, RangeRuler } from "./range-ruler";
@@ -19,8 +20,6 @@ export function bySection<T extends { section: string }>(tests: T[]) {
   }
   return sections;
 }
-
-const sameUnit = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /** What changed since the same test in the previous report: "up from 1.38", "was Negative". */
 function change(t: LabTest, withDate: boolean) {

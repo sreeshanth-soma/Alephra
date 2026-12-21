@@ -16,7 +16,9 @@ const tidyUnit = (unit: string) =>
     .replace(/⁶/g, "6")
     .replace(/⁹/g, "9")
     .replace(/¹²/g, "12")
-    .replace(/\^/g, "");
+    .replace(/\^/g, "")
+    .replace(/^gms?(?=\/|%)/, "g") // "gm/dL", "gms/dL": Indian labs' spelling of g/dL
+    .replace(/^(m?g)%$/, "$1/dl"); // "g%", "mg%": per 100 mL, so g/dL and mg/dL
 
 /**
  * Blood counts are printed in several units for the same test (266 x10^3/µL, 2.66 lakh/cumm, 266000 /cumm).
