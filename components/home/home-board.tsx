@@ -223,13 +223,17 @@ export function HomeBoard({
   };
 
   // Every organ on the body shows its latest results; systems that aren't one organ are chips under it.
+  // Most results outside range first: the body names only the first few (two on phones).
   const organs: OrganState[] = useMemo(
     () =>
       ORGANS.map((organ) => {
         const mine = SYSTEMS_OF_ORGAN(organ).flatMap((k) => groups.filter((g) => g.key === k));
         const g = mine.find((x) => x.out) ?? mine.find((x) => x.old) ?? mine[0];
-        return g ? { organ, key: g.key, tone: toneOf(g), name: g.name, words: bodyWords(g) } : { organ, key: null, tone: null, name: "", words: NO_TESTS[organ] };
-      }),
+        const state: OrganState = g ? { organ, key: g.key, tone: toneOf(g), name: g.name, words: bodyWords(g) } : { organ, key: null, tone: null, name: "", words: NO_TESTS[organ] };
+        return { state, out: g?.out ?? 0 };
+      })
+        .sort((a, b) => b.out - a.out)
+        .map((o) => o.state),
     [groups],
   );
   const loose: LooseSystem[] = useMemo(
