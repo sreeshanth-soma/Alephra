@@ -74,12 +74,12 @@ export function BrowserOnly() {
   if (!count) return null;
 
   return (
-    <section aria-labelledby="browser-only-title" className="mb-12 rounded-lg border border-line-strong bg-card p-4 sm:p-5">
-      <h2 id="browser-only-title" className="text-[15px] font-semibold">
+    <section aria-labelledby="browser-only-title" className="tile mb-3 px-5 pb-5 pt-5 sm:mb-5 sm:px-[26px] sm:pt-6">
+      <h2 id="browser-only-title" className="text-base font-medium tracking-[-0.012em]">
         Saved only in this browser
       </h2>
       <p className="mt-1 max-w-[62ch] text-sm text-muted-foreground">
-        Care used to keep reminders and appointments on this device only, so they didn&apos;t show on Overview or on your other devices. Add
+        Care used to keep reminders and appointments on this device only, so they didn&apos;t show on Home or on your other devices. Add
         the ones you still need to your account.
       </p>
       <ul className="mt-3">
@@ -117,7 +117,7 @@ export function BrowserOnly() {
 
       <Dialog>
         <DialogTrigger asChild>
-          <Button variant="outline" className="mt-4">
+          <Button variant="outline" size="sm" className="mt-4">
             Remove from this browser
           </Button>
         </DialogTrigger>

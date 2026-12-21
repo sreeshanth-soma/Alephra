@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { forwardRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -46,44 +47,61 @@ export function useSave() {
   };
 }
 
+/** One Care section: a tile with its title, a line under it and its button. */
 export function Section({
   id,
   title,
   description,
   actions,
+  className,
   children,
 }: {
   id: string;
   title: string;
   description?: React.ReactNode;
   actions?: React.ReactNode;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="mt-12 scroll-mt-20 first:mt-0 lg:scroll-mt-8">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-        <div className="min-w-0">
-          <h2 id={`${id}-title`} className="font-serif text-[22px] leading-tight">
-            {title}
-          </h2>
-          {description && <p className="mt-1 max-w-[62ch] text-sm text-muted-foreground">{description}</p>}
-        </div>
-        {actions && <div className="flex flex-wrap gap-2.5">{actions}</div>}
+    <section id={id} aria-labelledby={`${id}-title`} className={cn("tile scroll-mt-6 px-5 pb-4 pt-5 sm:px-[26px] sm:pb-5 sm:pt-6", className)}>
+      <div className="flex items-start justify-between gap-3">
+        <h2 id={`${id}-title`} className="pt-1 text-[19px] leading-tight tracking-[-0.025em] sm:text-xl">
+          {title}
+        </h2>
+        {actions && <div className="flex flex-none gap-2">{actions}</div>}
       </div>
+      {description && <p className="mt-1 max-w-[560px] text-sm text-faint">{description}</p>}
       {children}
     </section>
   );
 }
 
+/** What a section says when it has nothing to list. */
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-lg border border-dashed border-line-strong p-5 text-sm text-muted-foreground">{children}</div>;
+  return <p className="mt-3 border-t border-border pt-3 text-[14.5px] text-muted-foreground">{children}</p>;
 }
 
+/** The small "Add" button at the top of a section: "Add" on phones, the full words from sm. A dialog's trigger, so it
+ *  passes its ref on to the button. */
+export const AddButton = forwardRef<HTMLButtonElement, { label: string } & React.ComponentPropsWithoutRef<typeof Button>>(function AddButton(
+  { label, ...props },
+  ref,
+) {
+  return (
+    <Button ref={ref} variant="outline" size="sm" className="gap-1.5" aria-label={label} {...props}>
+      <Plus className="h-4 w-4" aria-hidden />
+      <span className="sm:hidden">Add</span>
+      <span className="max-sm:hidden">{label}</span>
+    </Button>
+  );
+});
+
 /** A small text button in a row of actions. */
-export const rowAction = (tone: "primary" | "flag" = "primary") =>
+export const rowAction = (tone: "quiet" | "flag" = "quiet") =>
   cn(
-    "inline-flex min-h-11 items-center rounded text-[13px] font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-0",
-    tone === "flag" ? "text-flag" : "text-primary",
+    "inline-flex min-h-11 items-center rounded text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-0",
+    tone === "flag" ? "text-faint hover:text-flag" : "text-faint hover:text-foreground",
   );
 
 export function FormError({ message }: { message: string }) {

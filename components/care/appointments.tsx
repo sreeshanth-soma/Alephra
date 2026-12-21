@@ -1,13 +1,12 @@
 "use client";
 
-import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { LocalTime } from "@/components/ui/local-time";
 import { generateGoogleCalendarLink } from "@/lib/calendar-utils";
 import type { CareAppointment } from "@/lib/care/load";
 import { formatDate, plural } from "@/lib/reports/format";
-import { ConfirmDelete, Empty, Field, FormDialog, Section, instantFrom, rowAction, todayHere, useSave } from "./shared";
+import { AddButton, ConfirmDelete, Empty, Field, FormDialog, Section, instantFrom, rowAction, todayHere, useSave } from "./shared";
 
 export type AppointmentDefaults = {
   title?: string;
@@ -35,7 +34,7 @@ export function AppointmentDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="Add an appointment"
-      description="Saved to your account and shown on Overview until the day has passed."
+      description="Saved to your account, and shown on Home in the 14 days before."
       submit="Save appointment"
       onSubmit={async (form) => {
         const message = await save("/api/appointments", {
@@ -103,31 +102,75 @@ function calendarHref(a: CareAppointment, details: string): string | null {
   return url.toString();
 }
 
+function AppointmentActions({ a, href }: { a: CareAppointment; href: string | null }) {
+  return (
+    <div className="flex flex-wrap gap-x-4">
+      {href && (
+        <a href={href} target="_blank" rel="noopener noreferrer" className={rowAction()}>
+          Add to Google Calendar
+        </a>
+      )}
+      <ConfirmDelete
+        title="Delete this appointment?"
+        description={`Your appointment with ${a.title} will be removed from your account.`}
+        action="Delete appointment"
+        url={`/api/appointments?id=${encodeURIComponent(a.id)}${a.kind === "visit" ? "&kind=visit" : ""}`}
+      />
+    </div>
+  );
+}
+
+const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: "short" };
+const DAY: Intl.DateTimeFormatOptions = { day: "numeric" };
+const MONTH: Intl.DateTimeFormatOptions = { month: "short", year: "numeric" };
+const TIME: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
+
+/** The next appointment, large: its day as a big number beside who, when and where. */
+function NextAppointment({ a }: { a: CareAppointment }) {
+  const details = [a.place, a.notes].filter(Boolean).join(". ");
+  const day = a.date ? new Date(`${a.date}T00:00:00Z`) : null;
+  const typed = (o: Intl.DateTimeFormatOptions) => day!.toLocaleDateString("en-IN", { ...o, timeZone: "UTC" });
+  return (
+    <div className="mt-4 flex gap-5 border-t border-border pt-4">
+      <div className="min-w-[64px] text-center">
+        <div className="text-[13.5px] text-faint">{a.at ? <LocalTime iso={a.at} options={WEEKDAY} /> : typed(WEEKDAY)}</div>
+        <div className="text-[56px] font-light leading-[0.95] tracking-[-0.05em] tabular-nums">
+          {a.at ? <LocalTime iso={a.at} options={DAY} /> : typed(DAY)}
+        </div>
+        <div className="mt-1 text-[13px] text-faint">{a.at ? <LocalTime iso={a.at} options={MONTH} /> : typed(MONTH)}</div>
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="text-[17px] font-medium leading-snug tracking-[-0.015em]">{a.title}</div>
+        <div className="mt-0.5 text-sm text-muted-foreground">
+          {[a.at ? <LocalTime key="t" iso={a.at} options={TIME} /> : a.time, a.place].filter(Boolean).map((x, i) => (
+            <span key={i}>
+              {i > 0 && ", "}
+              {x}
+            </span>
+          ))}
+        </div>
+        {a.notes && <div className="mt-1.5 text-[13.5px] text-faint">{a.notes}</div>}
+        <div className="mt-2">
+          <AppointmentActions a={a} href={calendarHref(a, details)} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function AppointmentRow({ a, past }: { a: CareAppointment; past: boolean }) {
   const details = [a.place, a.notes].filter(Boolean).join(". ");
   const href = past ? null : calendarHref(a, details);
   return (
-    <li className="border-t border-border py-3 last:border-b sm:flex sm:items-start sm:gap-4">
+    <li className="border-t border-border py-3 sm:flex sm:items-start sm:gap-4">
       <div className="min-w-0 flex-1">
-        <div className={past ? "text-sm text-muted-foreground" : "text-sm font-medium"}>{a.title}</div>
-        <div className="text-[13px] text-muted-foreground">
+        <div className={past ? "text-[15px] text-faint" : "text-[15px] font-medium"}>{a.title}</div>
+        <div className="text-[13px] text-faint">
           {a.at ? <LocalTime iso={a.at} /> : `${formatDate(a.date!)}${a.time ? `, ${a.time}` : ""}`}
           {details && `. ${details}`}
         </div>
       </div>
-      <div className="flex flex-wrap gap-x-5 sm:flex-none">
-        {href && (
-          <a href={href} target="_blank" rel="noopener noreferrer" className={rowAction()}>
-            Add to Google Calendar
-          </a>
-        )}
-        <ConfirmDelete
-          title="Delete this appointment?"
-          description={`Your appointment with ${a.title} will be removed from your account.`}
-          action="Delete appointment"
-          url={`/api/appointments?id=${encodeURIComponent(a.id)}${a.kind === "visit" ? "&kind=visit" : ""}`}
-        />
-      </div>
+      <AppointmentActions a={a} href={href} />
     </li>
   );
 }
@@ -142,32 +185,30 @@ export function Appointments({ appointments, now, today }: { appointments: CareA
     <Section
       id="appointments"
       title="Appointments"
-      actions={
-        <AppointmentDialog
-          trigger={
-            <Button variant="outline" className="gap-2">
-              <Plus className="h-4 w-4" aria-hidden />
-              Add an appointment
-            </Button>
-          }
-        />
-      }
+      description="Each shows on Home in the 14 days before."
+      actions={<AppointmentDialog trigger={<AddButton label="Add an appointment" />} />}
     >
       {upcoming.length ? (
-        <ul>
-          {upcoming.map((a) => (
-            <AppointmentRow key={a.id} a={a} past={false} />
-          ))}
-        </ul>
+        <>
+          <NextAppointment a={upcoming[0]} />
+          {upcoming.length > 1 && (
+            <ul className="mt-4">
+              {upcoming.slice(1).map((a) => (
+                <AppointmentRow key={a.id} a={a} past={false} />
+              ))}
+            </ul>
+          )}
+        </>
       ) : (
-        <Empty>No upcoming appointments.</Empty>
+        <Empty>None coming up.</Empty>
       )}
       {past.length > 0 && (
-        <details className="mt-4">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center rounded text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-0">
+        <details className="group mt-3 border-t border-border pt-1">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded text-[13.5px] text-faint hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             {plural(past.length, "past appointment")}
+            <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden />
           </summary>
-          <ul className="mt-2">
+          <ul>
             {past.map((a) => (
               <AppointmentRow key={a.id} a={a} past />
             ))}

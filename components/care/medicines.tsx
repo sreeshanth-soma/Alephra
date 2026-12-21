@@ -2,41 +2,54 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { AddedMedicine, EnteredPrescription, Stock } from "@/lib/care/load";
 import { formatDate } from "@/lib/reports/format";
 import { medicineDetail, type PrescribedMedicine, type SinceWhen } from "@/lib/reports/medicines";
 import { ReminderDialog, type ReminderDefaults } from "./reminders";
-import { ConfirmDelete, Empty, Field, FormDialog, Section, rowAction, todayHere, useSave } from "./shared";
+import { cn } from "@/lib/utils";
+import { AddButton, ConfirmDelete, Empty, Field, FormDialog, Section, todayHere, useSave } from "./shared";
 
 const STOCK_WORDS: Record<Stock, string> = { "In Stock": "Have enough", "Low Stock": "Running low", "Out of Stock": "Run out" };
 
+/** "At home: Running low", a pill holding a select. Red once it's running low or has run out. */
 function StockSelect({ name, value }: { name: string; value?: Stock }) {
   const save = useSave();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const low = value === "Low Stock" || value === "Out of Stock";
   return (
-    <span className="inline-flex flex-col items-end">
-      <select
-        value={value ?? ""}
-        disabled={busy}
-        aria-label={`How much ${name} you have at home`}
-        className="h-11 rounded-md border border-input bg-background px-2 text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 sm:h-8"
-        onChange={async (e) => {
-          setBusy(true);
-          setError(await save("/api/medicine-data", { method: "PATCH", json: { name, status: e.target.value } }));
-          setBusy(false);
-        }}
+    <span className="inline-flex flex-col items-start sm:items-end">
+      <label
+        className={cn(
+          "relative inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full pl-3.5 pr-8 text-[13.5px] focus-within:ring-2 focus-within:ring-ring",
+          low ? "bg-out-chip text-out-text" : "bg-surface-2",
+          busy && "opacity-60",
+        )}
       >
-        {!value && <option value="">At home?</option>}
-        {(Object.keys(STOCK_WORDS) as Stock[]).map((s) => (
-          <option key={s} value={s}>
-            {STOCK_WORDS[s]}
-          </option>
-        ))}
-      </select>
+        <span className="opacity-70">At home</span>
+        <select
+          value={value ?? ""}
+          disabled={busy}
+          aria-label={`How much ${name} you have at home`}
+          className="h-full cursor-pointer appearance-none bg-transparent font-medium outline-none"
+          onChange={async (e) => {
+            setBusy(true);
+            setError(await save("/api/medicine-data", { method: "PATCH", json: { name, status: e.target.value } }));
+            setBusy(false);
+          }}
+        >
+          {!value && <option value="">Not marked</option>}
+          {(Object.keys(STOCK_WORDS) as Stock[]).map((s) => (
+            <option key={s} value={s}>
+              {STOCK_WORDS[s]}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="pointer-events-none absolute right-3 h-3.5 w-3.5 opacity-60" aria-hidden />
+      </label>
       {error && (
         <span role="alert" className="mt-1 text-[13px] text-flag">
           {error}
@@ -64,33 +77,32 @@ function MedicineRow({
   extra?: React.ReactNode;
 }) {
   return (
-    <li className="flex flex-col gap-2 border-t border-border py-3 last:border-b sm:flex-row sm:items-center sm:gap-4">
-      <div className="min-w-0 flex-1">
-        <div className={ended ? "text-sm text-muted-foreground" : "text-sm font-medium"}>
+    <li className="grid gap-2.5 border-t border-border py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4">
+      <div className={cn("min-w-0", ended && "opacity-55")}>
+        <div className="text-base font-medium tracking-[-0.01em]">
           {name} {dosage}
         </div>
-        {detail && <div className="text-[13px] text-muted-foreground">{detail}</div>}
+        {detail && <div className="text-[13px] text-faint">{detail}</div>}
       </div>
-      {!ended && (
-        <div className="flex flex-none items-center gap-4">
-          <StockSelect name={name} value={stock} />
-          {onRemind && (
-            <button type="button" className={rowAction()} onClick={onRemind}>
+      {(!ended || extra) && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          {!ended && <StockSelect name={name} value={stock} />}
+          {!ended && onRemind && (
+            <Button type="button" variant="outline" size="sm" onClick={onRemind}>
               Remind me
-            </button>
+            </Button>
           )}
           {extra}
         </div>
       )}
-      {ended && extra && <div className="flex flex-none items-center gap-4">{extra}</div>}
     </li>
   );
 }
 
 function Group({ heading, children }: { heading: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="mt-6 first:mt-0">
-      <h3 className="mb-1.5 text-[13px] font-semibold text-muted-foreground">{heading}</h3>
+    <div className="mt-4">
+      <h3 className="pb-2.5 text-[13.5px] text-faint">{heading}</h3>
       {children}
     </div>
   );
@@ -100,12 +112,7 @@ function AddMedicine() {
   const save = useSave();
   return (
     <FormDialog
-      trigger={
-        <Button variant="outline" className="gap-2">
-          <Plus className="h-4 w-4" aria-hidden />
-          Add a medicine
-        </Button>
-      }
+      trigger={<AddButton label="Add a medicine" />}
       title="Add a medicine"
       description="For a medicine that isn't on an uploaded prescription. It is listed under “Added by you”."
       submit="Save medicine"
@@ -196,14 +203,14 @@ export function Medicines({
   return (
     <Section
       id="medicines"
-      title="Medicines"
-      description="From your latest uploaded prescription, and any you add. Mark what you have at home so you know what to buy."
+      title="Medicines now"
+      description="From your latest prescription, and any you add. Mark what you have at home so you know what to buy."
       actions={<AddMedicine />}
     >
       {nothing && (
         <Empty>
           No medicines yet. They appear here when you{" "}
-          <Link href="/reports/upload" className="font-medium text-primary hover:underline">
+          <Link href="/reports/upload" className="font-medium text-foreground underline decoration-line-strong underline-offset-[3px]">
             upload a prescription
           </Link>
           , or add one yourself.
@@ -215,7 +222,7 @@ export function Medicines({
           heading={
             <>
               From the{" "}
-              <Link href={`/reports/${prescribed!.id}`} className="text-primary hover:underline">
+              <Link href={`/reports/${prescribed!.id}`} className="underline decoration-line-strong underline-offset-[3px] hover:text-foreground">
                 prescription of {formatDate(prescribed!.date)}
               </Link>
               {prescribed!.by && `, ${prescribed!.by}`}

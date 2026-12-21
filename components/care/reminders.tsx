@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Check, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { LocalTime } from "@/components/ui/local-time";
 import { generateGoogleCalendarLink } from "@/lib/calendar-utils";
 import type { CareReminder } from "@/lib/care/load";
 import { plural } from "@/lib/reports/format";
-import { ConfirmDelete, Empty, Field, FormDialog, Section, instantFrom, rowAction, todayHere, useSave } from "./shared";
+import { AddButton, ConfirmDelete, Empty, Field, FormDialog, Section, instantFrom, rowAction, todayHere, useSave } from "./shared";
 
 export type ReminderDefaults = {
   title?: string;
@@ -95,28 +94,36 @@ function ReminderRow({ r }: { r: CareReminder }) {
   const [error, setError] = useState("");
 
   return (
-    <li className="flex items-start gap-3 border-t border-border py-3 last:border-b">
-      <input
-        type="checkbox"
-        checked={r.done}
-        disabled={busy}
-        aria-label={r.done ? `Mark "${r.title}" as not done` : `Mark "${r.title}" as done`}
-        className="mt-0.5 h-5 w-5 flex-none accent-primary"
-        onChange={async (e) => {
-          setBusy(true);
-          setError(
-            await save("/api/reminders", {
-              method: "PATCH",
-              json: { id: r.id, done: e.target.checked },
-            }),
-          );
-          setBusy(false);
-        }}
-      />
+    <li className="flex items-start gap-3.5 border-t border-border py-3">
+      {/* A 22px circle in a 44px tap area. */}
+      <label className="relative -mx-[11px] -my-[10px] grid h-11 w-11 flex-none cursor-pointer place-items-center">
+        <input
+          type="checkbox"
+          checked={r.done}
+          disabled={busy}
+          aria-label={r.done ? `Mark "${r.title}" as not done` : `Mark "${r.title}" as done`}
+          className="peer absolute inset-0 cursor-pointer appearance-none rounded-full focus-visible:outline-none"
+          onChange={async (e) => {
+            setBusy(true);
+            setError(
+              await save("/api/reminders", {
+                method: "PATCH",
+                json: { id: r.id, done: e.target.checked },
+              }),
+            );
+            setBusy(false);
+          }}
+        />
+        <span
+          className="h-[22px] w-[22px] rounded-full border-[1.5px] border-line-strong bg-card peer-checked:border-foreground peer-checked:bg-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-disabled:opacity-60"
+          aria-hidden
+        />
+        <Check className="pointer-events-none absolute h-3.5 w-3.5 text-background opacity-0 peer-checked:opacity-100" strokeWidth={2.5} aria-hidden />
+      </label>
       <div className="min-w-0 flex-1 sm:flex sm:items-start sm:gap-4">
         <div className="min-w-0 flex-1">
-          <div className={r.done ? "text-sm text-muted-foreground line-through" : "text-sm font-medium"}>{r.title}</div>
-          <div className="text-[13px] text-muted-foreground">
+          <div className={r.done ? "text-[15px] text-faint line-through" : "text-[15px] font-medium"}>{r.title}</div>
+          <div className="text-[13px] text-faint">
             <LocalTime iso={r.at} />
             {r.note && `. ${r.note}`}
           </div>
@@ -126,7 +133,7 @@ function ReminderRow({ r }: { r: CareReminder }) {
             </p>
           )}
         </div>
-        <div className="flex flex-wrap gap-x-5 sm:flex-none">
+        <div className="flex flex-wrap gap-x-4 sm:flex-none">
           {!r.done && (
             <a href={calendarLink(r)} target="_blank" rel="noopener noreferrer" className={rowAction()}>
               Add to Google Calendar
@@ -153,19 +160,10 @@ export function Reminders({ reminders }: { reminders: CareReminder[] }) {
       id="reminders"
       title="Reminders"
       description="For a medicine, a test or anything else. To be notified, add a reminder to Google Calendar."
-      actions={
-        <ReminderDialog
-          trigger={
-            <Button variant="outline" className="gap-2">
-              <Plus className="h-4 w-4" aria-hidden />
-              Add a reminder
-            </Button>
-          }
-        />
-      }
+      actions={<ReminderDialog trigger={<AddButton label="Add a reminder" />} />}
     >
       {open.length ? (
-        <ul>
+        <ul className="mt-3">
           {open.map((r) => (
             <ReminderRow key={r.id} r={r} />
           ))}
@@ -174,11 +172,12 @@ export function Reminders({ reminders }: { reminders: CareReminder[] }) {
         <Empty>{done.length ? "Every reminder is done." : "No reminders yet."}</Empty>
       )}
       {done.length > 0 && (
-        <details className="group mt-4">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center rounded text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-0">
+        <details className="group border-t border-border pt-1">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded text-[13.5px] text-faint hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             {plural(done.length, "done reminder")}
+            <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden />
           </summary>
-          <ul className="mt-2">
+          <ul>
             {done.map((r) => (
               <ReminderRow key={r.id} r={r} />
             ))}
