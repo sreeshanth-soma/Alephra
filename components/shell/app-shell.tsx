@@ -87,11 +87,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main id="main" className="min-w-0">
         {children}
       </main>
-      {/* Ask fills the window and says this under its own box. */}
+      {/* Ask fills the window and says this under its own box. Hidden there with no padding: padding would make the
+          page scroll past the window. */}
       <footer
         className={cn(
           "mx-auto max-w-[1280px] px-5 pb-[calc(120px+env(safe-area-inset-bottom))] text-[13px] text-faint sm:px-8 lg:px-10 lg:pb-9",
-          pathname.startsWith("/ask") && "sr-only",
+          pathname.startsWith("/ask") && "sr-only !p-0",
         )}
       >
         Not medical advice. In an emergency, call 112.
