@@ -75,6 +75,10 @@ export type Results = {
 };
 
 /** Loaded once per request: the Results layout and page share it. */
+/** A medicine list as names and doses, for telling copies of one prescription apart from a new one. */
+const doses = (medicines: { name: string; dosage: string }[]) =>
+  JSON.stringify(medicines.map((m) => `${m.name.trim().toLowerCase()}|${m.dosage.replace(/\s+/g, "").toLowerCase()}`).sort());
+
 export const loadResults = cache(async (email: string): Promise<Results> => {
   const [rows, labs] = await Promise.all([
     // Newest saved first: when the same report was saved more than once, its newest copy is the one kept.
@@ -107,8 +111,9 @@ export const loadResults = cache(async (email: string): Promise<Results> => {
         date, dateIsPrinted: !!data.reportDate, value: t.value, unit: t.unit, refRange: t.refRange, flag: t.flag,
         printedName: t.name, source: data.facility, reportId: row.id, reportTitle: title,
       });
-    // A prescription saved twice counts once too, as its newest copy.
-    const twice = prescriptions.some((p) => p.date === date && p.by === data.facility && JSON.stringify(p.medicines) === JSON.stringify(data.medicines));
+    // A prescription saved twice counts once too, as its newest copy. Copies are compared by each medicine's name and
+    // dose: two readings of one page can split "1 tablet twice daily" between frequency and instructions differently.
+    const twice = prescriptions.some((p) => p.date === date && p.by === data.facility && doses(p.medicines) === doses(data.medicines));
     if (data.medicines.length && !twice)
       prescriptions.push({ id: row.id, date, by: data.facility, kind: reportKind(data.reportType, data.tests.length), medicines: data.medicines });
   }

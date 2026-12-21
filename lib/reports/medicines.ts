@@ -50,7 +50,8 @@ export function medicineDetail(m: PrescribedMedicine, prescribed: string, today:
 
 /**
  * One span per course. An ongoing medicine that a later prescription lists again at the same dose stays one span;
- * a new dose starts a new span and ends the old one on that date.
+ * a new dose starts a new span and ends the old one on that date. Listed again on the same day at the same dose
+ * (a discharge summary and a prescription from that day), it is the same course.
  */
 export function medicineSpans(
   prescriptions: { id: string; date: string; by: string; medicines: PrescribedMedicine[] }[],
@@ -60,6 +61,7 @@ export function medicineSpans(
   for (const p of [...prescriptions].sort((a, b) => a.date.localeCompare(b.date))) {
     for (const m of p.medicines) {
       const name = m.name.trim(), key = name.toLowerCase(), ongoing = isOngoing(m.duration);
+      if (spans.some((s) => s.start === p.date && s.name.toLowerCase() === key && sameDose(s.dose, m.dosage))) continue;
       const open = running.get(key);
       if (open && open.dose === m.dosage && ongoing) continue;
       if (open) {
