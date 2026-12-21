@@ -187,10 +187,11 @@
   * {
     @apply border-border;
   }
+  /* The window scrolls, not the body: the desktop top bar and Home's body column stick to it, and the bar's
+     hairline and jump links read its scroll. */
   html {
     overflow-y: scroll;
     overflow-x: hidden;
-    height: 100%;
   }
   body {
     @apply bg-background text-foreground;
@@ -199,10 +200,7 @@
     background-repeat: no-repeat;
     font-size: 15px;
     line-height: 1.5;
-    overflow-y: scroll !important;
-    overflow-x: hidden;
     position: relative;
-    height: 100%;
   }
 }
 
