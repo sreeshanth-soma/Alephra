@@ -146,7 +146,7 @@ Steps 1 to 3 exist; the change summary in step 4 is computed.
 
 ## Signed out
 
-Landing, Sign in, the shared report (one plain sheet), Privacy and Terms keep their contents. They are restyled in phase 7.
+Landing, Sign in, the shared report (one plain sheet), Privacy and Terms keep their contents. Restyled 22 Dec 2026.
 
 ## One wording rule for every page
 

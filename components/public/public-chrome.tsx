@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { publicColumn } from "./column";
 
-const navLink =
-  "rounded text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const quietLink =
+  "inline-flex min-h-11 items-center rounded-full hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Signed-in visitors get a way back into the app instead of "Sign in". */
 export const useSignedIn = () => useSession().status === "authenticated";
@@ -15,51 +15,47 @@ export const useSignedIn = () => useSession().status === "authenticated";
 function PublicHeader({ minimal }: { minimal: boolean }) {
   const signedIn = useSignedIn();
   return (
-    <header className="border-b border-border">
-      <div className={cn(publicColumn, "flex h-16 items-center justify-between gap-6 sm:h-[72px]")}>
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center rounded font-serif text-[25px] font-medium leading-none tracking-[-0.015em] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          Alephra
-        </Link>
-        {!minimal && (
-          <nav aria-label="Site" className="flex items-center gap-6">
-            <Link href="/#how" className={cn(navLink, "max-sm:hidden")}>
-              How it works
-            </Link>
-            <Link href="/privacy" className={cn(navLink, "max-sm:hidden")}>
-              Privacy
-            </Link>
-            <Button asChild variant="outline">
-              {signedIn ? <Link href="/dashboard">Open Alephra</Link> : <Link href="/signin">Sign in</Link>}
-            </Button>
-          </nav>
-        )}
-      </div>
+    <header className={cn(publicColumn, "flex items-center justify-between gap-6 py-3 lg:h-[var(--bar)] lg:py-0")}>
+      <Link
+        href="/"
+        className="inline-flex min-h-11 items-center rounded-md text-[21px] font-semibold tracking-[-0.035em] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        Alephra
+      </Link>
+      {!minimal && (
+        <nav aria-label="Site" className="flex items-center gap-7 text-sm text-muted-foreground print:hidden">
+          <Link href="/#how" className={cn(quietLink, "max-sm:hidden")}>
+            How it works
+          </Link>
+          <Link href="/privacy" className={cn(quietLink, "max-sm:hidden")}>
+            Privacy
+          </Link>
+          <Button asChild variant="outline">
+            {signedIn ? <Link href="/dashboard">Open Alephra</Link> : <Link href="/signin">Sign in</Link>}
+          </Button>
+        </nav>
+      )}
     </header>
   );
 }
 
 function PublicFooter() {
   return (
-    <footer className="border-t border-border">
-      <div
-        className={cn(
-          publicColumn,
-          "flex flex-col gap-3 py-7 text-[13px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between",
-        )}
-      >
-        <p>Alephra is not medical advice. In an emergency, call 112.</p>
-        <nav aria-label="Legal" className="flex gap-5">
-          <Link href="/privacy" className={cn(navLink, "inline-flex min-h-11 items-center text-[13px] sm:min-h-0")}>
-            Privacy
-          </Link>
-          <Link href="/terms" className={cn(navLink, "inline-flex min-h-11 items-center text-[13px] sm:min-h-0")}>
-            Terms
-          </Link>
-        </nav>
-      </div>
+    <footer
+      className={cn(
+        publicColumn,
+        "flex flex-col gap-1 pb-9 text-[13px] text-faint sm:flex-row sm:items-center sm:justify-between",
+      )}
+    >
+      <p>Not medical advice. In an emergency, call 112.</p>
+      <nav aria-label="Legal" className="flex gap-6 print:hidden">
+        <Link href="/privacy" className={quietLink}>
+          Privacy
+        </Link>
+        <Link href="/terms" className={quietLink}>
+          Terms
+        </Link>
+      </nav>
     </footer>
   );
 }

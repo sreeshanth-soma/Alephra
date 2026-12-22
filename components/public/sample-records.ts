@@ -1,6 +1,6 @@
-// Made-up records for the landing page's example, shown with the real chart and results table and labelled as samples.
+// Made-up records for the landing page's example, shown with the app's own chart and result rows and labelled as samples.
 // The same synthetic history as test account A in the approved mockups (docs/design/step6-mockups.html).
-import type { ReportExtraction } from "@/lib/ai/report-schema";
+import type { LabTest } from "@/components/reports/lab-rows";
 import type { ResultPoint } from "@/lib/reports/results";
 
 const creatinine: [date: string, value: string, lab: string, printedName: string][] = [
@@ -31,8 +31,10 @@ export const sampleCreatinine: ResultPoint[] = creatinine.map(([date, value, sou
 }));
 
 const section = "Renal Function Test (RFT)";
-export const sampleKidneyTests: ReportExtraction["tests"] = [
-  { section, name: "Creatinine", value: "1.41", unit: "mg/dL", refRange: "0.50 - 1.10", flag: "high", standardName: "creatinine" },
-  { section, name: "Serum Uric Acid", value: "5.2", unit: "mg/dL", refRange: "2.6 - 6.0", flag: "normal", standardName: "uric_acid" },
-  { section, name: "Estimated GFR", value: "45", unit: "mL/min/1.73m²", refRange: "> 90", flag: "low", standardName: "egfr" },
+const before = (value: string, unit: string) => ({ value, unit, date: "2026-08-18" });
+/** Three rows of the 24 Nov 2026 report, each with its result from the report before, on 18 Aug 2026. */
+export const sampleKidneyTests: LabTest[] = [
+  { section, name: "Creatinine", value: "1.41", unit: "mg/dL", refRange: "0.50 - 1.10", flag: "high", standardName: "creatinine", previous: before("1.38", "mg/dL") },
+  { section, name: "Estimated GFR", value: "45", unit: "mL/min/1.73m²", refRange: "> 90", flag: "low", standardName: "egfr", previous: before("46", "mL/min/1.73m²") },
+  { section, name: "Serum Uric Acid", value: "5.2", unit: "mg/dL", refRange: "2.6 - 6.0", flag: "normal", standardName: "uric_acid", previous: before("5.3", "mg/dL") },
 ];

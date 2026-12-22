@@ -121,3 +121,10 @@ export function newerOfSameName(tests: TestHistory[]) {
     return [...names(t)].every((n) => (other.get(n) ?? "") <= latest(t));
   });
 }
+
+/** Old reports and links hold the report's text, written as Markdown; shown without the markup characters. */
+export const plainText = (text: string) =>
+  text
+    .replace(/\*\*|__/g, "")
+    .replace(/^#{1,6}\s*/gm, "")
+    .trim();

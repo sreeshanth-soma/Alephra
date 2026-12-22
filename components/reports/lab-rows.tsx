@@ -76,14 +76,18 @@ export function LabRow({
   return (
     <li
       className={cn(
-        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-[13px] lg:grid-cols-[minmax(0,1fr)_190px_120px_128px]",
+        "grid break-inside-avoid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-[13px] print:py-2 lg:grid-cols-[minmax(0,1fr)_190px_120px_128px]",
         !first && "border-t border-border",
       )}
     >
       <div className="min-w-0">
         <p className="font-medium">{name}</p>
         {compare && <p className={cn("text-[13px]", t.previous ? "text-muted-foreground" : "text-faint")}>{change(t, withDate)}</p>}
-        {range && <p className="text-[12.5px] tabular-nums text-faint lg:hidden">Range {range}</p>}
+        {range && (
+          <p className="text-[12.5px] tabular-nums text-faint lg:hidden">
+            {canRule(t.value, range) ? "Range" : "Expected:"} {range}
+          </p>
+        )}
       </div>
       <div className="hidden lg:block">
         {canRule(t.value, range) ? (
@@ -95,7 +99,7 @@ export function LabRow({
           range && <p className="text-[13px] text-faint">Expected: {range}</p>
         )}
       </div>
-      <div className="flex flex-col items-end gap-1 text-right lg:contents">
+      <div className="flex flex-col items-end gap-1 text-right lg:contents print:flex-row print:items-center print:gap-4">
         <div className="lg:text-right">{value}</div>
         <div className="lg:justify-self-end">
           <Status test={t} />

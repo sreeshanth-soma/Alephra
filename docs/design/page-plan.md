@@ -191,7 +191,7 @@ Merged into Home on 18 Dec 2026; see Home. Old links to Results open Home.
 - The app's own report reading as the first thing you see, using sample records labelled "Sample records, not a real patient".
 - Three plain lines: upload a report, see every result against its range and how it changed, ask in your language.
 - Who can see your reports. "Not medical advice."
-- **Status:** exists from phase 7, in the earlier style. To redraw in the new style.
+- **Status:** exists, in the Gallery style since 22 Dec 2026.
 
 #### Sign in
 - One Google button, Terms and Privacy. *Exists.*

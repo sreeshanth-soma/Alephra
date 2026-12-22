@@ -1,7 +1,7 @@
 {
-  "name": "Alephra - AI Healthcare Assistant",
+  "name": "Alephra",
   "short_name": "Alephra",
-  "description": "AI-powered medical report analysis and insights",
+  "description": "Every result from every lab report, in one place.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

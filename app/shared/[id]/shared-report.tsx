@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { formatDate, isOutOfRange, plural } from "@/lib/reports/format";
+import { formatDate, isOutOfRange, plainText, plural } from "@/lib/reports/format";
 import { readShared, type SharedReport } from "@/lib/reports/shared";
 import { publicColumn } from "@/components/public/column";
-import { PageHeader } from "@/components/ui/page-header";
-import { ResultsTable } from "@/components/reports/results-table";
+import { PublicCard } from "@/components/public/public-card";
+import { bySection, LabRow } from "@/components/reports/lab-rows";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LocalTime } from "@/components/ui/local-time";
+import { Bone } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 type ShareCopy = {
@@ -92,34 +93,41 @@ export function SharedReportView({ shareId }: { shareId: string }) {
 
   if (state.kind === "loading") {
     return (
-      <div className={cn(publicColumn, "pt-10 sm:pt-14")}>
-        <p role="status" className="text-sm text-muted-foreground">
-          Opening the report
-        </p>
-      </div>
+      <Sheet>
+        <div role="status">
+          <span className="sr-only">Opening the report</span>
+          <div aria-hidden>
+            <Bone className="h-[34px] w-56 sm:h-[52px] sm:w-96" />
+            <Bone className="mt-3 h-4 w-48" />
+            <Bone className="mt-10 h-5 w-32" />
+            {["w-44", "w-36", "w-52", "w-32", "w-40"].map((w) => (
+              <div key={w} className="mt-6 flex justify-between gap-4">
+                <Bone className={cn("h-4", w)} />
+                <Bone className="h-4 w-20" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </Sheet>
     );
   }
 
   if (state.kind === "error") {
     return (
-      <div className={cn(publicColumn, "pb-20 pt-10 sm:pt-14")}>
-        <h1 className="font-serif text-[28px] font-normal leading-[1.12] tracking-[-0.015em] sm:text-4xl">
-          This report can&apos;t be shown
-        </h1>
-        <p className="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-muted-foreground">{state.message}</p>
-      </div>
+      <PublicCard title="This report can't be shown">
+        <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{state.message}</p>
+      </PublicCard>
     );
   }
 
   if (state.kind === "password") {
     return (
-      <div className={cn(publicColumn, "pb-20 pt-10 sm:pt-14")}>
-        <form onSubmit={unlock} className="max-w-[400px]" noValidate>
-          <h1 className="font-serif text-[28px] font-normal leading-[1.12] tracking-[-0.015em] sm:text-4xl">Enter the password</h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
+      <PublicCard title="Enter the password">
+        <form onSubmit={unlock} noValidate>
+          <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
             The person who shared this report set a password. They can tell you what it is.
           </p>
-          <div className="mt-7 grid gap-2">
+          <div className="mt-6 grid gap-2">
             <Label htmlFor="share-password">Password</Label>
             <Input
               id="share-password"
@@ -133,49 +141,53 @@ export function SharedReportView({ shareId }: { shareId: string }) {
             />
           </div>
           {state.error && (
-            <p id="share-password-error" role="alert" className="mt-2 text-sm text-flag">
+            <p id="share-password-error" role="alert" className="mt-2 text-sm text-out-text">
               {state.error}
             </p>
           )}
-          <Button type="submit" className="mt-5 w-full" disabled={state.busy}>
+          <Button type="submit" size="lg" className="mt-5 w-full" disabled={state.busy}>
             {state.busy ? "Checking" : "Open the report"}
           </Button>
         </form>
-      </div>
+      </PublicCard>
     );
   }
 
   const { link } = state;
   const report = readShared(link.reportData ?? "");
   return (
-    <div className={cn(publicColumn, "pb-16 pt-8 sm:pt-11")}>
-      <p className="mb-3 text-[13px] text-muted-foreground">
-        A read-only copy shared from Alephra. The link stops working on <LocalTime iso={link.expiresAt} />.
+    <Sheet>
+      <p className="text-[13.5px] text-faint">A read-only copy shared from Alephra</p>
+      <h1 className="mt-1 text-[34px] font-normal leading-[1.02] tracking-[-0.045em] [text-wrap:balance] sm:text-[52px]">{report?.title || link.fileName}</h1>
+      <p className="mt-2 text-[15px] text-muted-foreground sm:text-base">
+        {report ? describe(report) : `Saved ${formatDate(link.uploadedAt.slice(0, 10))}.`}
       </p>
-      <PageHeader
-        title={report?.title || link.fileName}
-        description={report ? describe(report) : `Saved ${formatDate(link.uploadedAt.slice(0, 10))}.`}
-      />
 
       {link.summary && (
-        <section className="mb-9 max-w-3xl rounded-[10px] border border-border bg-card px-4 py-3.5 sm:px-5 sm:py-[18px]">
-          <h2 className="mb-1.5 text-[13px] font-semibold">Summary</h2>
-          <p className="max-w-[68ch] font-serif text-[17px] leading-[1.55] sm:text-lg">{link.summary}</p>
-          <p className="mt-2.5 text-[13px] leading-normal text-muted-foreground">
-            Written by Alephra from this report, not by a clinician.
-          </p>
-        </section>
+        <Section title="Summary">
+          <p className="max-w-[62ch] text-[17px] leading-[1.5] tracking-[-0.01em] sm:text-lg">{link.summary}</p>
+          <p className="mt-2 text-[13px] text-faint">Written by Alephra from this report, not by a clinician.</p>
+        </Section>
       )}
 
-      {report && report.tests.length > 0 && <ResultsTable tests={report.tests} />}
+      {report &&
+        bySection(report.tests).map((s, i) => (
+          <Section key={i} title={s.name} aside={counts(s.tests)}>
+            <ul className="border-t border-border">
+              {s.tests.map((t, j) => (
+                <LabRow key={j} test={t} first={j === 0} compare={false} />
+              ))}
+            </ul>
+          </Section>
+        ))}
 
       {report && report.medicines.length > 0 && (
         <Section title="Medicines">
-          <ul className="max-w-3xl divide-y divide-border border-y border-border">
+          <ul className="border-t border-border">
             {report.medicines.map((m, i) => (
-              <li key={i} className="py-3 text-sm">
+              <li key={i} className={cn("py-[13px]", i && "border-t border-border")}>
                 <p className="font-medium">{[m.name, m.dosage].filter(Boolean).join(" ")}</p>
-                <p className="mt-0.5 text-muted-foreground">{[m.frequency, m.duration, m.instructions].filter(Boolean).join(", ")}</p>
+                <p className="text-[13.5px] text-muted-foreground">{[m.frequency, m.duration, m.instructions].filter(Boolean).join(", ")}</p>
               </li>
             ))}
           </ul>
@@ -184,23 +196,29 @@ export function SharedReportView({ shareId }: { shareId: string }) {
 
       {report?.notes && (
         <Section title="Findings, as printed">
-          <p className="max-w-3xl whitespace-pre-line rounded-[10px] border border-border bg-card px-4 py-3.5 text-sm leading-relaxed sm:px-5">
-            {report.notes}
-          </p>
+          <p className="max-w-[70ch] whitespace-pre-line leading-relaxed">{report.notes}</p>
         </Section>
       )}
 
       {!report && link.reportData && (
         <Section title="Text read from the report">
-          <p className="max-w-3xl whitespace-pre-line rounded-[10px] border border-border bg-card px-4 py-3.5 text-sm leading-relaxed sm:px-5">
-            {plainText(link.reportData)}
-          </p>
+          <p className="max-w-[70ch] whitespace-pre-line text-sm leading-relaxed">{plainText(link.reportData)}</p>
         </Section>
       )}
 
-      <footer className="mt-12 max-w-3xl border-t border-border pt-4 text-[13px] text-muted-foreground">
-        Read from {link.fileName}, saved {formatDate(link.uploadedAt.slice(0, 10))}. Shared on {formatDate(link.createdAt.slice(0, 10))}.
+      <footer className="mt-9 break-words border-t border-border pt-4 text-[13px] text-faint">
+        Read by Alephra from {link.fileName}, saved {formatDate(link.uploadedAt.slice(0, 10))}. Shared on{" "}
+        {formatDate(link.createdAt.slice(0, 10))}. This link stops working on <LocalTime iso={link.expiresAt} />.
       </footer>
+    </Sheet>
+  );
+}
+
+/** The report as one plain sheet, so a doctor can read it fast and print it. */
+function Sheet({ children }: { children: React.ReactNode }) {
+  return (
+    <div className={cn(publicColumn, "flex justify-center pb-12 pt-2")}>
+      <article className="tile h-fit w-full max-w-[900px] px-5 pb-6 pt-6 sm:px-[52px] sm:pb-9 sm:pt-11 print:p-0">{children}</article>
     </div>
   );
 }
@@ -211,20 +229,26 @@ function describe(r: SharedReport) {
   const lead = head ? `${head.charAt(0).toUpperCase()}${head.slice(1)}.` : "";
   if (!r.tests.length) return lead;
   const out = r.tests.filter((t) => isOutOfRange(t.flag)).length;
-  return `${lead} ${plural(r.tests.length, "result")}, ${out ? `${out} outside the range` : "all in range"}.`.trim();
+  // Results printed without a range are neither: "all in range" only when every one of them is.
+  const status = out ? `, ${out} outside the range` : r.tests.every((t) => t.flag === "normal") ? ", all in range" : "";
+  return `${lead} ${plural(r.tests.length, "result")}${status}.`.trim();
 }
 
-/** Old links hold the report's text, written as Markdown; shown without the markup characters. */
-const plainText = (text: string) =>
-  text
-    .replace(/\*\*|__/g, "")
-    .replace(/^#{1,6}\s*/gm, "")
-    .trim();
+/** "2 of 9 outside range", counting the results printed with a range. */
+function counts(tests: SharedReport["tests"]) {
+  const out = tests.filter((t) => isOutOfRange(t.flag)).length;
+  const ranged = out + tests.filter((t) => t.flag === "normal").length;
+  if (!ranged) return null;
+  return out ? `${out} of ${ranged} outside range` : ranged === 1 ? "In range" : `All ${ranged} in range`;
+}
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, aside, children }: { title: string; aside?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="mt-10">
-      <h2 className="mb-3 text-[15px] font-semibold">{title}</h2>
+    <section className="mt-8 sm:mt-9">
+      <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 break-after-avoid">
+        <h2 className="text-[21px] font-normal tracking-[-0.025em] sm:text-[22px]">{title}</h2>
+        {aside && <p className="text-[13.5px] text-faint">{aside}</p>}
+      </div>
       {children}
     </section>
   );

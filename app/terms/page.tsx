@@ -12,7 +12,7 @@ const CONTACT_EMAIL = "sreeshanthsoma@gmail.com";
 export default function TermsOfService() {
   return (
     <LegalPage title="Terms of Service" updated={LAST_UPDATED}>
-      <LegalNote title="Important medical disclaimer">
+      <LegalNote lead title="Important medical disclaimer">
         <p>
           Alephra is an experimental AI companion that helps you understand personal medical information. We do not provide medical care,
           diagnoses, or prescriptions, and the Service is not certified as a medical device. All clinical decisions must be made by licensed
@@ -168,7 +168,7 @@ export default function TermsOfService() {
           </li>
           <li>
             <strong>GitHub:</strong>{" "}
-            <Link href="https://github.com/yourusername/alephra-phase1/issues" target="_blank" rel="noopener">
+            <Link href="https://github.com/sreeshanth-soma/Alephra/issues" target="_blank" rel="noopener">
               Open an issue
             </Link>
           </li>

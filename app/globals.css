@@ -91,10 +91,7 @@
     --input: 240 2.7% 56.9%;             /* #8E8E94 field borders, 3:1 */
     --ring: 0 0% 6.7%;
     --flag: 5 64.6% 44.3%;               /* #BA3428 text for results outside range, 4.8:1 on its chip */
-    --flag-tint: 9 81.8% 93.5%;          /* #FCE5E1 */
-    --band: 160 45% 93%;                 /* the range in charts */
-    --series: 240 3% 39.6%;
-    --med: 240 2.7% 56.9%;
+    --band: 160 45% 93%;                 /* the range in small trend lines */
     --radius: 0.875rem;
 
     --line: rgba(17, 17, 17, 0.07);
@@ -130,62 +127,62 @@
     --fig-shadow: rgba(0, 0, 0, 0.1);
   }
 
-  .dark {
-    --background: 210 14.3% 2.7%;        /* #060708 */
-    --foreground: 40 20% 94.1%;          /* #F3F1ED */
-    --card: 214 14.3% 9.6%;              /* #15181C */
-    --card-foreground: 40 20% 94.1%;
-    --popover: 214 14.3% 9.6%;
-    --popover-foreground: 40 20% 94.1%;
-    --primary: 40 20% 94.1%;
-    --primary-foreground: 240 4.3% 4.5%; /* #0B0B0C */
-    --secondary: 213 13.8% 12.7%;        /* #1C2025 */
-    --secondary-foreground: 40 20% 94.1%;
-    --muted: 213 13.8% 12.7%;
-    --muted-foreground: 222 5.7% 65.9%;  /* #A3A6AD */
-    --accent: 213 13.8% 12.7%;
-    --accent-foreground: 40 20% 94.1%;
-    --destructive: 7 100% 74.7%;         /* #FF8E7E */
-    --destructive-foreground: 240 4.3% 4.5%;
-    --input: 218 4.9% 43.7%;             /* #6A6E75 */
-    --ring: 40 20% 94.1%;
-    --flag: 7 100% 74.7%;
-    --flag-tint: 0 16% 20%;              /* the red chip over a tile */
-    --band: 170 19% 17%;
-    --series: 222 5.7% 65.9%;
-    --med: 218 4.9% 43.7%;
+  /* On screens only: paper always prints in the light colours. */
+  @media screen {
+    .dark {
+      --background: 210 14.3% 2.7%;        /* #060708 */
+      --foreground: 40 20% 94.1%;          /* #F3F1ED */
+      --card: 214 14.3% 9.6%;              /* #15181C */
+      --card-foreground: 40 20% 94.1%;
+      --popover: 214 14.3% 9.6%;
+      --popover-foreground: 40 20% 94.1%;
+      --primary: 40 20% 94.1%;
+      --primary-foreground: 240 4.3% 4.5%; /* #0B0B0C */
+      --secondary: 213 13.8% 12.7%;        /* #1C2025 */
+      --secondary-foreground: 40 20% 94.1%;
+      --muted: 213 13.8% 12.7%;
+      --muted-foreground: 222 5.7% 65.9%;  /* #A3A6AD */
+      --accent: 213 13.8% 12.7%;
+      --accent-foreground: 40 20% 94.1%;
+      --destructive: 7 100% 74.7%;         /* #FF8E7E */
+      --destructive-foreground: 240 4.3% 4.5%;
+      --input: 218 4.9% 43.7%;             /* #6A6E75 */
+      --ring: 40 20% 94.1%;
+      --flag: 7 100% 74.7%;
+      --band: 170 19% 17%;
 
-    --line: rgba(255, 255, 255, 0.07);
-    --line-2: rgba(255, 255, 255, 0.13);
-    --faint: #8a8e96;                    /* 4.9:1 on tiles */
-    --dim: #6a6e75;
-    --surface-2: #1c2025;
-    --sunk: #23272d;
-    --haze: #132030;
-    --in: #5bd6a1;
-    --in-text: #6fe0af;
-    --in-chip: rgba(91, 214, 161, 0.13);
-    --in-soft: rgba(91, 214, 161, 0.36);
-    --out: #ff7b69;
-    --out-text: #ff8e7e;
-    --out-chip: rgba(255, 123, 105, 0.14);
-    --old: #5e6268;
-    --halo: rgba(255, 123, 105, 0.22);
-    --pill: #f3f1ed;
-    --pill-ink: rgba(11, 11, 12, 0.58);
-    --pill-on: #0b0b0c;
-    --pill-on-ink: #f3f1ed;
-    --tile: linear-gradient(162deg, #1d2126 0%, #121417 100%);
-    /* No shadow in dark, but a real value: "none" inside the tile's shadow list would drop its edge too. */
-    --shadow: 0 0 #0000;
-    --edge: rgba(255, 255, 255, 0.07);
-    --glass: rgba(26, 29, 34, 0.72);
-    --figcard-a: #1b1e23;
-    --figcard-b: #101215;
-    --glow-in: #3ce08c;
-    --glow-out: #ff6b5a;
-    --tag: rgba(30, 33, 38, 0.88);
-    --fig-shadow: rgba(0, 0, 0, 0.5);
+      --line: rgba(255, 255, 255, 0.07);
+      --line-2: rgba(255, 255, 255, 0.13);
+      --faint: #8a8e96;                    /* 4.9:1 on tiles */
+      --dim: #6a6e75;
+      --surface-2: #1c2025;
+      --sunk: #23272d;
+      --haze: #132030;
+      --in: #5bd6a1;
+      --in-text: #6fe0af;
+      --in-chip: rgba(91, 214, 161, 0.13);
+      --in-soft: rgba(91, 214, 161, 0.36);
+      --out: #ff7b69;
+      --out-text: #ff8e7e;
+      --out-chip: rgba(255, 123, 105, 0.14);
+      --old: #5e6268;
+      --halo: rgba(255, 123, 105, 0.22);
+      --pill: #f3f1ed;
+      --pill-ink: rgba(11, 11, 12, 0.58);
+      --pill-on: #0b0b0c;
+      --pill-on-ink: #f3f1ed;
+      --tile: linear-gradient(162deg, #1d2126 0%, #121417 100%);
+      /* No shadow in dark, but a real value: "none" inside the tile's shadow list would drop its edge too. */
+      --shadow: 0 0 #0000;
+      --edge: rgba(255, 255, 255, 0.07);
+      --glass: rgba(26, 29, 34, 0.72);
+      --figcard-a: #1b1e23;
+      --figcard-b: #101215;
+      --glow-in: #3ce08c;
+      --glow-out: #ff6b5a;
+      --tag: rgba(30, 33, 38, 0.88);
+      --fig-shadow: rgba(0, 0, 0, 0.5);
+    }
   }
 }
 
@@ -288,5 +285,20 @@
     overflow-x: hidden !important;
     height: auto !important;
     min-height: 100vh !important;
+  }
+}
+
+/* On paper: no page colour, tiles or scrollbar, so a report prints as plain text on white. */
+@media print {
+  html,
+  body {
+    background: none !important;
+    overflow: visible !important;
+    min-height: 0 !important;
+  }
+  .tile {
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
   }
 }

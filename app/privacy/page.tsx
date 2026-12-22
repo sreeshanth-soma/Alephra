@@ -13,7 +13,7 @@ const SECURITY_EMAIL = CONTACT_EMAIL;
 export default function PrivacyPolicy() {
   return (
     <LegalPage title="Privacy Policy" updated={LAST_UPDATED}>
-      <LegalNote title="Our privacy commitment">
+      <LegalNote lead title="Our privacy commitment">
         <p>
           Alephra (the “Service”) is in an early-access pilot that helps people interpret medical information. We only collect the data we
           need to run the product, store it in a managed PostgreSQL database we control, and never sell personal information. We are not yet
@@ -275,8 +275,8 @@ export default function PrivacyPolicy() {
           </li>
           <li>
             <strong>GitHub issues:</strong>{" "}
-            <Link href="https://github.com/yourusername/alephra-phase1/issues" target="_blank" rel="noopener">
-              github.com/yourusername/alephra-phase1
+            <Link href="https://github.com/sreeshanth-soma/Alephra/issues" target="_blank" rel="noopener">
+              github.com/sreeshanth-soma/Alephra
             </Link>
           </li>
         </ul>

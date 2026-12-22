@@ -7,7 +7,7 @@ import { loadResults } from "@/lib/reports/results";
 import { prescriptionChanges, type PrescriptionChanges } from "@/lib/reports/medicines";
 import { requireEmail } from "@/lib/reports/session";
 import { testKey } from "@/lib/ai/standard-tests";
-import { flagWord, formatBytes, formatDate, isNumeric, isOutOfRange, plural, resultSlug } from "@/lib/reports/format";
+import { flagWord, formatBytes, formatDate, isNumeric, isOutOfRange, plainText, plural, resultSlug } from "@/lib/reports/format";
 import { Page, PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { InWord, OutChip } from "@/components/ui/status";
@@ -24,9 +24,6 @@ function subtitle(r: ReportDetail) {
   if (!r.read || !r.dateIsPrinted) return [r.facility, `${r.facility ? "saved" : "Saved"} ${formatDate(r.date)}`].filter(Boolean).join(", ");
   return [r.facility, formatDate(r.date)].filter(Boolean).join(", ");
 }
-
-/** Old reports' text was written as Markdown; shown as plain text without the markup characters. */
-const plainText = (text: string) => text.replace(/\*\*|__/g, "").replace(/^#{1,6}\s*/gm, "").trim();
 
 function Tile({ id, title, aside, children }: { id?: string; title: string; aside?: React.ReactNode; children: React.ReactNode }) {
   return (
