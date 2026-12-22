@@ -131,5 +131,3 @@ export async function loadCare(email: string) {
     ].sort((a, b) => a.sort - b.sort),
   };
 }
-
-export type CareData = Awaited<ReturnType<typeof loadCare>>;

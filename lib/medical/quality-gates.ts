@@ -333,30 +333,3 @@ function containsHallucinatedFacts(text: string): boolean {
   
   return hallucinationPatterns.some(pattern => pattern.test(text));
 }
-
-/**
- * Format validation results for logging/debugging
- */
-export function formatValidationResults(result: QualityCheckResult): string {
-  if (result.passed && result.warnings.length === 0) {
-    return "✅ All quality checks passed";
-  }
-  
-  let output = "";
-  
-  if (result.failedChecks.length > 0) {
-    output += "❌ Failed Checks:\n";
-    result.failedChecks.forEach(check => {
-      output += `  - ${check}\n`;
-    });
-  }
-  
-  if (result.warnings.length > 0) {
-    output += "⚠️  Warnings:\n";
-    result.warnings.forEach(warning => {
-      output += `  - ${warning}\n`;
-    });
-  }
-  
-  return output;
-}

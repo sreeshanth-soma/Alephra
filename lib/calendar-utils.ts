@@ -31,11 +31,3 @@ export const generateGoogleCalendarLink = ({ title, description, startTime, endT
   }
   return url.toString();
 };
-
-/**
- * Opens the Google Calendar link in a new tab
- */
-export const openGoogleCalendar = (event: CalendarEvent) => {
-  const url = generateGoogleCalendarLink(event);
-  window.open(url, '_blank', 'noopener,noreferrer');
-};
